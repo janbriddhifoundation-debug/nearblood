@@ -24,12 +24,13 @@ export const metadata: Metadata = {
 	description: SITE_DESCRIPTION,
 	applicationName: "NearBlood",
 	icons: {
+		// Square app icon (white drop on red) from the brand kit; favicon.ico in app/ has 16-64 px
 		icon: [
-			{url: "/brand/favicon.svg", type: "image/svg+xml"},
-			{url: "/brand/favicon-32.png", type: "image/png", sizes: "32x32"},
+			{url: "/brand/favicon-app.svg", type: "image/svg+xml"},
+			{url: "/brand/favicon-app-32.png", type: "image/png", sizes: "32x32"},
 		],
 		shortcut: "/favicon.ico",
-		apple: {url: "/brand/favicon-180.png", sizes: "180x180"},
+		apple: {url: "/brand/apple-touch-icon.png", sizes: "180x180"},
 	},
 	openGraph: {siteName: SITE_NAME, type: "website", locale: "en_IN"},
 	twitter: {card: "summary_large_image"},

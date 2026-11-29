@@ -30,8 +30,10 @@ const RoleSelectModal: React.FC<RoleSelectModalProps> = ({isOpen, defaultRole, o
 
 		try {
 			setIsUpdatingRole(true);
-			await axios.post("/api/auth/upsert-user", {role: selectedRole});
-			onRoleUpdated(selectedRole);
+			const {data} = await axios.post("/api/auth/upsert-user", {role: selectedRole});
+			// An account that already had a role keeps it; go to that role's dashboard
+			if (data.alreadySet) message.info("Your account is already set up. Taking you to your dashboard.");
+			onRoleUpdated((data.user?.role as TRole) ?? selectedRole);
 		} catch (error) {
 			message.error(getErrorMessage(error));
 		} finally {

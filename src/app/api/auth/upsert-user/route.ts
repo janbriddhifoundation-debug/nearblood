@@ -30,7 +30,8 @@ export async function POST(request: NextRequest) {
 		const existingUser = await prisma.user.findUnique({where: {email}, select: {id: true, role: true}});
 
 		if (existingUser?.role) {
-			return NextResponse.json({error: "Role is already set for this account"}, {status: 409});
+			// Never changed here; the client just continues to the dashboard for the role the account already has
+			return NextResponse.json({success: true, alreadySet: true, user: existingUser}, {status: 200});
 		}
 
 		const userData = await prisma.user.upsert({

@@ -27,7 +27,8 @@ export const {handlers, signIn, signOut, auth} = NextAuth({
 				if (token.role) {
 					session.user.role = token.role as string;
 				} else {
-					const baseUrl = process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3002");
+					// Talk to this same server directly. INTERNAL_APP_URL can override (set in deploy/docker-compose.yml).
+					const baseUrl = process.env.INTERNAL_APP_URL || `http://127.0.0.1:${process.env.PORT || 3002}`;
 					try {
 						const fetchUrl = `${baseUrl.replace(/\/$/, "")}/api/auth/get-user?email=${encodeURIComponent(token.email)}`;
 						// get-user is server-to-server only; it checks this header

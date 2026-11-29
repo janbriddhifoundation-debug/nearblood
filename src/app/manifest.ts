@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
 		icons: [
 			{src: "/brand/nearblood-app-icon-red-192.png", sizes: "192x192", type: "image/png"},
 			{src: "/brand/nearblood-app-icon-red-512.png", sizes: "512x512", type: "image/png"},
-			{src: "/brand/favicon.svg", sizes: "any", type: "image/svg+xml"},
+			{src: "/brand/favicon-app.svg", sizes: "any", type: "image/svg+xml"},
 		],
 	};
 }
