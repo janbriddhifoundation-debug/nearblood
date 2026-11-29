@@ -18,7 +18,7 @@ const VerifyAndSupportersSection = ({supporters}: {supporters: TSupporter[]}) =>
 	};
 
 	return (
-		<section id="verify" className="py-16 sm:py-24 scroll-mt-16">
+		<section id="verify" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<div className="rounded-3xl bg-brand-soft p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
 					<div>

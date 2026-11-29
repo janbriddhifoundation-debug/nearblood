@@ -7,6 +7,21 @@ import {getErrorMessage} from "@/utils/getErrorMessage";
 type TNgoRow = {id: string; name: string | null; type: string | null; logoFilekey: string | null; areas: string | null; distanceKm: number; activeDonors: bigint};
 type TCampRow = {id: string; eventName: string; eventDate: Date; venueName: string | null; imageFilekey: string | null; donorsRequired: number | null; registeredDonors: number; status: string; isFeatured: boolean; organisationName: string | null; logoFilekey: string | null; distanceKm: number};
 
+// Town / city name for the visitor's location (LocationIQ reverse geocoding). Best effort: null on any problem.
+async function getPlaceName(latitude: number, longitude: number): Promise<string | null> {
+	const key = process.env.NEXT_PUBLIC_LOCATIONIQ_KEY;
+	if (!key) return null;
+	try {
+		const url = `https://us1.locationiq.com/v1/reverse?key=${encodeURIComponent(key)}&lat=${latitude}&lon=${longitude}&format=json&zoom=12&accept-language=en`;
+		const response = await fetch(url, {signal: AbortSignal.timeout(3000), next: {revalidate: 86400}});
+		if (!response.ok) return null;
+		const {address} = (await response.json()) as {address?: Record<string, string>};
+		return address?.city ?? address?.town ?? address?.village ?? address?.suburb ?? address?.state_district ?? address?.county ?? address?.state ?? null;
+	} catch {
+		return null;
+	}
+}
+
 // Home page "near you": approved NGOs covering an area close to the visitor, and upcoming camps nearby.
 // The visitor's location comes from their browser and is not stored.
 export async function GET(req: NextRequest) {
@@ -18,6 +33,7 @@ export async function GET(req: NextRequest) {
 			return NextResponse.json({error: "Location is required"}, {status: 400});
 		}
 
+		const placePromise = getPlaceName(latitude, longitude);
 		const {nearbyNgoRadiusKm} = await getPlatformSettings();
 		// Look wider for camps, and widen the NGO search if nothing is close
 		const ngoRadiusMeters = nearbyNgoRadiusKm * 1000;
@@ -55,6 +71,7 @@ export async function GET(req: NextRequest) {
 		return NextResponse.json(
 			{
 				success: true,
+				place: await placePromise,
 				radiusKm: widened ? wideRadiusMeters / 1000 : nearbyNgoRadiusKm,
 				ngos: ngos.map(({logoFilekey, activeDonors, distanceKm, ...ngo}) => ({...ngo, logoUrl: getNgoLogoUrl(logoFilekey), activeDonors: Number(activeDonors), distanceKm: Math.round(Number(distanceKm) * 10) / 10})),
 				camps: camps.map(({logoFilekey, imageFilekey, distanceKm, eventDate, ...camp}) => ({

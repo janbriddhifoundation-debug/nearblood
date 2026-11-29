@@ -6,6 +6,7 @@ import Link from "next/link";
 import {Button, Drawer, Grid} from "antd";
 import {MenuOutlined} from "@ant-design/icons";
 import AuthButtons from "@/components/AuthButtons";
+import LocationButton from "@/components/Home/LocationButton";
 import {BRAND_ASSETS} from "@/data/Brand";
 
 // Absolute paths with hashes so the menu works from every public page
@@ -34,7 +35,7 @@ const HomeHeader = () => {
 					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] sm:w-[160px] h-auto" priority />
 				</Link>
 
-				<nav className="hidden lg:flex items-center gap-7" aria-label="Main">
+				<nav className="hidden xl:flex items-center gap-6" aria-label="Main">
 					{HOME_NAV.map((item) => (
 						<Link key={item.href} href={item.href} className="text-sm font-medium !text-gray-700 hover:!text-brand">
 							{item.label}
@@ -43,8 +44,9 @@ const HomeHeader = () => {
 				</nav>
 
 				<div className="flex items-center gap-2">
+					<LocationButton compact />
 					{!isMobile && <AuthButtons />}
-					<Button type="text" className="lg:!hidden" icon={<MenuOutlined className="text-lg" />} onClick={() => setMenuOpen(true)} aria-label="Open menu" />
+					<Button type="text" className="xl:!hidden" icon={<MenuOutlined className="text-lg" />} onClick={() => setMenuOpen(true)} aria-label="Open menu" />
 				</div>
 			</div>
 
@@ -58,8 +60,8 @@ const HomeHeader = () => {
 						))}
 					</nav>
 					{isMobile && (
-						<div className="mt-6">
-							<AuthButtons />
+						<div className="mt-6 pt-6 border-t border-gray-100">
+							<AuthButtons variant="stacked" />
 						</div>
 					)}
 				</Drawer>

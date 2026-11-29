@@ -105,7 +105,6 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 						<Link href="/terms" className="!text-gray-500 hover:!text-white">
 							Terms of use
 						</Link>
-						<span>Medical decisions rest with qualified blood banks.</span>
 					</span>
 				</div>
 			</div>

@@ -16,7 +16,7 @@ const StatsSection = ({stats}: {stats: TStats}) => {
 	];
 
 	return (
-		<section className="bg-ink py-14 sm:py-16" aria-label="NearBlood in numbers">
+		<section className="bg-night border-t border-white/5 py-12 sm:py-14" aria-label="NearBlood in numbers">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
 					{items.map((item) => (
@@ -29,7 +29,11 @@ const StatsSection = ({stats}: {stats: TStats}) => {
 						</div>
 					))}
 				</div>
-				{stats.areas > 0 && <p className="text-center text-sm text-gray-400 mt-8">Working across {stats.areas} areas and growing</p>}
+				{stats.areas > 0 && (
+					<p className="text-center text-sm text-gray-400 mt-8">
+						Working across {stats.areas} area{stats.areas === 1 ? "" : "s"}, and growing
+					</p>
+				)}
 			</div>
 		</section>
 	);

@@ -14,6 +14,7 @@ const PresenceMap = dynamic(() => import("@/components/Home/PresenceMap"), {
 	),
 });
 
-const AreasMap = ({points}: {points: TMapPoint[]}) => <PresenceMap points={points} />;
+// NGO profile: only the NGO's own areas, without the visitor's position
+const AreasMap = ({points}: {points: TMapPoint[]}) => <PresenceMap points={points} showYou={false} />;
 
 export default AreasMap;

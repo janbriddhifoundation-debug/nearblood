@@ -11,7 +11,7 @@ const TestimonialsSection = ({testimonials}: {testimonials: TTestimonial[]}) => 
 	if (testimonials.length === 0) return null;
 
 	return (
-		<section className="py-16 sm:py-24 bg-ink" aria-label="Success stories">
+		<section className="py-14 sm:py-20 bg-ink" aria-label="Success stories">
 			<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading eyebrow="Success stories" title="Stories of hope" dark />
 				<Carousel autoplay autoplaySpeed={7000} dots={{className: "!-bottom-8"}} adaptiveHeight>

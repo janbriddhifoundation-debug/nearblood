@@ -4,6 +4,7 @@ import React from "react";
 import {message} from "antd";
 import {ArrowRightOutlined, BankOutlined, CheckCircleFilled, HeartFilled, UserAddOutlined} from "@ant-design/icons";
 import {useJoinAs} from "@/hooks/useJoinAs";
+import HeroBackdrop from "./HeroBackdrop";
 
 const TRUST_POINTS = ["Verified NGOs only", "Free for patients", "QR-verified donor certificates"];
 
@@ -27,10 +28,9 @@ const HeroSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 	};
 
 	return (
-		<section
-			className="relative flex items-center min-h-[78vh] bg-cover bg-center px-4 py-16 sm:py-24"
-			style={{backgroundImage: 'linear-gradient(105deg, rgba(20, 23, 31, 0.92) 0%, rgba(20, 23, 31, 0.78) 50%, rgba(20, 23, 31, 0.55) 100%), url("/bg.png")'}}>
-			<div className="max-w-7xl mx-auto w-full sm:px-2 lg:px-4 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+		<section className="relative isolate flex items-center min-h-[72vh] px-4 py-14 sm:py-20">
+			<HeroBackdrop />
+			<div className="relative max-w-7xl mx-auto w-full sm:px-2 lg:px-4 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 				{/* Message */}
 				<div className="lg:col-span-7 text-white">
 					<div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-sm mb-6">

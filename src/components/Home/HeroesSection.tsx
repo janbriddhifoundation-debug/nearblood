@@ -22,7 +22,7 @@ const HeroesSection = ({donors, ngos}: {donors: THeroDonor[]; ngos: THeroNgo[]})
 	const joinAs = useJoinAs();
 
 	return (
-		<section id="heroes" className="py-16 sm:py-24 scroll-mt-16">
+		<section id="heroes" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading
 					eyebrow="Wall of Heroes"

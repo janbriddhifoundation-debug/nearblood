@@ -1,28 +1,61 @@
 "use client";
 
-import React from "react";
-import {CircleMarker, MapContainer, TileLayer, Tooltip} from "react-leaflet";
+import React, {useEffect, useMemo} from "react";
+import L from "leaflet";
+import {MapContainer, Marker, TileLayer, Tooltip, useMap, ZoomControl} from "react-leaflet";
+import {useLocationStore} from "@/stores/useLocationStore";
 
 export type TMapPoint = {lat: number; lon: number; area: string; ngoId: string; ngoName: string};
 
-// Where NearBlood NGOs work: one dot per covered area (rounded to ~1 km). Loaded client-side only (Leaflet needs window).
-const PresenceMap = ({points}: {points: TMapPoint[]}) => {
-	// Centre on India; zoom in when every point is in one region
-	const center: [number, number] = points.length ? [points.reduce((sum, point) => sum + point.lat, 0) / points.length, points.reduce((sum, point) => sum + point.lon, 0) / points.length] : [22.5, 80];
-	const spread = points.length ? Math.max(...points.map((point) => Math.abs(point.lat - center[0])), ...points.map((point) => Math.abs(point.lon - center[1]))) : 20;
-	const zoom = spread < 1 ? 9 : spread < 3 ? 7 : spread < 8 ? 6 : 5;
+const INDIA_BOUNDS = L.latLngBounds([6.5, 68], [35.5, 97.5]);
+
+// Brand pins drawn with CSS (no image files)
+const ngoIcon = L.divIcon({className: "nb-map-pin", html: '<span class="nb-map-pin__dot"></span>', iconSize: [22, 22], iconAnchor: [11, 11]});
+const youIcon = L.divIcon({className: "nb-map-you", html: '<span class="nb-map-you__pulse"></span><span class="nb-map-you__dot"></span>', iconSize: [22, 22], iconAnchor: [11, 11]});
+
+// Frames every NGO area (and the visitor, if known) without zooming in too far on a single point
+const FitToPoints = ({points, you}: {points: TMapPoint[]; you: {lat: number; lon: number} | null}) => {
+	const map = useMap();
+	useEffect(() => {
+		const coords: [number, number][] = points.map((point) => [point.lat, point.lon]);
+		if (you) coords.push([you.lat, you.lon]);
+		if (coords.length === 0) {
+			map.fitBounds(INDIA_BOUNDS);
+			return;
+		}
+		map.fitBounds(L.latLngBounds(coords).pad(0.6), {maxZoom: 7});
+	}, [map, points, you]);
+	return null;
+};
+
+// Where NearBlood NGOs work: one pin per covered area (rounded to ~1 km). Client-side only (Leaflet needs window).
+const PresenceMap = ({points, showYou = true}: {points: TMapPoint[]; showYou?: boolean}) => {
+	const coords = useLocationStore((state) => state.coords);
+	const you = showYou ? coords : null;
+	const uniquePoints = useMemo(() => points.filter((point, index) => points.findIndex((other) => other.lat === point.lat && other.lon === point.lon && other.ngoId === point.ngoId) === index), [points]);
 
 	return (
-		<MapContainer center={center} zoom={zoom} scrollWheelZoom={false} className="h-full w-full rounded-2xl z-0" attributionControl>
-			<TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-			{points.map((point, index) => (
-				<CircleMarker key={`${point.ngoId}-${index}`} center={[point.lat, point.lon]} radius={9} pathOptions={{color: "#ffffff", weight: 2, fillColor: "#E11D2E", fillOpacity: 0.9}}>
-					<Tooltip>
+		<MapContainer bounds={INDIA_BOUNDS} scrollWheelZoom={false} zoomControl={false} className="h-full w-full z-0 nb-map" attributionControl minZoom={4}>
+			<TileLayer
+				attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+				url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png"
+			/>
+			<TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png" opacity={0.7} />
+			<ZoomControl position="bottomright" />
+			<FitToPoints points={uniquePoints} you={you} />
+			{uniquePoints.map((point, index) => (
+				<Marker key={`${point.ngoId}-${index}`} position={[point.lat, point.lon]} icon={ngoIcon}>
+					<Tooltip direction="top" offset={[0, -10]}>
 						<div className="font-semibold">{point.ngoName}</div>
-						<div className="text-xs">{point.area}</div>
+						<div className="text-xs text-gray-500">{point.area}</div>
 					</Tooltip>
-				</CircleMarker>
+				</Marker>
 			))}
+			{you && (
+				<Marker position={[you.lat, you.lon]} icon={youIcon} zIndexOffset={1000}>
+					<Tooltip direction="top" offset={[0, -10]}>You are here</Tooltip>
+				</Marker>
+			)}
 		</MapContainer>
 	);
 };

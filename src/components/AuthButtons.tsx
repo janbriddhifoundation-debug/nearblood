@@ -1,19 +1,22 @@
 "use client";
-import {DashboardOutlined, GoogleOutlined, LoadingOutlined, LogoutOutlined} from "@ant-design/icons";
-import {Button} from "antd";
+import {DashboardOutlined, DownOutlined, GoogleOutlined, LoadingOutlined, LogoutOutlined, UserOutlined} from "@ant-design/icons";
+import {Avatar, Button, Dropdown} from "antd";
 import React, {useEffect, useState} from "react";
 
 import {signIn, signOut, useSession} from "next-auth/react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import Show from "./Show";
 import RoleSelectModal from "./RoleSelectModal";
-import Image from "next/image";
 import {getDashboardPath, TRole} from "@/utils/roleRoutes";
 
-const AuthButtons = () => {
+// Sign-in / account controls for the public header. "stacked" is the full-width layout used in the mobile menu.
+const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => {
 	const {status, data: session} = useSession();
+	const router = useRouter();
 	const [showRoleModal, setShowRoleModal] = useState(false);
 	const [intentRole, setIntentRole] = useState<TRole | undefined>(undefined);
+	const dashboardPath = getDashboardPath(session?.user?.role);
 
 	// Full reload so the session picks up the new role, then middleware routes to the right onboarding step
 	const handleRoleUpdated = (role: TRole) => {
@@ -31,37 +34,67 @@ const AuthButtons = () => {
 		}
 	}, [session?.user?.role, status]);
 
+	const stacked = variant === "stacked";
+
 	return (
 		<>
 			<Show IF={status === "loading"}>
-				<Button icon={<LoadingOutlined />} type="primary">
-					Loading...
+				<Button icon={<LoadingOutlined />} className={stacked ? "w-full" : ""} disabled>
+					Loading
 				</Button>
 			</Show>
 
 			<Show IF={!session && status !== "loading"}>
-				<Button icon={<GoogleOutlined />} onClick={() => signIn("google")} type="primary">
-					Login with Google
+				<Button icon={<GoogleOutlined />} onClick={() => signIn("google")} type="primary" className={stacked ? "w-full !h-11" : ""}>
+					Sign in
 				</Button>
 			</Show>
 
 			<Show IF={!!session && status === "authenticated"}>
-				<div className="flex gap-4 items-center">
-					<Show IF={!!session?.user?.image}>
-						<Image src={session?.user?.image ?? ""} alt="User Avatar" width={36} height={36} className="rounded-full" />
-					</Show>
-
-					<div className="space-x-4">
-						<Link href={getDashboardPath(session?.user?.role)}>
-							<Button disabled={!session?.user?.role} type="primary" icon={<DashboardOutlined />}>
+				{stacked ? (
+					<div className="flex flex-col gap-3">
+						<div className="flex items-center gap-3">
+							<Avatar src={session?.user?.image || undefined} icon={<UserOutlined />} />
+							<div className="min-w-0">
+								<div className="font-medium text-ink truncate">{session?.user?.name}</div>
+								<div className="text-xs text-gray-500 truncate">{session?.user?.email}</div>
+							</div>
+						</div>
+						<Link href={dashboardPath}>
+							<Button type="primary" icon={<DashboardOutlined />} disabled={!session?.user?.role} className="w-full !h-11">
 								Dashboard
 							</Button>
 						</Link>
-						<Button icon={<LogoutOutlined />} onClick={() => signOut()}>
-							Logout
+						<Button icon={<LogoutOutlined />} onClick={() => signOut()} className="w-full">
+							Log out
 						</Button>
 					</div>
-				</div>
+				) : (
+					<div className="flex items-center gap-2">
+						<Link href={dashboardPath} className="hidden md:block">
+							<Button type="primary" icon={<DashboardOutlined />} disabled={!session?.user?.role}>
+								Dashboard
+							</Button>
+						</Link>
+						<Dropdown
+							trigger={["click"]}
+							placement="bottomRight"
+							menu={{
+								items: [
+									{key: "who", label: <div className="max-w-[220px]"><div className="font-medium text-ink truncate">{session?.user?.name}</div><div className="text-xs text-gray-500 truncate">{session?.user?.email}</div></div>, disabled: true},
+									{type: "divider"},
+									{key: "dashboard", icon: <DashboardOutlined />, label: "Dashboard", disabled: !session?.user?.role},
+									{key: "logout", icon: <LogoutOutlined />, label: "Log out", danger: true},
+								],
+								onClick: ({key}) => (key === "logout" ? signOut() : key === "dashboard" ? router.push(dashboardPath) : undefined),
+							}}>
+							<button type="button" className="flex items-center gap-1.5 rounded-full p-0.5 pr-2 hover:bg-gray-100 transition-colors cursor-pointer" aria-label="Account menu">
+								<Avatar size={34} src={session?.user?.image || undefined} icon={<UserOutlined />} />
+								<DownOutlined className="text-[10px] text-gray-500" />
+							</button>
+						</Dropdown>
+					</div>
+				)}
 
 				<RoleSelectModal isOpen={showRoleModal} defaultRole={intentRole} onRoleUpdated={handleRoleUpdated} />
 			</Show>

@@ -26,7 +26,7 @@ const NgosSection: React.FC<NgosSectionProps> = ({leaderboard, nearby, locating,
 	const showingFallback = period === "thisMonth" && leaderboard.thisMonth.length === 0 && leaderboard.allTime.length > 0;
 
 	return (
-		<section id="ngos" className="py-16 sm:py-24 scroll-mt-16">
+		<section id="ngos" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading eyebrow="NGOs" title="Verified NGOs working near you" description="Every NGO on NearBlood is checked by our team before it can see requests or manage donors." />
 

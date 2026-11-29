@@ -84,3 +84,54 @@ h3 {
 .dashboard-page .ant-table-wrapper {
 	max-width: 100%;
 }
+
+/* Map pins (components/Home/PresenceMap.tsx) */
+.nb-map {
+	background: #eef1f5;
+	font-family: var(--font-sans);
+}
+.nb-map-pin,
+.nb-map-you {
+	background: none;
+	border: none;
+}
+.nb-map-pin__dot {
+	display: block;
+	width: 22px;
+	height: 22px;
+	border-radius: 50% 50% 50% 0;
+	transform: rotate(-45deg);
+	background: var(--color-brand);
+	border: 3px solid #fff;
+	box-shadow: 0 2px 6px rgba(27, 31, 42, 0.35);
+}
+.nb-map-you__dot {
+	position: absolute;
+	inset: 5px;
+	border-radius: 50%;
+	background: #2563eb;
+	border: 2px solid #fff;
+	box-shadow: 0 1px 4px rgba(27, 31, 42, 0.4);
+}
+.nb-map-you__pulse {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: rgba(37, 99, 235, 0.25);
+	animation: nb-pulse 2s ease-out infinite;
+}
+@keyframes nb-pulse {
+	from {
+		transform: scale(0.6);
+		opacity: 1;
+	}
+	to {
+		transform: scale(2.2);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.nb-map-you__pulse {
+		animation: none;
+	}
+}
