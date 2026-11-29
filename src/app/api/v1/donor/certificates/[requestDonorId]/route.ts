@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {prisma} from "../../../../../../../prisma/prisma";
 import {getActiveDonor} from "@/services/donorService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import {getNgoLogoUrl} from "@/data/Brand";
 
 type RouteParams = {params: Promise<{requestDonorId: string}>};
 
@@ -17,7 +18,7 @@ export async function GET(_req: NextRequest, {params}: RouteParams) {
 			where: {id: requestDonorId, donorId: donor.id},
 			select: {
 				DonationCertificate: {select: {certificateNumber: true, generatedAt: true, revokedAt: true}},
-				Organisation: {select: {name: true}},
+				Organisation: {select: {name: true, logoFilekey: true}},
 			},
 		});
 
@@ -33,6 +34,7 @@ export async function GET(_req: NextRequest, {params}: RouteParams) {
 					generatedAt: requestDonor.DonationCertificate.generatedAt,
 					donorName: donor.name ?? "",
 					organisationName: requestDonor.Organisation?.name ?? "",
+					organisationLogoUrl: getNgoLogoUrl(requestDonor.Organisation?.logoFilekey),
 				},
 			},
 			{status: 200},

@@ -1,7 +1,7 @@
 import {prisma} from "../../prisma/prisma";
 
 // R2 folders and who may read them through /api/s3
-export const PUBLIC_FILE_FOLDERS = ["ngo-events"];
+export const PUBLIC_FILE_FOLDERS = ["ngo-events", "ngo-logos", "site-content"];
 export const SIGNED_IN_FILE_FOLDERS = ["donors"];
 // support-payments: screenshots from the removed UPI-QR page, kept readable for admins/uploaders
 export const RESTRICTED_FILE_FOLDERS = ["donation-proof", "ngo-reg-certificate", "ngo-contact-id-proof", "support-payments", "ngo-bank-docs"];

@@ -3,6 +3,7 @@ import { prisma } from "../../../../../../../prisma/prisma";
 import { getActiveUser } from "@/services/userService";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import * as Sentry from "@sentry/nextjs";
+import { getNgoLogoUrl } from "@/data/Brand";
 
 type RouteParams = {
   params: Promise<{
@@ -93,6 +94,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
           requirementDate: requestDonor.Request?.requirementDate ?? null,
 
           organisationName: requestDonor.Organisation?.name ?? "",
+
+          organisationLogoUrl: getNgoLogoUrl(requestDonor.Organisation?.logoFilekey),
 
           requestId: requestDonor.Request?.id ?? "",
         },

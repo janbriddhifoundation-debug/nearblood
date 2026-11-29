@@ -15,6 +15,7 @@ export interface IDonorProfile {
 	photo: string | null;
 	photoUrl: string | null;
 	isAvailable: boolean;
+	showOnWall: boolean;
 	status: TDonorStatus;
 	createdAt: string | null;
 }

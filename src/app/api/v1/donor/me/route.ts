@@ -51,6 +51,7 @@ export async function GET() {
 					photo: donor.photo,
 					photoUrl: getDonorPhotoUrl(donor.photo),
 					isAvailable: donor.isAvailable,
+					showOnWall: donor.showOnWall,
 					status: donor.status,
 					createdAt: donor.createdAt,
 				},

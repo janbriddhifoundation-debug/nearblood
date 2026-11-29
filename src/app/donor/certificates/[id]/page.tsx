@@ -13,6 +13,8 @@ type CertificateData = {
 	certificateNumber: string;
 	generatedAt: string;
 	donorName: string;
+	organisationName?: string | null;
+	organisationLogoUrl?: string | null;
 };
 
 const Page = () => {
@@ -49,7 +51,7 @@ const Page = () => {
 					<Spin size="large" />
 				</div>
 			) : certificate ? (
-				<DonationCertificateView donorName={certificate.donorName} certificateNumber={certificate.certificateNumber} generatedAt={certificate.generatedAt} />
+				<DonationCertificateView donorName={certificate.donorName} certificateNumber={certificate.certificateNumber} generatedAt={certificate.generatedAt} organisationName={certificate.organisationName} organisationLogoUrl={certificate.organisationLogoUrl} />
 			) : (
 				<div className="h-[60vh] flex items-center justify-center text-gray-500">Certificate not found.</div>
 			)}

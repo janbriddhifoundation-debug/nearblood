@@ -5,6 +5,7 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 import s3 from "@/utils/s3Client";
 import { getActiveUser } from "@/services/userService";
 import { prisma } from "../../../../../prisma/prisma";
+import { hasAdminPermission } from "@/utils/adminPermissions";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -15,6 +16,8 @@ const VALID_TYPES = [
   "TEMP_DONOR_PHOTO",
   "TEMP_NGO_EVENT_IMAGE",
   "TEMP_NGO_CANCELLED_CHEQUE",
+  "TEMP_NGO_LOGO",
+  "TEMP_SITE_IMAGE",
 ];
 
 export async function POST(req: NextRequest) {
@@ -67,6 +70,18 @@ export async function POST(req: NextRequest) {
       folder = "ngo-events";
     } else if (type === "TEMP_NGO_CANCELLED_CHEQUE") {
       folder = "ngo-bank-docs";
+    } else if (type === "TEMP_NGO_LOGO") {
+      folder = "ngo-logos";
+    } else if (type === "TEMP_SITE_IMAGE") {
+      folder = "site-content";
+    }
+
+    // Public folders: only the right people may put files there
+    if (type === "TEMP_NGO_LOGO" && user.role !== "ngo") {
+      return NextResponse.json({ error: "Only NGOs can upload a logo" }, { status: 403 });
+    }
+    if (type === "TEMP_SITE_IMAGE" && !hasAdminPermission(user, "content")) {
+      return NextResponse.json({ error: "Only admins can upload site images" }, { status: 403 });
     }
 
     await s3.send(

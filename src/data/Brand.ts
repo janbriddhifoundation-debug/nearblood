@@ -19,3 +19,12 @@ export const BRAND_ASSETS = {
 	logoPng: "/brand/nearblood-logo-horizontal-light-2000.png",
 	appIcon: "/brand/nearblood-app-icon-red-512.png",
 };
+
+// Public image URLs for files in R2 (same-origin, so html2canvas can draw them on certificates)
+export function getNgoLogoUrl(filekey?: string | null) {
+	return filekey ? `/api/s3/ngo-logos/${filekey}` : null;
+}
+
+export function getSiteImageUrl(filekey?: string | null) {
+	return filekey ? `/api/s3/site-content/${filekey}` : null;
+}

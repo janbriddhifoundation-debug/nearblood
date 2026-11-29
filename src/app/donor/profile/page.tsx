@@ -22,7 +22,7 @@ const Page = () => {
 	const [me, setMe] = useState<IDonorMe | null>(null);
 
 	const formik = useFormik<TDonorProfileUpdate>({
-		initialValues: {phone: "", address: "", photo: null, isAvailable: true, locationName: "", latitude: 0, longitude: 0},
+		initialValues: {phone: "", address: "", photo: null, isAvailable: true, showOnWall: true, locationName: "", latitude: 0, longitude: 0},
 		validate: zodFormikValidate<TDonorProfileUpdate>(donorProfileUpdateSchema),
 		onSubmit: async (values) => {
 			try {
@@ -45,6 +45,7 @@ const Page = () => {
 					address: data.donor.address ?? "",
 					photo: null,
 					isAvailable: data.donor.isAvailable,
+					showOnWall: data.donor.showOnWall,
 					locationName: data.donor.locationName ?? "",
 					latitude: data.donor.latitude ?? 0,
 					longitude: data.donor.longitude ?? 0,
@@ -133,6 +134,14 @@ const Page = () => {
 							<label className="block font-medium mb-1 text-gray-600">Address</label>
 							<TextArea name="address" rows={3} value={formik.values.address} onChange={formik.handleChange} onBlur={formik.handleBlur} />
 							{getError("address")}
+						</div>
+
+						<div className="flex items-start gap-3">
+							<Switch checked={formik.values.showOnWall} onChange={(checked) => formik.setFieldValue("showOnWall", checked)} aria-label="Show me on the Wall of Heroes" />
+							<span>
+								Show me on the Wall of Heroes
+								<span className="block text-xs text-gray-500">Only your first name, last initial, blood group and badge are shown on the NearBlood home page.</span>
+							</span>
 						</div>
 
 						<div className="flex items-center gap-3">

@@ -39,6 +39,7 @@ export const donorProfileUpdateSchema = z.object({
 	address: z.string().trim().min(10, "Address must be at least 10 characters"),
 	photo: z.string().optional().nullable(),
 	isAvailable: z.boolean(),
+	showOnWall: z.boolean(),
 	...location,
 });
 

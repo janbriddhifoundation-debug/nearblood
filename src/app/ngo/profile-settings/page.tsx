@@ -8,6 +8,7 @@ import Image from "next/image";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import WhatsappOptInSwitch from "@/components/WhatsappOptInSwitch";
+import NgoLogoUpload from "@/components/Ngo/NgoLogoUpload";
 
 interface OrganisationContact {
   id: string;
@@ -109,6 +110,10 @@ export default function Page() {
         <div className="text-sm text-gray-500 mt-2">
           View your organisation profile and registration information.
         </div>
+      </div>
+
+      <div className="mb-6">
+        <NgoLogoUpload />
       </div>
 
       <div className="mb-6">
