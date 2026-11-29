@@ -3,11 +3,14 @@
 import React, {useEffect, useState} from "react";
 import axios from "axios";
 import {useFormik} from "formik";
-import {Alert, Button, Card, Input, InputNumber, Spin, Switch, message} from "antd";
+import {Alert, Button, Card, Input, InputNumber, Spin, Switch, Tabs, message} from "antd";
+import PaymentGatewaySettings from "@/components/Admin/Integrations/PaymentGatewaySettings";
+import EmailSettings from "@/components/Admin/Integrations/EmailSettings";
+import WhatsappSettings from "@/components/Admin/Integrations/WhatsappSettings";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {zodFormikValidate} from "@/utils/zodFormikValidate";
-import {platformSettingsSchema, TPlatformSettings} from "@/validationSchema/settingsSchema";
+import {platformSettingsRefined, TPlatformSettings} from "@/validationSchema/settingsSchema";
 
 function Field({label, hint, error, children}: {label: string; hint?: string; error?: string; children: React.ReactNode}) {
 	return (
@@ -20,12 +23,12 @@ function Field({label, hint, error, children}: {label: string; hint?: string; er
 	);
 }
 
-const Page = () => {
+const GeneralSettings = () => {
 	const [loading, setLoading] = useState(true);
 
 	const formik = useFormik<TPlatformSettings>({
 		initialValues: {} as TPlatformSettings,
-		validate: zodFormikValidate<TPlatformSettings>(platformSettingsSchema),
+		validate: zodFormikValidate<TPlatformSettings>(platformSettingsRefined),
 		onSubmit: async (values, {resetForm}) => {
 			try {
 				const {data} = await axios.put("/api/v1/admin/settings", values);
@@ -49,10 +52,7 @@ const Page = () => {
 	const {values, errors, setFieldValue, handleChange} = formik;
 
 	return (
-		<div style={{padding: 32, maxWidth: 1100, margin: "0 auto"}}>
-			<div className="text-2xl font-semibold mb-5">Settings & configuration</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-8">Platform-wide switches and numbers. Every change is recorded in Logs.</div>
-
+		<div>
 			<Spin spinning={loading}>
 				<form onSubmit={formik.handleSubmit} className="space-y-6">
 					<Card className="!rounded-xl" title="Blood requests">
@@ -84,6 +84,23 @@ const Page = () => {
 							</Field>
 							<Field label="Gap between donations - women" hint="NBTC guideline: 120 days" error={errors.donationGapDaysFemale}>
 								<InputNumber className="!w-full" min={56} max={365} value={values.donationGapDaysFemale} onChange={(value) => setFieldValue("donationGapDaysFemale", value ?? 120)} addonAfter="days" />
+							</Field>
+						</div>
+					</Card>
+
+					<Card className="!rounded-xl" title="Donations to NGOs">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							<Field label="Platform fee" hint="NearBlood keeps this share of each donation; the NGO gets the rest. Agreed in the NGO terms - payers don't see it." error={errors.platformFeePercent}>
+								<InputNumber className="!w-full" min={0} max={30} step={0.5} value={values.platformFeePercent} onChange={(value) => setFieldValue("platformFeePercent", value ?? 0)} addonAfter="%" />
+							</Field>
+							<Field label="NGO terms version" hint="Change this when the NGO terms change; every NGO is asked to accept again." error={errors.ngoTermsVersion}>
+								<Input name="ngoTermsVersion" value={values.ngoTermsVersion} onChange={handleChange} />
+							</Field>
+							<Field label="Minimum donation" error={errors.minDonationRupees}>
+								<InputNumber className="!w-full" min={1} value={values.minDonationRupees} onChange={(value) => setFieldValue("minDonationRupees", value ?? 1)} addonBefore="₹" />
+							</Field>
+							<Field label="Maximum donation" error={errors.maxDonationRupees}>
+								<InputNumber className="!w-full" min={1} value={values.maxDonationRupees} onChange={(value) => setFieldValue("maxDonationRupees", value ?? 1)} addonBefore="₹" />
 							</Field>
 						</div>
 					</Card>
@@ -123,6 +140,24 @@ const Page = () => {
 					</div>
 				</form>
 			</Spin>
+		</div>
+	);
+};
+
+const Page = () => {
+	return (
+		<div style={{padding: 32, maxWidth: 1200, margin: "0 auto"}}>
+			<div className="text-2xl font-semibold mb-5">Settings & configuration</div>
+			<div className="text-sm leading-[22px] text-gray-600 mb-6">Platform-wide switches, payment gateways, email and WhatsApp. Every change is recorded in Logs.</div>
+
+			<Tabs
+				items={[
+					{key: "general", label: "General", children: <GeneralSettings />},
+					{key: "payments", label: "Payment gateways", children: <PaymentGatewaySettings />},
+					{key: "email", label: "Email", children: <EmailSettings />},
+					{key: "whatsapp", label: "WhatsApp", children: <WhatsappSettings />},
+				]}
+			/>
 		</div>
 	);
 };

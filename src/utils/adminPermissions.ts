@@ -2,16 +2,16 @@
 
 export type TStaffRole = "super_admin" | "moderator" | "support";
 
-export type TAdminPermission = "ngos" | "requests" | "users" | "donors" | "proofs" | "certificates" | "events" | "reports" | "support" | "logs" | "settings" | "staff";
+export type TAdminPermission = "ngos" | "requests" | "users" | "donors" | "proofs" | "certificates" | "events" | "reports" | "support" | "logs" | "settings" | "staff" | "payments";
 
 export const STAFF_ROLES: {value: TStaffRole; label: string; description: string}[] = [
-	{value: "super_admin", label: "Super admin", description: "Everything, including settings and managing staff"},
+	{value: "super_admin", label: "Super admin", description: "Everything, including payments, settings and managing staff"},
 	{value: "moderator", label: "Moderator", description: "Approve NGOs, manage users, donors, proofs, certificates and camps"},
 	{value: "support", label: "Support", description: "Answer support tickets and look up requests and donors"},
 ];
 
 const ROLE_PERMISSIONS: Record<TStaffRole, TAdminPermission[]> = {
-	super_admin: ["ngos", "requests", "users", "donors", "proofs", "certificates", "events", "reports", "support", "logs", "settings", "staff"],
+	super_admin: ["ngos", "requests", "users", "donors", "proofs", "certificates", "events", "reports", "support", "logs", "settings", "staff", "payments"],
 	moderator: ["ngos", "requests", "users", "donors", "proofs", "certificates", "events", "reports", "support", "logs"],
 	support: ["requests", "donors", "support"],
 };
@@ -41,4 +41,5 @@ export const ADMIN_PAGE_PERMISSIONS: Record<string, TAdminPermission | null> = {
 	"/admin/logs": "logs",
 	"/admin/staff-management": "staff",
 	"/admin/support-grievance": "support",
+	"/admin/payments": "payments",
 };

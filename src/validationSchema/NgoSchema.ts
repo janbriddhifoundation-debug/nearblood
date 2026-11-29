@@ -14,6 +14,9 @@ export const ngoRegSchema = Yup.object({
 	email: Yup.string().email("Enter valid email").required("Enter email"),
 	phone: Yup.string().required("Enter phone number"),
 	govtIdFilename: Yup.string().required("A valid Govt. ID is required"),
+	termsAccepted: Yup.boolean().oneOf([true], "Please accept the NGO partner terms"),
+	// Optional consent for WhatsApp updates to the contact number
+	whatsappOptIn: Yup.boolean(),
 });
 
 export const donorRegSchema = Yup.object().shape({

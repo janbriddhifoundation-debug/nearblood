@@ -5,7 +5,7 @@ import {DeleteObjectCommand} from "@aws-sdk/client-s3";
 import {NextRequest, NextResponse} from "next/server";
 import {prisma} from "../../../../../prisma/prisma";
 
-const validTypes = ["TEMP_BLOOD_DONATION_PROOF", "TEMP_NGO_REG_CERTIFICATE", "TEMP_NGO_CONTACT_ID_PROOF", "TEMP_DONOR_PHOTO"];
+const validTypes = ["TEMP_BLOOD_DONATION_PROOF", "TEMP_NGO_REG_CERTIFICATE", "TEMP_NGO_CONTACT_ID_PROOF", "TEMP_DONOR_PHOTO", "TEMP_NGO_CANCELLED_CHEQUE"];
 
 export async function DELETE(req: NextRequest) {
 	try {
@@ -43,6 +43,8 @@ export async function DELETE(req: NextRequest) {
 			folder = "donation-proof";
 		} else if (type === "TEMP_DONOR_PHOTO") {
 			folder = "donors";
+		} else if (type === "TEMP_NGO_CANCELLED_CHEQUE") {
+			folder = "ngo-bank-docs";
 		}
 
 		await s3.send(

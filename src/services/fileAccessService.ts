@@ -3,7 +3,8 @@ import {prisma} from "../../prisma/prisma";
 // R2 folders and who may read them through /api/s3
 export const PUBLIC_FILE_FOLDERS = ["ngo-events"];
 export const SIGNED_IN_FILE_FOLDERS = ["donors"];
-export const RESTRICTED_FILE_FOLDERS = ["donation-proof", "ngo-reg-certificate", "ngo-contact-id-proof", "support-payments"];
+// support-payments: screenshots from the removed UPI-QR page, kept readable for admins/uploaders
+export const RESTRICTED_FILE_FOLDERS = ["donation-proof", "ngo-reg-certificate", "ngo-contact-id-proof", "support-payments", "ngo-bank-docs"];
 
 type TFileViewer = {id: string; role: string | null; organisationId?: string};
 
@@ -31,6 +32,11 @@ export async function canViewRestrictedFile(viewer: TFileViewer, folder: string,
 	if (folder === "ngo-reg-certificate") {
 		const organisation = await prisma.organisation.findFirst({where: {regCertFilename: filekey, userId: viewer.id}, select: {id: true}});
 		return !!organisation;
+	}
+
+	if (folder === "ngo-bank-docs") {
+		const bankAccount = await prisma.organisationBankAccount.findFirst({where: {cancelledChequeFilekey: filekey, Organisation: {userId: viewer.id}}, select: {id: true}});
+		return !!bankAccount;
 	}
 
 	if (folder === "ngo-contact-id-proof") {

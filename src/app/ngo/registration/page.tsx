@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import {Input, Button, DatePicker, Upload, Select, Divider, UploadProps, message, Card, Row, Col, Form, Typography, Space, Alert} from "antd";
+import React, {useEffect, useState} from "react";
+import {Input, Button, DatePicker, Upload, Select, Divider, UploadProps, message, Card, Row, Col, Form, Typography, Space, Alert, Checkbox, Modal} from "antd";
+import NgoTermsContent from "@/components/Ngo/NgoTermsContent";
 import {UploadOutlined} from "@ant-design/icons";
 import {useFormik} from "formik";
 import dayjs from "dayjs";
@@ -16,6 +17,16 @@ const {Option} = Select;
 
 const Page: React.FC = () => {
 	const router = useRouter();
+	const [termsOpen, setTermsOpen] = useState(false);
+	const [terms, setTerms] = useState<{platformFeePercent: number; currentVersion: string} | null>(null);
+
+	useEffect(() => {
+		axios
+			.get("/api/v1/ngo/terms")
+			.then(({data}) => setTerms(data))
+			.catch(() => setTerms(null));
+	}, []);
+
 	const formik = useFormik({
 		initialValues: {
 			name: "",
@@ -31,6 +42,8 @@ const Page: React.FC = () => {
 			email: "",
 			phone: "",
 			govtIdFilename: "",
+			termsAccepted: false,
+			whatsappOptIn: false,
 		},
 		validationSchema: ngoRegSchema,
 		onSubmit: async (values) => {
@@ -268,6 +281,27 @@ const Page: React.FC = () => {
 							</Col>
 						</Row>
 
+						<div className="mt-4 space-y-2">
+							<Checkbox checked={formik.values.whatsappOptIn} onChange={(e) => formik.setFieldValue("whatsappOptIn", e.target.checked)}>
+								Send updates about requests, donors and donations to the contact&apos;s WhatsApp
+							</Checkbox>
+							<div>
+								<Checkbox checked={formik.values.termsAccepted} onChange={(e) => formik.setFieldValue("termsAccepted", e.target.checked)}>
+									I have read and agree to the{" "}
+									<a
+										className="!text-red-600"
+										onClick={(e) => {
+											e.preventDefault();
+											setTermsOpen(true);
+										}}>
+										NGO partner terms
+									</a>{" "}
+									on behalf of my organisation
+								</Checkbox>
+								{formik.submitCount > 0 && formik.errors.termsAccepted && <div className="text-red-500 text-xs py-1">{formik.errors.termsAccepted as string}</div>}
+							</div>
+						</div>
+
 						<div className="mt-4 flex justify-end gap-3">
 							<Button onClick={() => {
                                 formik.resetForm();
@@ -282,8 +316,12 @@ const Page: React.FC = () => {
 
 				<div className="mt-6">
 					<Typography.Text strong>Need help?</Typography.Text>
-					<div className="text-sm text-gray-600">Contact support@floatingbloodbank.org for assistance with registration.</div>
+					<div className="text-sm text-gray-600">Raise a ticket from Support &amp; helpdesk after registering, or write to the NearBlood team.</div>
 				</div>
+
+				<Modal title="NGO partner terms" open={termsOpen} onCancel={() => setTermsOpen(false)} width={720} footer={<Button type="primary" onClick={() => { formik.setFieldValue("termsAccepted", true); setTermsOpen(false); }}>I agree</Button>}>
+					{terms && <NgoTermsContent platformFeePercent={terms.platformFeePercent} version={terms.currentVersion} />}
+				</Modal>
 			</div>
 		</div>
 	);

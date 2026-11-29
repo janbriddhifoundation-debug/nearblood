@@ -12,6 +12,7 @@ import {ADMIN_PAGE_PERMISSIONS, getStaffRole, hasAdminPermission, STAFF_ROLES} f
 import { Avatar, Layout, Menu, Spin } from "antd";
 import {
   DashboardOutlined,
+  WalletOutlined,
   LogoutOutlined,
   UserOutlined,
   TeamOutlined,
@@ -100,6 +101,11 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 			key: "/admin/events-management",
 			icon: <CalendarOutlined />,
 			label: "Events management",
+		},
+		{
+			key: "/admin/payments",
+			icon: <WalletOutlined />,
+			label: "Payments & payouts",
 		},
 		{
 			key: "/admin/reports-analytics",

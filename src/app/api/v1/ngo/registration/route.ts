@@ -5,6 +5,7 @@ import {prisma} from "../../../../../../prisma/prisma";
 import {ngoRegSchema} from "@/validationSchema/NgoSchema";
 import {createId} from "@paralleldrive/cuid2";
 import {notifyAdmins} from "@/services/notificationService";
+import {getPlatformSettings} from "@/services/settingsService";
 
 // Registration
 export async function POST(req: NextRequest) {
@@ -41,6 +42,10 @@ export async function POST(req: NextRequest) {
 				website: validData?.website,
 				regCertFilename: validData?.regCertFilename,
 				userId: user.id,
+				// Partner terms (incl. platform fee on donations) accepted at sign-up
+				termsAcceptedAt: new Date(),
+				termsVersion: (await getPlatformSettings()).ngoTermsVersion,
+				whatsappOptIn: !!validData?.whatsappOptIn,
 			},
 		});
 

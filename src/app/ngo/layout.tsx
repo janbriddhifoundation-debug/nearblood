@@ -9,7 +9,7 @@ import axios from "axios";
 import {useUserStore} from "@/stores/useUserStore";
 import NotificationBell from "@/components/NotificationBell";
 import {Avatar, Layout, Menu, Spin} from "antd";
-import {DashboardOutlined, FileTextOutlined, LogoutOutlined, UsergroupAddOutlined, UserOutlined, SafetyCertificateOutlined, CalendarOutlined, BarChartOutlined, FundOutlined, MessageOutlined, SettingOutlined, CustomerServiceOutlined, AuditOutlined} from "@ant-design/icons";
+import {WalletOutlined, DashboardOutlined, FileTextOutlined, LogoutOutlined, UsergroupAddOutlined, UserOutlined, SafetyCertificateOutlined, CalendarOutlined, BarChartOutlined, FundOutlined, MessageOutlined, SettingOutlined, CustomerServiceOutlined, AuditOutlined} from "@ant-design/icons";
 import {useRouter} from "next-nprogress-bar";
 
 const {Sider, Content, Header} = Layout;
@@ -81,6 +81,11 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 			key: "/ngo/reports-analytics",
 			icon: <BarChartOutlined />,
 			label: "Reports & analytics",
+		},
+		{
+			key: "/ngo/donations",
+			icon: <WalletOutlined />,
+			label: "Donations & payouts",
 		},
 		{
 			key: "/ngo/impact-dashboard",

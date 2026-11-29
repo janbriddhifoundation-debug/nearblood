@@ -24,6 +24,9 @@ model User {
   status                String?                @default("active")
   // Admin sub-role: super_admin | moderator | support (only when role = "admin")
   staffRole             String?
+  // WhatsApp needs explicit consent (requester/donor messages)
+  whatsappOptIn         Boolean                @default(false)
+  whatsappOptInAt       DateTime?
   Organisation          Organisation[]
   requests              Request[]
   Upload                Upload[]
@@ -31,6 +34,7 @@ model User {
   Notifications         Notification[]
   SupportTickets        SupportTicket[]
   SupportTicketMessages SupportTicketMessage[]
+  Donations             Donation[]
 }
 
 model Request {
@@ -58,6 +62,7 @@ model Request {
   location        Unsupported("geography")?
   feedback        String?
   DonationProof   DonationProof[]
+  Donations       Donation[]
   user            User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   RequestActivity RequestActivity[]
   RequestDonors   RequestDonors[]
@@ -107,26 +112,33 @@ model Upload {
 }
 
 model Organisation {
-  id                  String                @id @default(cuid())
+  id                  String                   @id @default(cuid())
   name                String?
   type                String?
-  regNo               String?               @unique(map: "unique_regno")
-  estDate             DateTime?             @db.Date
+  regNo               String?                  @unique(map: "unique_regno")
+  estDate             DateTime?                @db.Date
   address             String?
   website             String?
   regCertFilename     String?
-  createdAt           DateTime?             @default(now())
-  updatedAt           DateTime?             @updatedAt
+  createdAt           DateTime?                @default(now())
+  updatedAt           DateTime?                @updatedAt
   userId              String
   approvedAt          DateTime?
+  // NGO terms (incl. platform fee on donations) accepted at sign-up or later
+  termsAcceptedAt     DateTime?
+  termsVersion        String?
+  whatsappOptIn       Boolean                  @default(false)
   Donor               Donor[]
-  user                User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   OrganisationContact OrganisationContact[]
   OrganisationRegion  OrganisationRegion[]
   RequestDonors       RequestDonors[]
   NgoEvents           NgoEvent[]
   NgoBroadcasts       NgoBroadcast[]
   SupportTickets      SupportTicket[]
+  BankAccount         OrganisationBankAccount?
+  Donations           Donation[]
+  Payouts             NgoPayout[]
 }
 
 model OrganisationRegion {
@@ -390,4 +402,146 @@ enum ProofReviewStatus {
   PENDING
   VERIFIED
   REJECTED
+}
+
+// Payment gateway / email / WhatsApp configuration. Secrets are AES-256-GCM encrypted (utils/encryption.ts).
+model IntegrationSetting {
+  key         String   @id
+  config      Json
+  secrets     String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+enum BankAccountStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+// Where an NGO's share of donations is paid. Account number is encrypted; only the last 4 digits are stored plainly.
+model OrganisationBankAccount {
+  id                     String            @id @default(cuid())
+  organisationId         String            @unique
+  accountHolderName      String
+  accountNumberEncrypted String
+  accountNumberLast4     String
+  ifsc                   String
+  bankName               String
+  branchName             String?
+  upiId                  String?
+  pan                    String
+  reg80GNumber           String?
+  reg80GValidTill        DateTime?         @db.Date
+  cancelledChequeFilekey String
+  status                 BankAccountStatus @default(PENDING)
+  reviewNote             String?
+  verifiedAt             DateTime?
+  verifiedById           String?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+  Organisation           Organisation      @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+}
+
+enum DonationStatus {
+  CREATED
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum PaymentGateway {
+  RAZORPAY
+  CCAVENUE
+}
+
+// A requester's thank-you donation to the NGO that fulfilled their request. All money in paise.
+model Donation {
+  id                 String         @id @default(cuid())
+  receiptNumber      String         @unique
+  requestId          String
+  organisationId     String
+  userId             String
+  payerName          String?
+  payerEmail         String?
+  payerPhone         String?
+  message            String?
+  // What the requester chose to give, and the payment processing charge added on top (paid by the requester)
+  amountPaise        Int
+  processingFeePaise Int
+  totalPaise         Int
+  // Split of amountPaise between NearBlood and the NGO (NGO terms); fee % kept as basis points at payment time
+  platformFeeBps     Int
+  platformFeePaise   Int
+  ngoAmountPaise     Int
+  gateway            PaymentGateway
+  gatewayOrderId     String?        @unique
+  gatewayPaymentId   String?
+  gatewayFeePaise    Int?
+  status             DonationStatus @default(CREATED)
+  failureReason      String?
+  refundedAt         DateTime?
+  refundReference    String?
+  paidAt             DateTime?
+  payoutId           String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  Request            Request        @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  Organisation       Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  User               User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  Payout             NgoPayout?     @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  @@index([organisationId, status])
+  @@index([requestId])
+  @@index([userId])
+  @@index([status, paidAt(sort: Desc)])
+}
+
+// Money NearBlood transferred to an NGO, covering a set of successful donations
+model NgoPayout {
+  id             String       @id @default(cuid())
+  organisationId String
+  amountPaise    Int
+  utr            String
+  paidOn         DateTime     @db.Date
+  note           String?
+  createdById    String
+  createdAt      DateTime     @default(now())
+  Organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  Donations      Donation[]
+
+  @@index([organisationId, paidOn(sort: Desc)])
+}
+
+enum MessageChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED
+}
+
+// Every email / WhatsApp message attempted, for troubleshooting and delivery status
+model MessageLog {
+  id                String         @id @default(cuid())
+  channel           MessageChannel
+  to                String
+  template          String
+  subject           String?
+  status            MessageStatus
+  providerMessageId String?        @unique
+  error             String?
+  relatedType       String?
+  relatedId         String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([channel, createdAt(sort: Desc)])
+  @@index([relatedType, relatedId])
 }

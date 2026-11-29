@@ -3,7 +3,7 @@ import {requireAdmin} from "@/services/userService";
 import {getPlatformSettings, savePlatformSettings} from "@/services/settingsService";
 import {logAudit} from "@/services/auditService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
-import {platformSettingsSchema, TPlatformSettings} from "@/validationSchema/settingsSchema";
+import {platformSettingsRefined, TPlatformSettings} from "@/validationSchema/settingsSchema";
 
 export async function GET() {
 	try {
@@ -21,7 +21,7 @@ export async function PUT(req: NextRequest) {
 		const {error, response, user} = await requireAdmin("settings");
 		if (error) return response;
 
-		const validationResult = platformSettingsSchema.safeParse(await req.json());
+		const validationResult = platformSettingsRefined.safeParse(await req.json());
 
 		if (!validationResult.success) {
 			const flattened = validationResult.error.flatten();
