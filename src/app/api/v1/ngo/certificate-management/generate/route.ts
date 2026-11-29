@@ -5,6 +5,8 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 import * as Sentry from "@sentry/nextjs";
 import {notifyDonors} from "@/services/notificationService";
 import {logAudit} from "@/services/auditService";
+import {runInBackground} from "@/services/messaging/background";
+import {emailCertificateIssued} from "@/services/messaging/emails";
 
 function incrementSuffix(suffix: string) {
   let firstLetter = suffix[0];
@@ -183,6 +185,8 @@ export async function POST(req: NextRequest) {
       entityId: certificate.id,
       summary: `Issued ${certificate.certificateNumber} to ${requestDonor.Donor?.name ?? "donor"} for request ${requestDonor.requestId}`,
     });
+
+    runInBackground(() => emailCertificateIssued(requestDonor.id));
 
     if (requestDonor.donorId) {
       await notifyDonors([requestDonor.donorId], {

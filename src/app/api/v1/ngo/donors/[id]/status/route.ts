@@ -5,6 +5,8 @@ import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {notifyDonors} from "@/services/notificationService";
 import {logAudit} from "@/services/auditService";
+import {runInBackground} from "@/services/messaging/background";
+import {emailDonorApproved} from "@/services/messaging/emails";
 
 const donorStatusSchema = z.object({
 	status: z.enum(["APPROVED", "REJECTED"], {errorMap: () => ({message: "Status must be APPROVED or REJECTED"})}),
@@ -45,6 +47,7 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 		await logAudit(user, {action: `DONOR_${updatedDonor.status}`, entityType: "Donor", entityId: updatedDonor.id, summary: `NGO set donor status to ${updatedDonor.status}`, metadata: {organisationId: user.organisationId ?? null}});
 
 		const isApproved = updatedDonor.status === "APPROVED";
+		if (isApproved) runInBackground(() => emailDonorApproved(updatedDonor.id));
 		await notifyDonors([updatedDonor.id], {
 			type: isApproved ? "DONOR_APPROVED" : "DONOR_REJECTED",
 			title: isApproved ? "You're now an active donor" : "Donor application not approved",

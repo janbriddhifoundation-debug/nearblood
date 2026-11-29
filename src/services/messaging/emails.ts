@@ -1,0 +1,225 @@
+import dayjs from "dayjs";
+import {prisma} from "../../../prisma/prisma";
+import {sendEmail} from "@/services/messaging/emailService";
+import {appUrl, emailButton, emailDetails, emailParagraph, escapeHtml} from "@/services/messaging/emailLayout";
+
+// One function per important event. Each looks up who to send to and never throws.
+
+const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+// The Google account that registered the NGO
+async function getNgoOwner(organisationId: string) {
+	return prisma.organisation.findUnique({where: {id: organisationId}, select: {name: true, user: {select: {email: true, name: true}}}});
+}
+
+export async function emailNgoApproved(organisationId: string) {
+	const ngo = await getNgoOwner(organisationId);
+	if (!ngo) return;
+	await sendEmail({
+		to: ngo.user.email,
+		template: "ngo_approved",
+		subject: `${ngo.name} is approved on NearBlood`,
+		heading: "Your organisation is approved",
+		preheader: "You can now see blood requests near you and manage donors.",
+		relatedType: "Organisation",
+		relatedId: organisationId,
+		bodyHtml: [
+			emailParagraph(`Hello ${escapeHtml(ngo.user.name ?? "")},`),
+			emailParagraph(`<strong>${escapeHtml(ngo.name)}</strong> has been verified and approved. You can now see blood requests near the areas you cover, assign donors, run blood camps and issue certificates.`),
+			emailParagraph("One more step: add your bank account under <strong>Donations &amp; payouts</strong> so people whose requests you fulfil can thank you with a donation."),
+			emailButton("Open your dashboard", appUrl("/ngo/dashboard")),
+		].join(""),
+	});
+}
+
+export async function emailNgoBankReviewed(organisationId: string, verified: boolean, reviewNote?: string | null) {
+	const ngo = await getNgoOwner(organisationId);
+	if (!ngo) return;
+	await sendEmail({
+		to: ngo.user.email,
+		template: verified ? "ngo_bank_verified" : "ngo_bank_rejected",
+		subject: verified ? "Your bank details are verified" : "Please update your bank details",
+		heading: verified ? "Bank details verified" : "Your bank details need changes",
+		relatedType: "Organisation",
+		relatedId: organisationId,
+		bodyHtml: [
+			emailParagraph(
+				verified
+					? `Donations for <strong>${escapeHtml(ngo.name)}</strong> will now be paid to your verified bank account. People whose blood requests you fulfil can thank you with a donation.`
+					: `We couldn't verify the bank details for <strong>${escapeHtml(ngo.name)}</strong>.${reviewNote ? ` Reason: ${escapeHtml(reviewNote)}` : ""}`,
+			),
+			emailButton(verified ? "View donations" : "Update bank details", appUrl("/ngo/donations?tab=bank")),
+		].join(""),
+	});
+}
+
+export async function emailDonorApproved(donorId: string) {
+	const donor = await prisma.donor.findUnique({where: {id: donorId}, select: {name: true, email: true, bloodGroup: true, User: {select: {email: true}}, Organisation: {select: {name: true}}}});
+	if (!donor) return;
+	await sendEmail({
+		to: donor.User?.email ?? donor.email,
+		template: "donor_approved",
+		subject: "You're now an active blood donor",
+		heading: `Welcome, ${donor.name ?? "donor"}!`,
+		relatedType: "Donor",
+		relatedId: donorId,
+		bodyHtml: [
+			emailParagraph(`<strong>${escapeHtml(donor.Organisation?.name ?? "Your NGO")}</strong> approved you as a ${escapeHtml(donor.bloodGroup)} blood donor. They'll contact you when someone nearby needs your blood group.`),
+			emailParagraph("Keep your phone number and availability up to date in your donor dashboard."),
+			emailButton("Open donor dashboard", appUrl("/donor/dashboard")),
+		].join(""),
+	});
+}
+
+export async function emailCertificateIssued(requestDonorId: string) {
+	const record = await prisma.requestDonors.findUnique({
+		where: {id: requestDonorId},
+		select: {Donor: {select: {name: true, email: true, User: {select: {email: true}}}}, Organisation: {select: {name: true}}, DonationCertificate: {select: {certificateNumber: true}}},
+	});
+	if (!record?.Donor || !record.DonationCertificate) return;
+	await sendEmail({
+		to: record.Donor.User?.email ?? record.Donor.email,
+		template: "certificate_issued",
+		subject: `Your blood donation certificate ${record.DonationCertificate.certificateNumber}`,
+		heading: "Thank you for donating blood",
+		relatedType: "RequestDonors",
+		relatedId: requestDonorId,
+		bodyHtml: [
+			emailParagraph(`Dear ${escapeHtml(record.Donor.name ?? "donor")}, ${escapeHtml(record.Organisation?.name ?? "your NGO")} has issued your donation certificate <strong>${escapeHtml(record.DonationCertificate.certificateNumber)}</strong>. Your donation helps save lives.`),
+			emailButton(record.Donor.User ? "View and download" : "Verify certificate", record.Donor.User ? appUrl(`/donor/certificates/${requestDonorId}`) : appUrl(`/view-certificate/${encodeURIComponent(record.DonationCertificate.certificateNumber)}`)),
+		].join(""),
+	});
+}
+
+export async function emailRequestFulfilled(requestId: string) {
+	const request = await prisma.request.findUnique({where: {id: requestId}, select: {id: true, user: {select: {email: true, name: true}}}});
+	if (!request) return;
+	await sendEmail({
+		to: request.user.email,
+		template: "request_fulfilled",
+		subject: `Your blood request ${request.id} is fulfilled`,
+		heading: "Your blood request is fulfilled",
+		relatedType: "Request",
+		relatedId: requestId,
+		bodyHtml: [
+			emailParagraph(`Hello ${escapeHtml(request.user.name ?? "")}, we're glad your request <strong>${escapeHtml(request.id)}</strong> was fulfilled. We hope the patient recovers soon.`),
+			emailParagraph("Volunteers at the NGO found and coordinated the donors for you. If you'd like to, you can thank them with a donation of any amount."),
+			emailButton("Thank the NGO", appUrl(`/user/request/${request.id}/donate`)),
+		].join(""),
+	});
+}
+
+export async function emailDonationReceipt(donationId: string) {
+	const donation = await prisma.donation.findUnique({
+		where: {id: donationId},
+		select: {receiptNumber: true, requestId: true, payerName: true, payerEmail: true, amountPaise: true, processingFeePaise: true, totalPaise: true, gateway: true, gatewayPaymentId: true, paidAt: true, Organisation: {select: {name: true}}},
+	});
+	if (!donation) return;
+	await sendEmail({
+		to: donation.payerEmail,
+		template: "donation_receipt",
+		subject: `Receipt ${donation.receiptNumber}: your donation to ${donation.Organisation.name}`,
+		heading: "Thank you for your donation",
+		preheader: `${rupees(donation.totalPaise)} paid. Receipt ${donation.receiptNumber}.`,
+		relatedType: "Donation",
+		relatedId: donationId,
+		bodyHtml: [
+			emailParagraph(`Dear ${escapeHtml(donation.payerName ?? "friend")}, thank you for supporting <strong>${escapeHtml(donation.Organisation.name)}</strong>.`),
+			emailDetails([
+				["Receipt number", donation.receiptNumber],
+				["Date", donation.paidAt ? dayjs(donation.paidAt).format("DD MMM YYYY, hh:mm A") : "-"],
+				["Donated to", donation.Organisation.name ?? "-"],
+				["For blood request", donation.requestId],
+				["Donation", rupees(donation.amountPaise)],
+				["Payment processing charge", rupees(donation.processingFeePaise)],
+				["Total paid", rupees(donation.totalPaise)],
+				["Payment reference", donation.gatewayPaymentId ?? "-"],
+			]),
+			emailParagraph('<span style="font-size:13px;color:#6b7280;">This is a payment receipt, not a tax receipt.</span>'),
+			emailButton("View receipt", appUrl(`/user/donations/${donationId}`)),
+		].join(""),
+	});
+}
+
+export async function emailDonationReceivedNgo(donationId: string) {
+	const donation = await prisma.donation.findUnique({where: {id: donationId}, select: {organisationId: true, requestId: true, payerName: true, message: true, ngoAmountPaise: true}});
+	if (!donation) return;
+	const ngo = await getNgoOwner(donation.organisationId);
+	if (!ngo) return;
+	await sendEmail({
+		to: ngo.user.email,
+		template: "donation_received_ngo",
+		subject: `New donation of ${rupees(donation.ngoAmountPaise)} for ${ngo.name}`,
+		heading: "You received a donation",
+		relatedType: "Donation",
+		relatedId: donationId,
+		bodyHtml: [
+			emailParagraph(`${escapeHtml(donation.payerName ?? "A requester")} thanked you for fulfilling blood request <strong>${escapeHtml(donation.requestId)}</strong>. Your share of <strong>${rupees(donation.ngoAmountPaise)}</strong> will be in your next payout.`),
+			donation.message ? emailParagraph(`Their message: <em>&ldquo;${escapeHtml(donation.message)}&rdquo;</em>`) : "",
+			emailButton("View donations", appUrl("/ngo/donations")),
+		].join(""),
+	});
+}
+
+export async function emailPayoutSent(payoutId: string) {
+	const payout = await prisma.ngoPayout.findUnique({where: {id: payoutId}, select: {organisationId: true, amountPaise: true, utr: true, paidOn: true, _count: {select: {Donations: true}}}});
+	if (!payout) return;
+	const ngo = await getNgoOwner(payout.organisationId);
+	if (!ngo) return;
+	await sendEmail({
+		to: ngo.user.email,
+		template: "ngo_payout",
+		subject: `Payout of ${rupees(payout.amountPaise)} sent to ${ngo.name}`,
+		heading: "Payout sent",
+		relatedType: "NgoPayout",
+		relatedId: payoutId,
+		bodyHtml: [
+			emailParagraph(`We've transferred your share of recent donations to your verified bank account.`),
+			emailDetails([
+				["Amount", rupees(payout.amountPaise)],
+				["Sent on", dayjs(payout.paidOn).format("DD MMM YYYY")],
+				["Bank reference (UTR)", payout.utr],
+				["Donations covered", String(payout._count.Donations)],
+			]),
+			emailButton("View payouts", appUrl("/ngo/donations?tab=payouts")),
+		].join(""),
+	});
+}
+
+export async function emailSupportReply(ticketId: string, link: string) {
+	const ticket = await prisma.supportTicket.findUnique({where: {id: ticketId}, select: {subject: true, User: {select: {email: true, name: true}}}});
+	if (!ticket) return;
+	await sendEmail({
+		to: ticket.User.email,
+		template: "support_reply",
+		subject: `Re: ${ticket.subject}`,
+		heading: "NearBlood support replied",
+		relatedType: "SupportTicket",
+		relatedId: ticketId,
+		bodyHtml: [emailParagraph(`Hello ${escapeHtml(ticket.User.name ?? "")}, our team replied to your ticket <strong>${escapeHtml(ticket.subject)}</strong>.`), emailButton("Read the reply", appUrl(link))].join(""),
+	});
+}
+
+export async function emailStaffAdded(email: string, staffRoleLabel: string) {
+	await sendEmail({
+		to: email,
+		template: "staff_added",
+		subject: "You've been given access to the NearBlood admin dashboard",
+		heading: "Welcome to the NearBlood team",
+		relatedType: "User",
+		bodyHtml: [emailParagraph(`You've been added as <strong>${escapeHtml(staffRoleLabel)}</strong>. Sign in with this Google account to open the admin dashboard.`), emailButton("Sign in", appUrl("/"))].join(""),
+	});
+}
+
+export async function emailTest(to: string) {
+	return sendEmail(
+		{
+			to,
+			template: "test",
+			subject: "NearBlood test email",
+			heading: "Email is working",
+			bodyHtml: [emailParagraph("This is a test from NearBlood's admin settings. If you can read this, outgoing email is set up correctly."), emailButton("Open NearBlood", appUrl("/"))].join(""),
+		},
+		{throwOnError: true},
+	);
+}

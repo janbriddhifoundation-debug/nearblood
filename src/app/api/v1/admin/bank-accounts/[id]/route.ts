@@ -3,6 +3,8 @@ import {prisma} from "../../../../../../../prisma/prisma";
 import {requireAdmin} from "@/services/userService";
 import {logAudit} from "@/services/auditService";
 import {notifyOrganisation} from "@/services/notificationService";
+import {runInBackground} from "@/services/messaging/background";
+import {emailNgoBankReviewed} from "@/services/messaging/emails";
 import {decryptText} from "@/utils/encryption";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {bankReviewSchema} from "@/validationSchema/bankSchema";
@@ -63,6 +65,8 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 			entityId: account.organisationId,
 			summary: `${isVerified ? "Verified" : "Rejected"} bank ••••${account.accountNumberLast4} of ${account.Organisation.name}${reviewNote ? `: ${reviewNote}` : ""}`,
 		});
+
+		runInBackground(() => emailNgoBankReviewed(account.organisationId, isVerified, reviewNote));
 
 		await notifyOrganisation(account.organisationId, {
 			type: isVerified ? "NGO_BANK_VERIFIED" : "NGO_BANK_REJECTED",

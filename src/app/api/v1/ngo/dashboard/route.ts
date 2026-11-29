@@ -33,7 +33,7 @@ export async function GET() {
 		const startOfMonth = dayjs().startOf("month").toDate();
 		const today = dayjs().startOf("day").toDate();
 
-		const [nearbyRequests, nearbyOpenCount, donorStatusCounts, availableDonors, bloodGroupCounts, pendingDonors, upcomingEvents, upcomingEventsCount, donationsThisMonth, totalCertificates] = await Promise.all([
+		const [nearbyRequests, nearbyOpenCount, donorStatusCounts, availableDonors, bloodGroupCounts, pendingDonors, upcomingEvents, upcomingEventsCount, donationsThisMonth, totalCertificates, moneyThisMonth, organisationMoney] = await Promise.all([
 			prisma.$queryRaw<TNearbyRequestRow[]>`
 				SELECT r.id, r."bloodGroup", r.units, r.urgency, r.hospital, r."requirementDate", ra.activity AS "lastActivity"
 				FROM "Request" r
@@ -78,6 +78,9 @@ export async function GET() {
 			prisma.ngoEvent.count({where: {organisationId, eventDate: {gte: today}, status: {not: "CLOSED"}}}),
 			prisma.donationCertificate.count({where: {generatedAt: {gte: startOfMonth}, revokedAt: null, RequestDonor: {organisationId}}}),
 			prisma.donationCertificate.count({where: {revokedAt: null, RequestDonor: {organisationId}}}),
+			// Thank-you donations from requesters (NGO's share) and payout set-up status
+			prisma.donation.aggregate({where: {organisationId, status: "SUCCESS", paidAt: {gte: startOfMonth}}, _sum: {ngoAmountPaise: true}, _count: {_all: true}}),
+			prisma.organisation.findUnique({where: {id: organisationId}, select: {termsVersion: true, BankAccount: {select: {status: true}}}}),
 		]);
 
 		const donorsByStatus = Object.fromEntries(donorStatusCounts.map((row) => [row.status, row._count._all]));
@@ -86,6 +89,12 @@ export async function GET() {
 			{
 				success: true,
 				requestRadiusKm,
+				money: {
+					receivedThisMonthPaise: moneyThisMonth._sum.ngoAmountPaise ?? 0,
+					donationsThisMonth: moneyThisMonth._count._all,
+					bankStatus: organisationMoney?.BankAccount?.status ?? null,
+					termsCurrent: organisationMoney?.termsVersion === (await getPlatformSettings()).ngoTermsVersion,
+				},
 				stats: {
 					nearbyOpenRequests: Number(nearbyOpenCount[0]?.count ?? 0),
 					activeDonors: donorsByStatus.APPROVED ?? 0,

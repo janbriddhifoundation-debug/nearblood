@@ -1,5 +1,7 @@
 import {prisma} from "../../../prisma/prisma";
 import {notifyUsers} from "@/services/notificationService";
+import {runInBackground} from "@/services/messaging/background";
+import {emailRequestFulfilled} from "@/services/messaging/emails";
 
 // A request was closed (proof uploaded by the NGO or the requester): tell the requester and invite them to thank the NGO.
 export async function notifyRequestFulfilled(requestId: string) {
@@ -13,6 +15,7 @@ export async function notifyRequestFulfilled(requestId: string) {
 			message: "Thank you for using NearBlood. You can thank the NGO that found your donors.",
 			link: `/user/request/${request.id}/donate`,
 		});
+		runInBackground(() => emailRequestFulfilled(request.id));
 	} catch (error) {
 		console.error("notifyRequestFulfilled failed:", error);
 	}

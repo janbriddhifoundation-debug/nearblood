@@ -4,6 +4,8 @@ import { getActiveUser } from "@/services/userService";
 import {hasAdminPermission} from "@/utils/adminPermissions";
 import {notifyOrganisation} from "@/services/notificationService";
 import {logAudit} from "@/services/auditService";
+import {runInBackground} from "@/services/messaging/background";
+import {emailNgoApproved} from "@/services/messaging/emails";
 
 export async function PATCH(
   _req: NextRequest,
@@ -38,6 +40,8 @@ export async function PATCH(
   if (approvalResult.count === 0) {
     return NextResponse.json({ message: "Already approved" }, { status: 400 });
   }
+
+  runInBackground(() => emailNgoApproved(id));
 
   await logAudit(user, { action: "NGO_APPROVED", entityType: "Organisation", entityId: id, summary: `Approved NGO ${ngo.name ?? id}` });
 

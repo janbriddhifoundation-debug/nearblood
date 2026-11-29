@@ -4,7 +4,7 @@ import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import Link from "next/link";
-import {Button, Card, Empty, Progress, Spin, Tag, message} from "antd";
+import {Alert, Button, Card, Empty, Progress, Spin, Tag, message} from "antd";
 import {CalendarOutlined, CheckCircleOutlined, ClockCircleOutlined, FileTextOutlined, HeartOutlined, SafetyCertificateOutlined, TeamOutlined} from "@ant-design/icons";
 import Show from "@/components/Show";
 import StatCard from "@/components/StatCard";
@@ -13,6 +13,7 @@ import {BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
 type TDashboard = {
+	money: {receivedThisMonthPaise: number; donationsThisMonth: number; bankStatus: "PENDING" | "VERIFIED" | "REJECTED" | null; termsCurrent: boolean};
 	requestRadiusKm: number;
 	stats: {
 		nearbyOpenRequests: number;
@@ -68,11 +69,35 @@ const Page = () => {
 			<div className="text-2xl font-semibold mb-1">Welcome{organisationName ? `, ${organisationName}` : ""}</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-8">Here&apos;s what needs your attention today.</div>
 
+			{/* Payout set-up: NGOs can only receive thank-you donations once this is done */}
+			<Show IF={!dashboard.money.termsCurrent || dashboard.money.bankStatus !== "VERIFIED"}>
+				<Alert
+					className="!mb-6"
+					type={dashboard.money.bankStatus === "REJECTED" ? "error" : "info"}
+					showIcon
+					message={dashboard.money.bankStatus === "PENDING" && dashboard.money.termsCurrent ? "Your bank details are being verified" : "Receive donations from people you help"}
+					description={
+						dashboard.money.bankStatus === "PENDING" && dashboard.money.termsCurrent
+							? "Once verified, requesters whose blood requests you fulfil can thank you with a donation."
+							: dashboard.money.bankStatus === "REJECTED"
+								? "Your bank details need changes before you can receive donations."
+								: "Accept the partner terms and add your bank account to receive thank-you donations."
+					}
+					action={
+						<Link href="/ngo/donations?tab=bank">
+							<Button size="small" type="primary">
+								Set up
+							</Button>
+						</Link>
+					}
+				/>
+			</Show>
+
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
 				<StatCard icon={<FileTextOutlined />} title="Open requests near you" value={stats.nearbyOpenRequests} hint={`Within ${dashboard.requestRadiusKm} km of your regions`} href="/ngo/requests" />
 				<StatCard icon={<TeamOutlined />} title="Active donors" value={stats.activeDonors} hint={`${stats.availableDonors} available now`} href="/ngo/donors" />
 				<StatCard icon={<CalendarOutlined />} title="Upcoming camps" value={stats.upcomingEvents} href="/ngo/blood-donation-events" />
-				<StatCard icon={<SafetyCertificateOutlined />} title="Donations this month" value={stats.donationsThisMonth} hint={`${stats.totalCertificates} certificates in total`} href="/ngo/certificate-management" />
+				<StatCard icon={<SafetyCertificateOutlined />} title="Blood donations this month" value={stats.donationsThisMonth} hint={`${stats.totalCertificates} certificates in total · ₹${(dashboard.money.receivedThisMonthPaise / 100).toLocaleString("en-IN")} received`} href="/ngo/donations" />
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

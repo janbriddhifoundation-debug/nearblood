@@ -2,6 +2,8 @@ import {NextRequest, NextResponse} from "next/server";
 import {prisma} from "../../../../../../../../prisma/prisma";
 import {getAccessibleTicket, getSupportPagePath} from "@/services/supportService";
 import {notifyAdmins, notifyUsers} from "@/services/notificationService";
+import {runInBackground} from "@/services/messaging/background";
+import {emailSupportReply} from "@/services/messaging/emails";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {supportReplySchema} from "@/validationSchema/supportSchema";
 
@@ -38,6 +40,7 @@ export async function POST(req: NextRequest, {params}: RouteParams) {
 
 		if (isStaffReply) {
 			const owner = await prisma.user.findUnique({where: {id: access.ticket.userId}, select: {role: true}});
+			runInBackground(() => emailSupportReply(id, `${getSupportPagePath(owner?.role)}?ticket=${id}`));
 			await notifyUsers([access.ticket.userId], {
 				type: "SUPPORT_REPLY",
 				title: "NearBlood support replied",

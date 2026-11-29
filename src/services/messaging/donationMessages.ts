@@ -1,5 +1,9 @@
-// Email + WhatsApp messages after a successful donation (receipt to the payer, "donation received" to the NGO).
-// Filled in by the email and WhatsApp services; must never throw.
+import {runInBackground} from "@/services/messaging/background";
+import {emailDonationReceipt, emailDonationReceivedNgo} from "@/services/messaging/emails";
+
+// Email (and WhatsApp, when configured) after a successful donation: receipt to the payer, "donation received" to the NGO.
+// Never throws.
 export async function sendDonationMessages(donationId: string) {
-	void donationId;
+	runInBackground(() => emailDonationReceipt(donationId));
+	runInBackground(() => emailDonationReceivedNgo(donationId));
 }

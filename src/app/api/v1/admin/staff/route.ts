@@ -3,6 +3,9 @@ import {prisma} from "../../../../../../prisma/prisma";
 import {requireAdmin} from "@/services/userService";
 import {logAudit} from "@/services/auditService";
 import {notifyUsers} from "@/services/notificationService";
+import {runInBackground} from "@/services/messaging/background";
+import {emailStaffAdded} from "@/services/messaging/emails";
+import {STAFF_ROLES} from "@/utils/adminPermissions";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {getStaffRole} from "@/utils/adminPermissions";
 import {staffInviteSchema} from "@/validationSchema/adminSchema";
@@ -57,6 +60,7 @@ export async function POST(req: NextRequest) {
 			? await prisma.user.update({where: {id: existing.id}, data: {role: "admin", staffRole, status: "active"}, select: {id: true, email: true}})
 			: await prisma.user.create({data: {email, role: "admin", staffRole}, select: {id: true, email: true}});
 
+		runInBackground(() => emailStaffAdded(member.email, STAFF_ROLES.find((role) => role.value === staffRole)?.label ?? staffRole));
 		await logAudit(admin, {action: "STAFF_ADDED", entityType: "User", entityId: member.id, summary: `${member.email} added as ${staffRole}`});
 
 		if (existing) {
