@@ -63,7 +63,6 @@ export default function ApproveNgoButton({
   return (
     <Button
       type="primary"
-      danger
       loading={loading}
       disabled={!!approvedAt}
       onClick={handleClick}

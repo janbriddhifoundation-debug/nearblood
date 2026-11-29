@@ -12,10 +12,11 @@ async function getNgoOwner(organisationId: string) {
 	return prisma.organisation.findUnique({where: {id: organisationId}, select: {name: true, user: {select: {email: true, name: true}}}});
 }
 
-export async function emailNgoApproved(organisationId: string) {
+// throwOnError: used by the admin "Resend approval email" button so it can show what went wrong
+export async function emailNgoApproved(organisationId: string, options: {throwOnError?: boolean} = {}) {
 	const ngo = await getNgoOwner(organisationId);
-	if (!ngo) return;
-	await sendEmail({
+	if (!ngo) return false;
+	return sendEmail({
 		to: ngo.user.email,
 		template: "ngo_approved",
 		subject: `${ngo.name} is approved on NearBlood`,
@@ -29,7 +30,7 @@ export async function emailNgoApproved(organisationId: string) {
 			emailParagraph("One more step: add your bank account under <strong>Donations &amp; payouts</strong> so people whose requests you fulfil can thank you with a donation."),
 			emailButton("Open your dashboard", appUrl("/ngo/dashboard")),
 		].join(""),
-	});
+	}, options);
 }
 
 export async function emailNgoBankReviewed(organisationId: string, verified: boolean, reviewNote?: string | null) {

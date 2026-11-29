@@ -11,6 +11,7 @@ import { LeftOutlined } from "@ant-design/icons";
 import { useParams } from "next/navigation";
 
 import ApproveNgoButton from "@/components/ApproveNgoButton";
+import ResendApprovalEmailButton from "@/components/Admin/ResendApprovalEmailButton";
 import DocumentPreview from "@/components/DocumentPreview";
 
 type NGO = {
@@ -113,7 +114,7 @@ export default function NgoDetailsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <ApproveNgoButton ngoId={ngo.id} approvedAt={ngo.approvedAt} onApproved={fetchNgo} />
+          {ngo.approvedAt ? <ResendApprovalEmailButton ngoId={ngo.id} /> : <ApproveNgoButton ngoId={ngo.id} approvedAt={ngo.approvedAt} onApproved={fetchNgo} />}
 
           <span
             className={`rounded-full border px-3 py-1 text-xs font-semibold ${
