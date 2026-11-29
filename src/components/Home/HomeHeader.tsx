@@ -8,12 +8,14 @@ import {MenuOutlined} from "@ant-design/icons";
 import AuthButtons from "@/components/AuthButtons";
 import {BRAND_ASSETS} from "@/data/Brand";
 
+// Absolute paths with hashes so the menu works from every public page
 export const HOME_NAV = [
-	{href: "#how-it-works", label: "How it works"},
-	{href: "#ngos", label: "NGOs"},
-	{href: "#camps", label: "Camps"},
-	{href: "#heroes", label: "Heroes"},
-	{href: "#verify", label: "Verify certificate"},
+	{href: "/#how-it-works", label: "How it works"},
+	{href: "/ngos", label: "NGOs"},
+	{href: "/for-donors", label: "Donate blood"},
+	{href: "/for-ngos", label: "For NGOs"},
+	{href: "/about", label: "About"},
+	{href: "/#verify", label: "Verify certificate"},
 ];
 
 const HomeHeader = () => {
@@ -34,9 +36,9 @@ const HomeHeader = () => {
 
 				<nav className="hidden lg:flex items-center gap-7" aria-label="Main">
 					{HOME_NAV.map((item) => (
-						<a key={item.href} href={item.href} className="text-sm font-medium !text-gray-700 hover:!text-brand">
+						<Link key={item.href} href={item.href} className="text-sm font-medium !text-gray-700 hover:!text-brand">
 							{item.label}
-						</a>
+						</Link>
 					))}
 				</nav>
 

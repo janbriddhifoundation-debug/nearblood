@@ -1,0 +1,157 @@
+import type {Metadata} from "next";
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import dayjs from "dayjs";
+import {CheckCircleFilled, EnvironmentOutlined, GlobalOutlined} from "@ant-design/icons";
+import PublicShell from "@/components/Public/PublicShell";
+import NgoLogo from "@/components/Home/NgoLogo";
+import CampsSection from "@/components/Home/CampsSection";
+import AreasMap from "@/components/Public/AreasMap";
+import {BLOOD_GROUPS} from "@/data/Others";
+import {getPublicNgo} from "@/services/publicNgoService";
+
+export const dynamic = "force-dynamic";
+
+type PageProps = {params: Promise<{id: string}>};
+
+async function loadNgo(id: string) {
+	try {
+		return await getPublicNgo(id);
+	} catch (error) {
+		console.error("NGO profile failed to load:", error);
+		return null;
+	}
+}
+
+export async function generateMetadata({params}: PageProps): Promise<Metadata> {
+	const {id} = await params;
+	const ngo = await loadNgo(id);
+	if (!ngo) return {title: "NGO not found"};
+	return {
+		title: `${ngo.name}: blood donation NGO`,
+		description: `${ngo.name} is a verified blood donation NGO on NearBlood${ngo.areas.length ? ` working in ${ngo.areas.slice(0, 3).join(", ")}` : ""}.`,
+	};
+}
+
+export default async function NgoProfilePage({params}: PageProps) {
+	const {id} = await params;
+	const ngo = await loadNgo(id);
+	if (!ngo) notFound();
+
+	const stats = [
+		{label: "Active donors", value: ngo.stats.activeDonors},
+		{label: "Requests served", value: ngo.stats.requestsServed},
+		{label: "Certified donations", value: ngo.stats.donations},
+		{label: "Camps held", value: ngo.stats.campsHeld},
+	];
+	const maxBloodGroup = Math.max(1, ...Object.values(ngo.bloodGroups));
+	const websiteUrl = ngo.website ? (ngo.website.startsWith("http") ? ngo.website : `https://${ngo.website}`) : null;
+
+	return (
+		<PublicShell>
+			{/* Header */}
+			<section className="bg-gray-50 border-b border-gray-100">
+				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+					<Link href="/ngos" className="text-sm !text-gray-500 hover:!text-brand">
+						← All NGOs
+					</Link>
+					<div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-5">
+						<NgoLogo name={ngo.name} logoUrl={ngo.logoUrl} size={88} />
+						<div className="min-w-0">
+							<h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">{ngo.name}</h1>
+							<div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-600">
+								<span className="inline-flex items-center gap-1.5 text-green-700 font-medium">
+									<CheckCircleFilled /> Verified by NearBlood
+								</span>
+								{ngo.type && <span>{ngo.type}</span>}
+								{ngo.established && <span>Est. {ngo.established}</span>}
+								{ngo.memberSince && <span>On NearBlood since {dayjs(ngo.memberSince).format("MMM YYYY")}</span>}
+							</div>
+						</div>
+						<div className="sm:ml-auto flex flex-wrap gap-3">
+							<Link href="/for-donors" className="inline-flex items-center rounded-lg !bg-brand px-5 py-3 font-semibold !text-white hover:!bg-brand-dark transition-colors">
+								Donate blood with us
+							</Link>
+							{websiteUrl && (
+								<a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-gray-200 !bg-white px-5 py-3 font-semibold !text-ink hover:border-gray-300">
+									<GlobalOutlined /> Website
+								</a>
+							)}
+						</div>
+					</div>
+				</div>
+			</section>
+
+			{/* Numbers */}
+			<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+				<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+					{stats.map((stat) => (
+						<div key={stat.label} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+							<div className="text-3xl font-bold font-display text-ink">{stat.value}</div>
+							<div className="text-sm text-gray-500 mt-1">{stat.label}</div>
+						</div>
+					))}
+				</div>
+			</section>
+
+			{/* Areas + donors by blood group */}
+			<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+					<div className="lg:col-span-2 rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-6">
+						<h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+							<EnvironmentOutlined className="!text-brand" /> Areas covered
+						</h2>
+						<div className="flex flex-wrap gap-2 mb-5">
+							{ngo.areas.length ? (
+								ngo.areas.map((area) => (
+									<span key={area} className="rounded-full bg-brand-soft text-brand px-3 py-1 text-sm font-medium">
+										{area}
+									</span>
+								))
+							) : (
+								<span className="text-gray-500">Not listed</span>
+							)}
+						</div>
+						{ngo.mapPoints.length > 0 && (
+							<div className="h-[300px] rounded-2xl overflow-hidden border border-gray-100">
+								<AreasMap points={ngo.mapPoints} />
+							</div>
+						)}
+					</div>
+
+					<div className="rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-6">
+						<h2 className="text-lg font-semibold text-ink mb-4">Donors by blood group</h2>
+						<ul className="space-y-2.5">
+							{BLOOD_GROUPS.map((group) => {
+								const count = ngo.bloodGroups[group] ?? 0;
+								return (
+									<li key={group} className="flex items-center gap-3 text-sm">
+										<span className="w-9 font-semibold text-ink">{group}</span>
+										<span className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
+											<span className="block h-full rounded-full bg-brand" style={{width: `${(count / maxBloodGroup) * 100}%`}} />
+										</span>
+										<span className="w-6 text-right text-gray-500">{count}</span>
+									</li>
+								);
+							})}
+						</ul>
+						{ngo.address && <p className="mt-6 pt-4 border-t border-gray-100 text-sm text-gray-500">{ngo.address}</p>}
+					</div>
+				</div>
+			</section>
+
+			{ngo.upcomingCamps.length > 0 && <CampsSection camps={ngo.upcomingCamps} isNearby={false} />}
+
+			{/* Call to action */}
+			<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+				<div className="rounded-3xl bg-ink px-6 py-10 sm:px-12 text-center">
+					<h2 className="text-2xl sm:text-3xl font-bold text-white">Live near {ngo.areas[0] ?? ngo.name}?</h2>
+					<p className="mt-3 text-gray-300 max-w-xl mx-auto">Register as a donor and choose {ngo.name}. They&apos;ll reach out when someone nearby needs your blood group.</p>
+					<Link href="/for-donors" className="mt-6 inline-flex items-center rounded-lg !bg-brand px-6 py-3 font-semibold !text-white hover:!bg-brand-dark transition-colors">
+						Become a donor
+					</Link>
+				</div>
+			</section>
+		</PublicShell>
+	);
+}

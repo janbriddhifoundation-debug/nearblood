@@ -105,7 +105,9 @@ Home page (`src/app/page.tsx` → `views/HomeView.tsx`, sections in `components/
 
 Also: NGO logo on certificates (with NearBlood's) and a "Supported by" row; admin Site content page.
 
-Still to do: separate About / Privacy policy / Terms pages; per-NGO public profile pages; SEO sitemap.
+Done (29 Nov 2026): About, Privacy policy and Terms pages (drafts, need a lawyer's review before launch); NGO directory `/ngos` and public profiles `/ngos/[id]`; `/for-ngos` and `/for-donors` landing pages, with the same benefits shown beside the registration forms; `sitemap.xml` + `robots.txt`; branded 404; home sections with no data (camps, map, heroes, stories, supporters) are hidden; shared responsive `DashboardShell` for all four dashboards.
+
+Still to do: a grievance officer name/contact on the privacy page (DPDP); Open Graph images per page.
 
 ## Phase 3 — Finish the NGO dashboard ✅ built 2026-11-26
 

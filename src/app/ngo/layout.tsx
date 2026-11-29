@@ -1,45 +1,29 @@
 "use client";
 
-import Image from "next/image";
-import {BRAND_ASSETS} from "@/data/Brand";
 import {useEffect, useState, useCallback} from "react";
 import {usePathname} from "next/navigation";
 import {useSession, signOut} from "next-auth/react";
 import axios from "axios";
 import {useUserStore} from "@/stores/useUserStore";
-import NotificationBell from "@/components/NotificationBell";
-import {Avatar, Layout, Menu, Spin} from "antd";
-import {WalletOutlined, DashboardOutlined, FileTextOutlined, LogoutOutlined, UsergroupAddOutlined, UserOutlined, SafetyCertificateOutlined, CalendarOutlined, BarChartOutlined, FundOutlined, MessageOutlined, SettingOutlined, CustomerServiceOutlined, AuditOutlined} from "@ant-design/icons";
-import {useRouter} from "next-nprogress-bar";
-
-const {Sider, Content, Header} = Layout;
-
-const styles = {
-	layout: {minHeight: "100vh"},
-	sider: {borderRight: "1px solid #D9D9D9", padding: "0px 12px", width: 280},
-	menu: {borderInlineEnd: "none"},
-	header: {
-		background: "#fff",
-		padding: "0 24px",
-		display: "flex",
-		justifyContent: "flex-end",
-		alignItems: "center",
-		borderBottom: "1px solid #D9D9D9",
-	},
-	userInfo: {
-		display: "flex",
-		alignItems: "center",
-		gap: 12,
-	},
-	content: {
-		background: "#fff",
-		padding: 24,
-	},
-};
+import DashboardShell from "@/components/DashboardShell";
+import {Spin} from "antd";
+import {
+	WalletOutlined,
+	DashboardOutlined,
+	FileTextOutlined,
+	UsergroupAddOutlined,
+	SafetyCertificateOutlined,
+	CalendarOutlined,
+	BarChartOutlined,
+	FundOutlined,
+	MessageOutlined,
+	SettingOutlined,
+	CustomerServiceOutlined,
+	AuditOutlined,
+} from "@ant-design/icons";
 
 export default function NgoLayout({children}: {children: React.ReactNode}) {
 	const {status} = useSession();
-	const router = useRouter();
 	const pathname = usePathname();
 
 	const user = useUserStore((state) => state.user);
@@ -70,7 +54,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/ngo/certificate-management",
 			icon: <SafetyCertificateOutlined />,
-			label: "Certificate",
+			label: "Certificates",
 		},
 		{
 			key: "/ngo/blood-donation-events",
@@ -90,7 +74,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/ngo/impact-dashboard",
 			icon: <FundOutlined />,
-			label: "Impacts",
+			label: "Impact",
 		},
 		{
 			key: "/ngo/communication-notification",
@@ -107,21 +91,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 			icon: <CustomerServiceOutlined />,
 			label: "Support & helpdesk",
 		},
-		{
-			key: "/logout",
-			icon: <LogoutOutlined />,
-			label: "Logout",
-		},
 	];
-
-
-	const handleMenuClick = ({key}: {key: string}) => {
-		if (key === "/logout") {
-			signOut();
-		} else {
-			router.push(key);
-		}
-	};
 
 	const fetchUser = useCallback(async () => {
 		try {
@@ -158,26 +128,8 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 	}
 
 	return (
-		<Layout style={styles.layout}>
-			<Sider theme="light" width={280} style={styles.sider}>
-				<div className="px-4 pt-5 pb-3">
-					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] h-auto" />
-					<div className="text-xs font-semibold text-gray-500 mt-2 truncate">{user?.organisation?.name}</div>
-				</div>
-				<Menu mode="inline" style={styles.menu} selectedKeys={[pathname]} items={menuItems} onClick={handleMenuClick} />
-			</Sider>
-			<Layout>
-				<Header style={styles.header}>
-					<div>
-						<NotificationBell />
-					</div>
-					<div style={styles.userInfo}>
-						<span style={{fontWeight: 500}}>{user?.name}</span>
-						<Avatar size="large" icon={<UserOutlined />} src={user?.image || undefined} />
-					</div>
-				</Header>
-				<Content style={styles.content}>{children}</Content>
-			</Layout>
-		</Layout>
+		<DashboardShell areaLabel={user?.organisation?.name ?? "NGO"} items={menuItems} userName={user?.name} userImage={user?.image} contentClassName="bg-white p-3 sm:p-6">
+			{children}
+		</DashboardShell>
 	);
 }

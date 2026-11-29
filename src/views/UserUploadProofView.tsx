@@ -138,7 +138,7 @@ const UserUploadProofView = () => {
 
 	if (isloadingRequests) {
 		return (
-			<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+			<div className="dashboard-page">
 				<h2>Loading...</h2>
 			</div>
 		);

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {Empty, Tooltip} from "antd";
 import {CrownFilled, FireFilled, HeartFilled, StarFilled, TrophyFilled} from "@ant-design/icons";
 import SectionHeading from "./SectionHeading";
@@ -21,9 +22,13 @@ const HeroesSection = ({donors, ngos}: {donors: THeroDonor[]; ngos: THeroNgo[]})
 	const joinAs = useJoinAs();
 
 	return (
-		<section id="heroes" className="py-16 sm:py-24 bg-white scroll-mt-16">
+		<section id="heroes" className="py-16 sm:py-24 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<SectionHeading eyebrow="Wall of Heroes" title="People and NGOs saving lives this season" description="Recent donors with a verified donation certificate, and the NGOs leading the way." />
+				<SectionHeading
+					eyebrow="Wall of Heroes"
+					title="People and NGOs saving lives this season"
+					description="Recent donors with a verified donation certificate, and the NGOs leading the way."
+				/>
 
 				{donors.length === 0 ? (
 					<Empty description="Our first heroes will appear here soon" />
@@ -33,7 +38,9 @@ const HeroesSection = ({donors, ngos}: {donors: THeroDonor[]; ngos: THeroNgo[]})
 							const badge = DONOR_BADGES[donor.badge] ?? DONOR_BADGES["First drop"];
 							return (
 								<li key={donor.id} className="rounded-2xl border border-gray-100 bg-white p-4 text-center shadow-sm">
-									<div className="mx-auto h-14 w-14 rounded-full bg-gradient-to-br from-brand to-[#7a0f19] text-white font-display font-bold text-lg flex items-center justify-center">{donor.bloodGroup ?? "?"}</div>
+									<div className="mx-auto h-14 w-14 rounded-full bg-gradient-to-br from-brand to-[#7a0f19] text-white font-display font-bold text-lg flex items-center justify-center">
+										{donor.bloodGroup ?? "?"}
+									</div>
 									<div className="mt-3 font-semibold text-ink truncate">{donor.displayName}</div>
 									<div className="text-xs text-gray-500 truncate">{donor.ngoName ?? " "}</div>
 									<Tooltip title={badge.hint}>
@@ -57,13 +64,20 @@ const HeroesSection = ({donors, ngos}: {donors: THeroDonor[]; ngos: THeroNgo[]})
 						</h3>
 						<ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 							{ngos.map((ngo) => (
-								<li key={ngo.id} className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-									<NgoLogo name={ngo.name} logoUrl={ngo.logoUrl} size={52} />
-									<div className="min-w-0">
-										<div className="font-semibold text-ink truncate">{ngo.name}</div>
-										<div className="text-xs text-gray-500">{ngo.detail}</div>
-										<span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${ngo.badge === "Top this month" ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}>{ngo.badge}</span>
-									</div>
+								<li key={ngo.id}>
+									<Link
+										href={`/ngos/${ngo.id}`}
+										className="flex items-center gap-4 rounded-2xl border border-gray-100 !bg-white p-4 shadow-sm hover:shadow-md hover:border-gray-200 transition-all">
+										<NgoLogo name={ngo.name} logoUrl={ngo.logoUrl} size={52} />
+										<div className="min-w-0">
+											<div className="font-semibold text-ink truncate">{ngo.name}</div>
+											<div className="text-xs text-gray-500">{ngo.detail}</div>
+											<span
+												className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${ngo.badge === "Top this month" ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}>
+												{ngo.badge}
+											</span>
+										</div>
+									</Link>
 								</li>
 							))}
 						</ul>
@@ -71,7 +85,10 @@ const HeroesSection = ({donors, ngos}: {donors: THeroDonor[]; ngos: THeroNgo[]})
 				)}
 
 				<div className="mt-10 text-center">
-					<button type="button" onClick={() => joinAs("donor")} className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark transition-colors">
+					<button
+						type="button"
+						onClick={() => joinAs("donor")}
+						className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark transition-colors">
 						<HeartFilled /> Become the next hero
 					</button>
 				</div>

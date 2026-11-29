@@ -146,7 +146,7 @@ const GeneralSettings = () => {
 
 const Page = () => {
 	return (
-		<div style={{padding: 32, maxWidth: 1200, margin: "0 auto"}}>
+		<div className="dashboard-page max-w-[1200px]">
 			<div className="text-2xl font-semibold mb-5">Settings & configuration</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-6">Platform-wide switches, payment gateways, email and WhatsApp. Every change is recorded in Logs.</div>
 

@@ -27,7 +27,7 @@ const PresenceSection = ({points, ngoCount}: {points: TMapPoint[]; ngoCount: num
 	}, [points]);
 
 	return (
-		<section id="presence" className="py-16 sm:py-24 bg-gray-50 scroll-mt-16">
+		<section id="presence" className="py-16 sm:py-24 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading eyebrow="Our presence" title="Where NearBlood NGOs are working" description="Each dot is an area an NGO has signed up to cover. More dots mean more people who can get help nearby." />
 

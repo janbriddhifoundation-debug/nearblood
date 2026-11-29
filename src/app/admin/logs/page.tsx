@@ -81,7 +81,7 @@ const Page = () => {
 	];
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-5">Logs</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-8">Who did what: approvals, rejections, certificates, role and settings changes, and messages sent.</div>
 

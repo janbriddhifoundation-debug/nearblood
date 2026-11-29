@@ -3,7 +3,7 @@ import React from "react";
 
 const Page = () => {
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<UserRequestView />
 		</div>
 	);

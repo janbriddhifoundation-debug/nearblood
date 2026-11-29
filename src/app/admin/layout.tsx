@@ -1,62 +1,31 @@
 "use client";
 
-import Image from "next/image";
-import {BRAND_ASSETS} from "@/data/Brand";
 import {useEffect, useState, useCallback} from "react";
-import {usePathname, useRouter} from "next/navigation";
 import {useSession, signOut} from "next-auth/react";
 import axios from "axios";
-import { useUserStore } from "@/stores/useUserStore";
-import NotificationBell from "@/components/NotificationBell";
+import {useUserStore} from "@/stores/useUserStore";
+import DashboardShell from "@/components/DashboardShell";
 import {ADMIN_PAGE_PERMISSIONS, getStaffRole, hasAdminPermission, STAFF_ROLES} from "@/utils/adminPermissions";
-import { Avatar, Layout, Menu, Spin } from "antd";
+import {Spin} from "antd";
 import {
-  DashboardOutlined,
-  GlobalOutlined,
-  WalletOutlined,
-  LogoutOutlined,
-  UserOutlined,
-  TeamOutlined,
-  SettingOutlined,
-  BarChartOutlined,
-  CalendarOutlined,
-  SafetyCertificateOutlined,
-  AuditOutlined,
-  ProfileOutlined,
-  DatabaseOutlined,
-  CustomerServiceOutlined,
-  FundOutlined,
+	DashboardOutlined,
+	GlobalOutlined,
+	WalletOutlined,
+	UserOutlined,
+	TeamOutlined,
+	SettingOutlined,
+	BarChartOutlined,
+	CalendarOutlined,
+	SafetyCertificateOutlined,
+	AuditOutlined,
+	ProfileOutlined,
+	DatabaseOutlined,
+	CustomerServiceOutlined,
+	FundOutlined,
 } from "@ant-design/icons";
 
-const {Sider, Content, Header} = Layout;
-
-const styles = {
-	layout: {minHeight: "100vh"},
-	sider: {borderRight: "1px solid #D9D9D9", padding: "0px 12px", width: 280},
-	menu: {borderInlineEnd: "none"},
-	header: {
-		background: "#fff",
-		padding: "0 24px",
-		display: "flex",
-		justifyContent: "flex-end",
-		alignItems: "center",
-		borderBottom: "1px solid #D9D9D9",
-	},
-	userInfo: {
-		display: "flex",
-		alignItems: "center",
-		gap: 12,
-	},
-	content: {
-		background: "#fff",
-		padding: 24,
-	},
-};
-
-export default function NgoLayout({children}: {children: React.ReactNode}) {
+export default function AdminLayout({children}: {children: React.ReactNode}) {
 	const {status} = useSession();
-	const router = useRouter();
-	const pathname = usePathname();
 
 	const user = useUserStore((state) => state.user);
 	const setUser = useUserStore((state) => state.setUser);
@@ -76,7 +45,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/admin/ngo-management",
 			icon: <TeamOutlined />,
-			label: "Ngo management",
+			label: "NGO management",
 		},
 		{
 			key: "/admin/user-management",
@@ -91,7 +60,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/admin/proof-verification",
 			icon: <SafetyCertificateOutlined />,
-			label: "proof & verification control",
+			label: "Proof & verification",
 		},
 		{
 			key: "/admin/certificates-branding",
@@ -121,7 +90,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/admin/setting-configuration",
 			icon: <SettingOutlined />,
-			label: "Setting & configuration",
+			label: "Settings & configuration",
 		},
 		{
 			key: "/admin/logs",
@@ -138,13 +107,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 			icon: <CustomerServiceOutlined />,
 			label: "Support & grievance",
 		},
-		{
-			key: "/logout",
-			icon: <LogoutOutlined />,
-			label: "Logout",
-		},
 	];
-
 
 	// Staff only see the pages their role allows (APIs enforce the same permissions)
 	const visibleMenuItems = menuItems.filter((item) => {
@@ -152,14 +115,6 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		return !permission || hasAdminPermission(user ? {role: user.role, staffRole: user.staffRole} : null, permission);
 	});
 	const staffRoleLabel = STAFF_ROLES.find((role) => role.value === getStaffRole(user?.staffRole))?.label ?? "Admin";
-
-	const handleMenuClick = ({key}: {key: string}) => {
-		if (key === "/logout") {
-			signOut();
-		} else {
-			router.push(key);
-		}
-	};
 
 	const fetchUser = useCallback(async () => {
 		try {
@@ -192,26 +147,8 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 	}
 
 	return (
-		<Layout style={styles.layout}>
-			<Sider theme="light" width={280} style={styles.sider}>
-				<div className="px-4 pt-5 pb-3">
-					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] h-auto" />
-					<div className="text-xs font-semibold text-gray-500 mt-2 truncate">{staffRoleLabel}</div>
-				</div>
-				<Menu mode="inline" style={styles.menu} selectedKeys={[pathname]} items={visibleMenuItems} onClick={handleMenuClick} />
-			</Sider>
-			<Layout>
-				<Header style={styles.header}>
-					<div>
-						<NotificationBell />
-					</div>
-					<div style={styles.userInfo}>
-						<span style={{fontWeight: 500}}>{user?.name}</span>
-						<Avatar size="large" icon={<UserOutlined />} src={user?.image || undefined} />
-					</div>
-				</Header>
-				<Content style={styles.content}>{children}</Content>
-			</Layout>
-		</Layout>
+		<DashboardShell areaLabel={staffRoleLabel} items={visibleMenuItems} userName={user?.name} userImage={user?.image} contentClassName="bg-white p-3 sm:p-6">
+			{children}
+		</DashboardShell>
 	);
 }

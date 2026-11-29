@@ -7,8 +7,9 @@
 	--color-brand-soft: #fdecee;
 	--color-ink: #1b1f2a;
 	--color-night: #14171f;
-	/* Poppins is loaded on public pages via next/font (--font-poppins); falls back to the system font elsewhere */
+	/* Loaded in app/layout.tsx via next/font */
 	--font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html {
@@ -18,5 +19,59 @@ html {
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+}
+
+/* Headings use the brand display face everywhere */
+h1,
+h2,
+h3 {
+	font-family: var(--font-display);
+}
+
+/* Long-form text (legal pages, about) */
+.prose-nb {
+	color: #374151;
+	line-height: 1.75;
+}
+.prose-nb h2 {
+	color: var(--color-ink);
+	font-size: 1.375rem;
+	font-weight: 600;
+	margin: 2.25rem 0 0.75rem;
+}
+.prose-nb h3 {
+	color: var(--color-ink);
+	font-size: 1.125rem;
+	font-weight: 600;
+	margin: 1.5rem 0 0.5rem;
+}
+.prose-nb p {
+	margin: 0 0 1rem;
+}
+.prose-nb ul {
+	list-style: disc;
+	padding-left: 1.25rem;
+	margin: 0 0 1rem;
+}
+.prose-nb li {
+	margin: 0.25rem 0;
+}
+.prose-nb a {
+	color: var(--color-brand);
+	text-decoration: underline;
+}
+
+/* Body of a dashboard page: centred, less padding on phones */
+@layer components {
+	.dashboard-page {
+		max-width: 1320px;
+		margin: 0 auto;
+		padding: 16px 8px;
+	}
+	@media (min-width: 640px) {
+		.dashboard-page {
+			padding: 32px;
+		}
 	}
 }

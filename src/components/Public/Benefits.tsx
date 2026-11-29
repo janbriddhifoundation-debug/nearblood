@@ -1,0 +1,77 @@
+import React from "react";
+import {
+	BankOutlined,
+	BellOutlined,
+	GiftOutlined,
+	CalendarOutlined,
+	EnvironmentOutlined,
+	EyeInvisibleOutlined,
+	FileProtectOutlined,
+	GlobalOutlined,
+	HistoryOutlined,
+	LineChartOutlined,
+	PauseCircleOutlined,
+	SafetyCertificateOutlined,
+	TeamOutlined,
+	TrophyOutlined,
+} from "@ant-design/icons";
+
+export type TBenefit = {icon: React.ReactNode; title: string; text: string};
+
+// Shared by the public landing pages (/for-ngos, /for-donors) and the registration screens
+export const NGO_BENEFITS: TBenefit[] = [
+	{icon: <EnvironmentOutlined />, title: "Requests from your area", text: "Blood requests from hospitals inside the areas you cover come straight to your dashboard."},
+	{icon: <TeamOutlined />, title: "Your donor list, organised", text: "Add donors, see who is eligible by blood group and last donation, and approve donors who sign up under you."},
+	{icon: <CalendarOutlined />, title: "Camps with RSVP", text: "Publish blood donation camps. Nearby donors see them on the home page and can RSVP."},
+	{icon: <SafetyCertificateOutlined />, title: "Certificates with your logo", text: "Every verified donation gets a QR certificate showing your logo next to NearBlood's."},
+	{icon: <BankOutlined />, title: "Receive thank-you donations", text: "Families can donate to your NGO after a request is fulfilled. We pay it out to your bank account."},
+	{icon: <GlobalOutlined />, title: "A public profile", text: "A verified profile page and a place on the NGO leaderboard help people find and trust you."},
+	{icon: <BellOutlined />, title: "Alerts that keep you moving", text: "In-app, email and WhatsApp alerts for new requests, proofs and donor sign-ups."},
+	{icon: <LineChartOutlined />, title: "Reports", text: "See requests served, units collected and donor activity, ready for your annual report."},
+];
+
+export const DONOR_BENEFITS: TBenefit[] = [
+	{icon: <EnvironmentOutlined />, title: "Help people near you", text: "Join a verified NGO in your area. They contact you only when someone nearby needs your blood group."},
+	{icon: <PauseCircleOutlined />, title: "You stay in control", text: "Say no to any request and pause your availability whenever you need to."},
+	{icon: <FileProtectOutlined />, title: "Certificates for every donation", text: "Download a certificate with a QR code that anyone can verify."},
+	{icon: <HistoryOutlined />, title: "Your donation history", text: "See every donation, and when you're eligible to give again."},
+	{icon: <CalendarOutlined />, title: "Camps near you", text: "Find blood donation camps in your area and RSVP in one tap."},
+	{icon: <TrophyOutlined />, title: "Wall of Heroes", text: "Earn badges and a place on the Wall of Heroes. You can switch it off any time."},
+	{icon: <EyeInvisibleOutlined />, title: "Your details stay private", text: "Your phone number and address are only shared with your NGO, never shown publicly."},
+	{icon: <GiftOutlined />, title: "Free, always", text: "Donating through NearBlood is voluntary and unpaid, and the app is free to use."},
+];
+
+// Large card grid for landing pages
+export const BenefitGrid = ({benefits}: {benefits: TBenefit[]}) => (
+	<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+		{benefits.map((benefit) => (
+			<div key={benefit.title} className="flex gap-4 sm:block rounded-2xl bg-white border border-gray-100 p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+				<div className="h-11 w-11 shrink-0 rounded-full bg-brand-soft flex items-center justify-center text-lg !text-brand sm:mb-4">{benefit.icon}</div>
+				<div>
+					<h3 className="text-base font-semibold text-ink">{benefit.title}</h3>
+					<p className="mt-1 sm:mt-2 text-sm text-gray-600 leading-relaxed">{benefit.text}</p>
+				</div>
+			</div>
+		))}
+	</div>
+);
+
+// Compact list for the side of registration forms
+export const BenefitPanel = ({title, benefits, footer}: {title: string; benefits: TBenefit[]; footer?: React.ReactNode}) => (
+	<aside className="rounded-2xl bg-ink text-white p-6 sm:p-7">
+		<div className="text-xs font-semibold uppercase tracking-wider text-red-300">Why join</div>
+		<h2 className="mt-1 text-xl font-semibold !text-white">{title}</h2>
+		<ul className="mt-5 space-y-4">
+			{benefits.map((benefit) => (
+				<li key={benefit.title} className="flex gap-3">
+					<span className="h-8 w-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center !text-red-300">{benefit.icon}</span>
+					<div>
+						<div className="font-medium text-white">{benefit.title}</div>
+						<div className="text-sm text-gray-300 leading-relaxed">{benefit.text}</div>
+					</div>
+				</li>
+			))}
+		</ul>
+		{footer && <div className="mt-6 pt-5 border-t border-white/10 text-sm text-gray-300">{footer}</div>}
+	</aside>
+);

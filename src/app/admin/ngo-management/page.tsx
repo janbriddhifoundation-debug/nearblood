@@ -198,7 +198,7 @@ const Page: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: 32, maxWidth: 1320, margin: "0 auto" }}>
+    <div className="dashboard-page">
       <div className="mb-6 flex flex-wrap gap-4 items-center justify-between">
         <h2 className="text-xl font-semibold">NGO Registrations</h2>
 

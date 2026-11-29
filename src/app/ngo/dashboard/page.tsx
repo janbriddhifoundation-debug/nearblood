@@ -65,7 +65,7 @@ const Page = () => {
 	const maxBloodGroupCount = Math.max(1, ...Object.values(donorsByBloodGroup));
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-1">Welcome{organisationName ? `, ${organisationName}` : ""}</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-8">Here&apos;s what needs your attention today.</div>
 
@@ -187,7 +187,7 @@ const Page = () => {
 					</Show>
 					<div className="divide-y divide-gray-100">
 						{upcomingEvents.map((event) => (
-							<Link key={event.id} href={`/ngo/blood-donation-events/${event.id}`} className="flex flex-wrap items-center gap-4 py-3 !text-inherit hover:bg-gray-50 -mx-2 px-2 rounded-lg">
+							<Link key={event.id} href={`/ngo/blood-donation-events/${event.id}`} className="flex flex-wrap items-center gap-4 py-3 !text-inherit hover:!bg-gray-50 -mx-2 px-2 rounded-lg">
 								<div className="flex-none w-14 text-center rounded-lg bg-red-50 py-1">
 									<div className="text-xs text-red-600 uppercase">{dayjs(event.eventDate).format("MMM")}</div>
 									<div className="text-xl font-bold text-red-600 leading-tight">{dayjs(event.eventDate).format("DD")}</div>

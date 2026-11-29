@@ -1,16 +1,12 @@
 import type {Metadata} from "next";
-import {Poppins} from "next/font/google";
 import HomeView from "@/views/HomeView";
 import {getHomeData, THomeData} from "@/services/homeService";
-
-// Brand typeface (brand kit: Poppins) for the public site
-const poppins = Poppins({subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap"});
 
 // Live counts and lists; the data itself is cached for 5 minutes in getHomeData
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: "NearBlood | Find blood donors and verified NGOs near you",
+	title: {absolute: "NearBlood | Find blood donors and verified NGOs near you"},
 	description: "NearBlood connects patients with verified NGOs and blood donors in their area. Request blood, register as a donor, join blood donation camps and verify donation certificates.",
 	openGraph: {
 		title: "NearBlood | Find blood donors and verified NGOs near you",
@@ -41,9 +37,5 @@ export default async function Home() {
 		console.error("Home page data failed to load:", error);
 	}
 
-	return (
-		<div className={poppins.variable}>
-			<HomeView data={data} />
-		</div>
-	);
+	return <HomeView data={data} />;
 }

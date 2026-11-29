@@ -87,7 +87,7 @@ const Page: React.FC = () => {
 	const getError = (field: keyof typeof formik.values) => formik.touched[field] && formik.errors[field];
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="px-8 py-6 bg-white rounded-lg shadow">
 				<h2 className="text-2xl font-bold">Add a new Donor</h2>
 				<p>Register new donors with NearBlood and strengthen your impact.</p>

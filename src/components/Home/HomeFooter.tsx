@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {MailOutlined, PhoneOutlined} from "@ant-design/icons";
 import {BRAND_ASSETS} from "@/data/Brand";
 import {useJoinAs} from "@/hooks/useJoinAs";
@@ -35,9 +36,9 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 								</button>
 							</li>
 							<li>
-								<a href="#camps" className={linkClass}>
-									Blood donation camps
-								</a>
+								<Link href="/ngos" className={linkClass}>
+									Find an NGO
+								</Link>
 							</li>
 						</ul>
 					</div>
@@ -46,19 +47,29 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 						<div className="font-semibold text-white mb-4">Learn</div>
 						<ul className="space-y-3">
 							<li>
-								<a href="#how-it-works" className={linkClass}>
-									How it works
-								</a>
+								<Link href="/about" className={linkClass}>
+									About NearBlood
+								</Link>
 							</li>
 							<li>
-								<a href="#verify" className={linkClass}>
+								<Link href="/for-ngos" className={linkClass}>
+									For NGOs
+								</Link>
+							</li>
+							<li>
+								<Link href="/for-donors" className={linkClass}>
+									For donors
+								</Link>
+							</li>
+							<li>
+								<Link href="/#verify" className={linkClass}>
 									Verify a certificate
-								</a>
+								</Link>
 							</li>
 							<li>
-								<a href="#faq" className={linkClass}>
+								<Link href="/#faq" className={linkClass}>
 									FAQ
-								</a>
+								</Link>
 							</li>
 						</ul>
 					</div>
@@ -87,7 +98,15 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 
 				<div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 text-xs text-gray-500">
 					<span>© {year} NearBlood. All rights reserved.</span>
-					<span>NearBlood is a platform connecting donors and NGOs; medical decisions rest with qualified blood banks.</span>
+					<span className="flex flex-wrap gap-x-5 gap-y-1">
+						<Link href="/privacy" className="!text-gray-500 hover:!text-white">
+							Privacy policy
+						</Link>
+						<Link href="/terms" className="!text-gray-500 hover:!text-white">
+							Terms of use
+						</Link>
+						<span>Medical decisions rest with qualified blood banks.</span>
+					</span>
 				</div>
 			</div>
 		</footer>

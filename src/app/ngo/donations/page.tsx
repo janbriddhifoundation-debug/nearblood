@@ -17,7 +17,7 @@ const Page = () => {
 	}, []);
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-5">Donations & payouts</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-6">People whose blood requests you fulfil can thank you with a donation. Set up your bank account to receive them.</div>
 

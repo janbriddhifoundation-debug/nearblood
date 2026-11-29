@@ -78,7 +78,7 @@ const Page = () => {
 	const getError = (field: keyof TBroadcast) => (formik.touched[field] && formik.errors[field] ? <div className="text-red-500 text-xs py-1">{formik.errors[field] as string}</div> : null);
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-5">Communication</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-8">Send a message to your approved donors - for an urgent need, an upcoming camp or a thank-you. It appears under the bell in their donor dashboard.</div>
 

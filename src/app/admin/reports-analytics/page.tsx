@@ -80,7 +80,7 @@ const Page = () => {
 		);
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="flex flex-wrap items-start justify-between gap-4 mb-8">
 				<div>
 					<div className="text-2xl font-semibold mb-2">Reports & analytics</div>

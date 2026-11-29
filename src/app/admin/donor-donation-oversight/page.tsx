@@ -45,7 +45,7 @@ const Page = () => {
 	}, [fetchSummary]);
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-5">Donor & donation oversight</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-8">All donors across NGOs, how they joined, and every donation from assignment to certificate.</div>
 

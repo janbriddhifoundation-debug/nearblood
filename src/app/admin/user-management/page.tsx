@@ -159,7 +159,7 @@ const Page = () => {
 	];
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-5">User management</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-6">All accounts on NearBlood. Suspend misuse, or fix someone&apos;s role. Admin access is managed under Staff management.</div>
 

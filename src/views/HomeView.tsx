@@ -50,20 +50,40 @@ const HomeView = ({data}: {data: THomeData}) => {
 		);
 	};
 
+	// Sections with nothing to show yet are left out; light sections then alternate white / grey
+	const camps = nearby?.camps.length ? nearby.camps : data.camps;
+	const sections: {key: string; dark?: boolean; show: boolean; node: React.ReactNode}[] = [
+		{key: "how", show: true, node: <HowItWorksSection requestsEnabled={data.settings.requestsEnabled} />},
+		{key: "ngos", show: true, node: <NgosSection leaderboard={data.leaderboard} nearby={nearby} locating={locating} locationError={locationError} onLocate={locate} />},
+		{key: "camps", show: camps.length > 0, node: <CampsSection camps={camps} isNearby={!!nearby?.camps.length} />},
+		{key: "presence", show: data.mapPoints.length > 0, node: <PresenceSection points={data.mapPoints} ngoCount={data.stats.ngos} />},
+		{key: "heroes", show: data.heroes.donors.length > 0 || data.heroes.ngos.length > 0, node: <HeroesSection donors={data.heroes.donors} ngos={data.heroes.ngos} />},
+		{key: "stories", dark: true, show: data.testimonials.length > 0, node: <TestimonialsSection testimonials={data.testimonials} />},
+		{key: "verify", show: true, node: <VerifyAndSupportersSection supporters={data.supporters} />},
+		{key: "faq", show: true, node: <FaqSection />},
+	];
+	let lightIndex = 0;
+	const bands = sections
+		.filter((section) => section.show)
+		.map((section) => {
+			if (section.dark) {
+				lightIndex = 0;
+				return {...section, tone: ""};
+			}
+			return {...section, tone: lightIndex++ % 2 === 0 ? "bg-white" : "bg-gray-50"};
+		});
+
 	return (
-		<div className="font-display bg-white text-ink">
+		<div className="bg-white text-ink">
 			<HomeHeader />
 			<main>
 				<HeroSection requestsEnabled={data.settings.requestsEnabled} />
 				<StatsSection stats={data.stats} />
-				<HowItWorksSection requestsEnabled={data.settings.requestsEnabled} />
-				<NgosSection leaderboard={data.leaderboard} nearby={nearby} locating={locating} locationError={locationError} onLocate={locate} />
-				<CampsSection camps={nearby?.camps.length ? nearby.camps : data.camps} isNearby={!!nearby?.camps.length} />
-				<PresenceSection points={data.mapPoints} ngoCount={data.stats.ngos} />
-				<HeroesSection donors={data.heroes.donors} ngos={data.heroes.ngos} />
-				<TestimonialsSection testimonials={data.testimonials} />
-				<VerifyAndSupportersSection supporters={data.supporters} />
-				<FaqSection />
+				{bands.map((band) => (
+					<div key={band.key} className={band.tone}>
+						{band.node}
+					</div>
+				))}
 			</main>
 			<HomeFooter supportEmail={data.settings.supportEmail} supportPhone={data.settings.supportPhone} />
 		</div>

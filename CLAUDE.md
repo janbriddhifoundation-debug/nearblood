@@ -75,15 +75,16 @@ Patterns to copy (these are the good-quality examples):
 - **Email / WhatsApp** — event functions in `services/messaging/emails.ts` and `whatsappMessages.ts`; call them through `runInBackground()` so the response isn't delayed. WhatsApp only goes to people who opted in (`User.whatsappOptIn`, `Organisation.whatsappOptIn`). Every send is in `MessageLog`.
 - **Notifications** — after an action that someone else should know about, call `notifyUsers` / `notifyOrganisation` / `notifyDonors` / `notifyAdmins` from `services/notificationService.ts` (never throws; donors only receive them if they have a login).
 - **Transactions** — the hosted DB is ~400 ms per round trip. Interactive `prisma.$transaction(async (tx) => ...)` with more than ~3 queries needs a bigger timeout (see `CAMP_TRANSACTION_OPTIONS`).
-- **Public pages** — home sections live in `components/Home/`; public data comes from `services/homeService.ts` (cached) and `/api/v1/public/*`. Never expose donor contacts or full names publicly (Wall of Heroes uses "First L." and respects `Donor.showOnWall`). Brand tokens in `globals.css` (`bg-brand`, `text-ink`, `font-display`).
-- **Shared UI** — `components/StatCard.tsx` for dashboard numbers, `components/Support/SupportCenter.tsx` for tickets.
+- **Public pages** — home sections live in `components/Home/`; public data comes from `services/homeService.ts` (cached) and `/api/v1/public/*`. Never expose donor contacts or full names publicly (Wall of Heroes uses "First L." and respects `Donor.showOnWall`). Brand tokens in `globals.css` (`bg-brand`, `text-ink`, `font-display`). Inner public pages wrap in `components/Public/PublicShell` + `PageHero`; long text uses `.prose-nb`. Benefit copy lives once in `components/Public/Benefits.tsx`. Hide a home section when it has nothing to show (see `bands` in `views/HomeView.tsx`).
+- **Links with a background** — antd's global `a {background-color: transparent}` beats Tailwind utilities, so on `<Link>`/`<a>` write `!bg-brand`, `hover:!bg-gray-50` (same as the existing `!text-white`).
+- **Shared UI** — `components/DashboardShell.tsx` is the chrome for every dashboard layout (sidebar/drawer, bell, account menu; pass `areaLabel`, `items`, no logout item). `components/StatCard.tsx` for dashboard numbers, `components/Support/SupportCenter.tsx` for tickets.
 - Server-side helpers return discriminated unions `{error: true, response} | {error: false, ...}` (see `userService.ts`).
 
 Avoid (exists in old code, don't repeat): leftover `console.log`s, placeholder dropdown items (`antgroup.com` links in layouts), `!!!` triple negation, big inline `style={{}}` objects when Tailwind classes would do, hard-coded colours that differ from the brand palette, duplicating the "find organisation for this user" query when `getActiveUser().user.organisationId` already has it.
 
 ## Design system
 
-- **Brand red:** antd `colorPrimary: "#ff0000"` (root layout). Accent reds in use: `#ff4d4f` (progress bar), `#d72638`, logo red ≈ `#C8161D`. Tailwind `red-50/100/500/600` for tints, icon circles and hovers.
+- **Brand:** Blood Red `#E11D2E` (`bg-brand`, antd `colorPrimary`), dark `#B91524` (`brand-dark`), tint `#FDECEE` (`brand-soft`), Ink `#1B1F2A` (`text-ink`). Fonts: Poppins for headings (`font-display`), Inter for body — both loaded in `app/layout.tsx`.
 - **Neutrals:** text `gray-900` headings, `gray-600` body, `gray-500` muted; borders `#D9D9D9` / `gray-200`; white surfaces, `gray-50` page backgrounds.
 - **Logo:** `/public/sitelogo.png` (black "NEAR" + red "BLOOD" with a drop in the B). Hero image `/public/bg.png` (gloved hand with blood vial, teal background) used with a dark gradient overlay.
 - **Marketing/public pages** (see `app/page.tsx`, incl. its commented-out sections — they show the intended look):
@@ -93,9 +94,9 @@ Avoid (exists in old code, don't repeat): leftover `console.log`s, placeholder d
   - Alternating section backgrounds: white, `bg-red-50`, dark slate gradients (`from-slate-800 via-slate-700 to-gray-800`) for stats/CTA.
   - Buttons are antd `Button`: primary `!h-[44px] !font-semibold !px-6`; ghost-on-dark `!bg-white/10 !border-white/30 !text-white`.
   - Sticky header with logo left, `AuthButtons` right; footer centered logo + tagline + copyright.
-- **Dashboard pages:** antd `Layout` with 280px light `Sider`, white `Header` (bell + avatar), white `Content`. Page body: `padding: 32, maxWidth: 1320, margin: "0 auto"`, title `text-2xl font-semibold mb-5`, subtitle `text-sm text-gray-600 mb-10`, filter row `flex flex-wrap gap-3 mb-6`, stat cards in a responsive grid.
-- Note: `globals.css` is only `@import "tailwindcss";` — classes like `bg-background-light`, `font-display`, `bg-primary/5` used in `page.tsx` are **not defined**. If you need theme tokens, add them via a Tailwind v4 `@theme` block in `globals.css`.
-- Must work on mobile (user layout already switches the Sider to a Drawer below `lg`).
+- **Dashboard pages:** antd `Layout` with 280px light `Sider`, white `Header` (bell + avatar), white `Content`. Page body: `<div className="dashboard-page">` (centred, 1320px max, less padding on phones), title `text-2xl font-semibold mb-5`, subtitle `text-sm text-gray-600 mb-10`, filter row `flex flex-wrap gap-3 mb-6`, stat cards in a responsive grid.
+- Theme tokens are in the `@theme` block of `globals.css`; add new ones there rather than hard-coding colours.
+- Must work on mobile: check pages at 375px. `DashboardShell` switches the sidebar to a drawer below `lg`.
 
 ## Domain notes
 

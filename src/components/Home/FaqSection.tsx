@@ -33,7 +33,7 @@ const FAQS = [
 ];
 
 const FaqSection = () => (
-	<section id="faq" className="py-16 sm:py-24 bg-gray-50 scroll-mt-16">
+	<section id="faq" className="py-16 sm:py-24 scroll-mt-16">
 		<div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 			<SectionHeading eyebrow="FAQ" title="Questions people ask us" />
 			<Collapse

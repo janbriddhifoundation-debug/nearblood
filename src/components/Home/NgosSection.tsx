@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useState} from "react";
+import Link from "next/link";
 import {Button, Empty, Segmented, Spin} from "antd";
 import {AimOutlined, EnvironmentOutlined, TeamOutlined, TrophyFilled} from "@ant-design/icons";
 import SectionHeading from "./SectionHeading";
@@ -25,7 +26,7 @@ const NgosSection: React.FC<NgosSectionProps> = ({leaderboard, nearby, locating,
 	const showingFallback = period === "thisMonth" && leaderboard.thisMonth.length === 0 && leaderboard.allTime.length > 0;
 
 	return (
-		<section id="ngos" className="py-16 sm:py-24 bg-gray-50 scroll-mt-16">
+		<section id="ngos" className="py-16 sm:py-24 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading eyebrow="NGOs" title="Verified NGOs working near you" description="Every NGO on NearBlood is checked by our team before it can see requests or manage donors." />
 
@@ -53,18 +54,20 @@ const NgosSection: React.FC<NgosSectionProps> = ({leaderboard, nearby, locating,
 									<div className="text-sm text-gray-500 mb-3">Within {nearby.radiusKm} km of you</div>
 									<ul className="divide-y divide-gray-100">
 										{nearby.ngos.map((ngo) => (
-											<li key={ngo.id} className="flex items-center gap-4 py-3">
-												<NgoLogo name={ngo.name} logoUrl={ngo.logoUrl} />
-												<div className="min-w-0 flex-1">
-													<div className="font-semibold text-ink truncate">{ngo.name}</div>
-													<div className="text-sm text-gray-500 truncate">{ngo.areas}</div>
-												</div>
-												<div className="text-right text-sm">
-													<div className="font-medium text-brand">{ngo.distanceKm} km</div>
-													<div className="text-gray-500 flex items-center gap-1 justify-end">
-														<TeamOutlined /> {ngo.activeDonors} donors
+											<li key={ngo.id}>
+												<Link href={`/ngos/${ngo.id}`} className="flex items-center gap-4 py-3 -mx-2 px-2 rounded-lg hover:!bg-gray-50 transition-colors">
+													<NgoLogo name={ngo.name} logoUrl={ngo.logoUrl} />
+													<div className="min-w-0 flex-1">
+														<div className="font-semibold text-ink truncate">{ngo.name}</div>
+														<div className="text-sm text-gray-500 truncate">{ngo.areas}</div>
 													</div>
-												</div>
+													<div className="text-right text-sm">
+														<div className="font-medium text-brand">{ngo.distanceKm} km</div>
+														<div className="text-gray-500 flex items-center gap-1 justify-end">
+															<TeamOutlined /> {ngo.activeDonors} donors
+														</div>
+													</div>
+												</Link>
 											</li>
 										))}
 									</ul>
@@ -96,26 +99,33 @@ const NgosSection: React.FC<NgosSectionProps> = ({leaderboard, nearby, locating,
 						) : (
 							<ol className="space-y-3">
 								{rows.slice(0, 7).map((row, index) => (
-									<li key={row.id} className="flex items-center gap-3">
-										<span className="w-7 text-center font-display font-bold" style={{color: MEDAL_COLORS[index] ?? "#9ca3af"}} aria-label={`Rank ${index + 1}`}>
-											{index + 1}
-										</span>
-										<NgoLogo name={row.name} logoUrl={row.logoUrl} size={40} />
-										<div className="min-w-0 flex-1">
-											<div className="font-medium text-ink truncate">{row.name}</div>
-											<div className="text-xs text-gray-500">
-												{row.requestsServed} request(s) · {row.activeDonors} donors{row.camps ? ` · ${row.camps} camp(s)` : ""}
+									<li key={row.id}>
+										<Link href={`/ngos/${row.id}`} className="flex items-center gap-3 -mx-2 px-2 py-1 rounded-lg hover:!bg-gray-50 transition-colors">
+											<span className="w-7 text-center font-display font-bold" style={{color: MEDAL_COLORS[index] ?? "#9ca3af"}} aria-label={`Rank ${index + 1}`}>
+												{index + 1}
+											</span>
+											<NgoLogo name={row.name} logoUrl={row.logoUrl} size={40} />
+											<div className="min-w-0 flex-1">
+												<div className="font-medium text-ink truncate">{row.name}</div>
+												<div className="text-xs text-gray-500">
+													{row.requestsServed} request(s) · {row.activeDonors} donors{row.camps ? ` · ${row.camps} camp(s)` : ""}
+												</div>
 											</div>
-										</div>
-										<div className="text-right">
-											<div className="font-display font-bold text-ink">{row.units}</div>
-											<div className="text-xs text-gray-500">units</div>
-										</div>
+											<div className="text-right">
+												<div className="font-display font-bold text-ink">{row.units}</div>
+												<div className="text-xs text-gray-500">units</div>
+											</div>
+										</Link>
 									</li>
 								))}
 							</ol>
 						)}
-						<p className="text-xs text-gray-400 mt-4">Units = certified donations plus units collected at camps.</p>
+						<div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+							<p className="text-xs text-gray-400 !mb-0">Units = certified donations plus units collected at camps.</p>
+							<Link href="/ngos" className="text-sm font-semibold">
+								All NGOs →
+							</Link>
+						</div>
 					</div>
 				</div>
 			</div>

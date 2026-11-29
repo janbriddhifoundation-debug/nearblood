@@ -77,7 +77,7 @@ const CampsSection = ({camps, isNearby}: {camps: THomeCamp[]; isNearby: boolean}
 	const {rsvp, savingId, registered} = useCampRsvp();
 
 	return (
-		<section id="camps" className="py-16 sm:py-24 bg-white scroll-mt-16">
+		<section id="camps" className="py-16 sm:py-24 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading
 					eyebrow="Blood donation camps"

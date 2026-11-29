@@ -3,6 +3,7 @@
 import React, {useEffect, useState} from "react";
 import {Input, Button, DatePicker, Upload, Select, Divider, UploadProps, message, Card, Row, Col, Form, Typography, Space, Alert, Checkbox, Modal} from "antd";
 import NgoTermsContent from "@/components/Ngo/NgoTermsContent";
+import {BenefitPanel, NGO_BENEFITS} from "@/components/Public/Benefits";
 import {UploadOutlined} from "@ant-design/icons";
 import {useFormik} from "formik";
 import dayjs from "dayjs";
@@ -149,7 +150,9 @@ const Page: React.FC = () => {
 					</Typography.Title>
 
 					<Space direction="vertical" size={12} className="w-full">
-						<Typography.Paragraph className="text-sm text-gray-600"></Typography.Paragraph>
+						<Typography.Paragraph className="text-sm text-gray-600 !mb-0">
+							Takes about 5 minutes. Keep your registration certificate and the contact person&apos;s ID ready.
+						</Typography.Paragraph>
 
 						<Alert
 							type="info"
@@ -164,162 +167,218 @@ const Page: React.FC = () => {
 					</Space>
 				</div>
 
-				<Card className="shadow-lg">
-					<Form layout="vertical" className="space-y-6" onFinish={formik.handleSubmit}>
-						<div className="text-lg font-medium">Organisation Information</div>
-						<Divider />
+				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+					<Card className="lg:col-span-2 shadow-lg">
+						<Form layout="vertical" className="space-y-6" onFinish={formik.handleSubmit}>
+							<div className="text-lg font-medium">Organisation Information</div>
+							<Divider />
 
-						<Row gutter={[16, 12]}>
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Organisation Name" help={getError("name") ? (formik.errors.name as string) : undefined} validateStatus={getError("name") ? "error" : undefined}>
-									<Input name="name" type="text" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.name} />
-								</Form.Item>
-							</Col>
+							<Row gutter={[16, 12]}>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item label="Organisation Name" help={getError("name") ? (formik.errors.name as string) : undefined} validateStatus={getError("name") ? "error" : undefined}>
+										<Input name="name" type="text" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.name} />
+									</Form.Item>
+								</Col>
 
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Organisation Type" help={getError("type") ? (formik.errors.type as string) : undefined} validateStatus={getError("type") ? "error" : undefined}>
-									<Select className="w-full" placeholder="Select type" onChange={(val) => formik.setFieldValue("type", val)} onBlur={() => formik.setFieldTouched("type", true)} value={formik.values.type}>
-										{NGO_TYPES.map((item) => (
-											<Option key={item} value={item}>
-												{item}
-											</Option>
-										))}
-									</Select>
-								</Form.Item>
-							</Col>
-						</Row>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item label="Organisation Type" help={getError("type") ? (formik.errors.type as string) : undefined} validateStatus={getError("type") ? "error" : undefined}>
+										<Select
+											className="w-full"
+											placeholder="Select type"
+											onChange={(val) => formik.setFieldValue("type", val)}
+											onBlur={() => formik.setFieldTouched("type", true)}
+											value={formik.values.type}>
+											{NGO_TYPES.map((item) => (
+												<Option key={item} value={item}>
+													{item}
+												</Option>
+											))}
+										</Select>
+									</Form.Item>
+								</Col>
+							</Row>
 
-						<Row gutter={[16, 12]}>
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Registration Number" help={getError("regNo") ? (formik.errors.regNo as string) : undefined} validateStatus={getError("regNo") ? "error" : undefined}>
-									<Input name="regNo" type="text" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.regNo} />
-								</Form.Item>
-							</Col>
+							<Row gutter={[16, 12]}>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Registration Number"
+										help={getError("regNo") ? (formik.errors.regNo as string) : undefined}
+										validateStatus={getError("regNo") ? "error" : undefined}>
+										<Input name="regNo" type="text" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.regNo} />
+									</Form.Item>
+								</Col>
 
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Date of Establishment" help={getError("estDate") ? (formik.errors.estDate as string) : undefined} validateStatus={getError("estDate") ? "error" : undefined}>
-									<DatePicker className="w-full" value={formik.values.estDate ? dayjs(formik.values.estDate) : null} onChange={(val) => formik.setFieldValue("estDate", val?.toDate() || null)} onBlur={() => formik.setFieldTouched("estDate", true)} />
-								</Form.Item>
-							</Col>
-						</Row>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Date of Establishment"
+										help={getError("estDate") ? (formik.errors.estDate as string) : undefined}
+										validateStatus={getError("estDate") ? "error" : undefined}>
+										<DatePicker
+											className="w-full"
+											value={formik.values.estDate ? dayjs(formik.values.estDate) : null}
+											onChange={(val) => formik.setFieldValue("estDate", val?.toDate() || null)}
+											onBlur={() => formik.setFieldTouched("estDate", true)}
+										/>
+									</Form.Item>
+								</Col>
+							</Row>
 
-						<Row gutter={[16, 12]}>
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Office Address" help={getError("address") ? (formik.errors.address as string) : undefined} validateStatus={getError("address") ? "error" : undefined}>
-									<Input name="address" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.address} />
-								</Form.Item>
-							</Col>
+							<Row gutter={[16, 12]}>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Office Address"
+										help={getError("address") ? (formik.errors.address as string) : undefined}
+										validateStatus={getError("address") ? "error" : undefined}>
+										<Input name="address" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.address} />
+									</Form.Item>
+								</Col>
 
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Website" help={getError("website") ? (formik.errors.website as string) : undefined} validateStatus={getError("website") ? "error" : undefined}>
-									<Input name="website" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.website} />
-								</Form.Item>
-							</Col>
-						</Row>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item label="Website" help={getError("website") ? (formik.errors.website as string) : undefined} validateStatus={getError("website") ? "error" : undefined}>
+										<Input name="website" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.website} />
+									</Form.Item>
+								</Col>
+							</Row>
 
-						<Row gutter={[16, 12]}>
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Upload Registration Certificate" help={getError("regCertFilename") ? (formik.errors.regCertFilename as string) : undefined} validateStatus={getError("regCertFilename") ? "error" : undefined}>
-									<Upload {...regCertificateUploadProps} className="!w-full">
-										<Button className="w-full" icon={<UploadOutlined />}>
-											Click to Upload
-										</Button>
-									</Upload>
-								</Form.Item>
-							</Col>
+							<Row gutter={[16, 12]}>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Upload Registration Certificate"
+										help={getError("regCertFilename") ? (formik.errors.regCertFilename as string) : undefined}
+										validateStatus={getError("regCertFilename") ? "error" : undefined}>
+										<Upload {...regCertificateUploadProps} className="!w-full">
+											<Button className="w-full" icon={<UploadOutlined />}>
+												Click to Upload
+											</Button>
+										</Upload>
+									</Form.Item>
+								</Col>
 
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Regions Covered" help={getError("regionCovered") ? (formik.errors.regionCovered as string) : undefined} validateStatus={getError("regionCovered") ? "error" : undefined}>
-									<LocationAutoComplete
-										multiple={true}
-										onSelectLocation={(locationData) => {
-											formik.setFieldValue("regionCovered", locationData);
-										}}
-									/>
-								</Form.Item>
-							</Col>
-						</Row>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Regions Covered"
+										help={getError("regionCovered") ? (formik.errors.regionCovered as string) : undefined}
+										validateStatus={getError("regionCovered") ? "error" : undefined}>
+										<LocationAutoComplete
+											multiple={true}
+											onSelectLocation={(locationData) => {
+												formik.setFieldValue("regionCovered", locationData);
+											}}
+										/>
+									</Form.Item>
+								</Col>
+							</Row>
 
-						<div className="text-lg font-medium mt-4">Contact Information</div>
-						<Divider />
+							<div className="text-lg font-medium mt-4">Contact Information</div>
+							<Divider />
 
-						<Row gutter={[16, 12]}>
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Contact Name" help={getError("contactName") ? (formik.errors.contactName as string) : undefined} validateStatus={getError("contactName") ? "error" : undefined}>
-									<Input name="contactName" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.contactName} />
-								</Form.Item>
-							</Col>
+							<Row gutter={[16, 12]}>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Contact Name"
+										help={getError("contactName") ? (formik.errors.contactName as string) : undefined}
+										validateStatus={getError("contactName") ? "error" : undefined}>
+										<Input name="contactName" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.contactName} />
+									</Form.Item>
+								</Col>
 
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Designation" help={getError("designation") ? (formik.errors.designation as string) : undefined} validateStatus={getError("designation") ? "error" : undefined}>
-									<Input name="designation" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.designation} />
-								</Form.Item>
-							</Col>
-						</Row>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Designation"
+										help={getError("designation") ? (formik.errors.designation as string) : undefined}
+										validateStatus={getError("designation") ? "error" : undefined}>
+										<Input name="designation" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.designation} />
+									</Form.Item>
+								</Col>
+							</Row>
 
-						<Row gutter={[16, 12]}>
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Email" help={getError("email") ? (formik.errors.email as string) : undefined} validateStatus={getError("email") ? "error" : undefined}>
-									<Input name="email" type="email" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.email} />
-								</Form.Item>
-							</Col>
+							<Row gutter={[16, 12]}>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item label="Email" help={getError("email") ? (formik.errors.email as string) : undefined} validateStatus={getError("email") ? "error" : undefined}>
+										<Input name="email" type="email" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.email} />
+									</Form.Item>
+								</Col>
 
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Phone" help={getError("phone") ? (formik.errors.phone as string) : undefined} validateStatus={getError("phone") ? "error" : undefined}>
-									<Input name="phone" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.phone} />
-								</Form.Item>
-							</Col>
-						</Row>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item label="Phone" help={getError("phone") ? (formik.errors.phone as string) : undefined} validateStatus={getError("phone") ? "error" : undefined}>
+										<Input name="phone" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.phone} />
+									</Form.Item>
+								</Col>
+							</Row>
 
-						<Row gutter={[16, 12]}>
-							<Col xs={24} md={12} lg={12}>
-								<Form.Item label="Upload Government ID" help={getError("govtIdFilename") ? (formik.errors.govtIdFilename as string) : undefined} validateStatus={getError("govtIdFilename") ? "error" : undefined}>
-									<Upload {...govtIdUploadProps}>
-										<Button icon={<UploadOutlined />}>Click to Upload</Button>
-									</Upload>
-								</Form.Item>
-							</Col>
-						</Row>
+							<Row gutter={[16, 12]}>
+								<Col xs={24} md={12} lg={12}>
+									<Form.Item
+										label="Upload Government ID"
+										help={getError("govtIdFilename") ? (formik.errors.govtIdFilename as string) : undefined}
+										validateStatus={getError("govtIdFilename") ? "error" : undefined}>
+										<Upload {...govtIdUploadProps}>
+											<Button icon={<UploadOutlined />}>Click to Upload</Button>
+										</Upload>
+									</Form.Item>
+								</Col>
+							</Row>
 
-						<div className="mt-4 space-y-2">
-							<Checkbox checked={formik.values.whatsappOptIn} onChange={(e) => formik.setFieldValue("whatsappOptIn", e.target.checked)}>
-								Send updates about requests, donors and donations to the contact&apos;s WhatsApp
-							</Checkbox>
-							<div>
-								<Checkbox checked={formik.values.termsAccepted} onChange={(e) => formik.setFieldValue("termsAccepted", e.target.checked)}>
-									I have read and agree to the{" "}
-									<a
-										className="!text-red-600"
-										onClick={(e) => {
-											e.preventDefault();
-											setTermsOpen(true);
-										}}>
-										NGO partner terms
-									</a>{" "}
-									on behalf of my organisation
+							<div className="mt-4 space-y-2">
+								<Checkbox checked={formik.values.whatsappOptIn} onChange={(e) => formik.setFieldValue("whatsappOptIn", e.target.checked)}>
+									Send updates about requests, donors and donations to the contact&apos;s WhatsApp
 								</Checkbox>
-								{formik.submitCount > 0 && formik.errors.termsAccepted && <div className="text-red-500 text-xs py-1">{formik.errors.termsAccepted as string}</div>}
+								<div>
+									<Checkbox checked={formik.values.termsAccepted} onChange={(e) => formik.setFieldValue("termsAccepted", e.target.checked)}>
+										I have read and agree to the{" "}
+										<a
+											className="!text-red-600"
+											onClick={(e) => {
+												e.preventDefault();
+												setTermsOpen(true);
+											}}>
+											NGO partner terms
+										</a>{" "}
+										on behalf of my organisation
+									</Checkbox>
+									{formik.submitCount > 0 && formik.errors.termsAccepted && <div className="text-red-500 text-xs py-1">{formik.errors.termsAccepted as string}</div>}
+								</div>
 							</div>
-						</div>
 
-						<div className="mt-4 flex justify-end gap-3">
-							<Button onClick={() => {
-                                formik.resetForm();
-                                router.push("/");
-                            }}>Cancel</Button>
-							<Button type="primary" htmlType="submit" loading={formik.isSubmitting}>
-								Register
-							</Button>
-						</div>
-					</Form>
-				</Card>
+							<div className="mt-4 flex justify-end gap-3">
+								<Button
+									onClick={() => {
+										formik.resetForm();
+										router.push("/");
+									}}>
+									Cancel
+								</Button>
+								<Button type="primary" htmlType="submit" loading={formik.isSubmitting}>
+									Register
+								</Button>
+							</div>
+						</Form>
+					</Card>
+					<div className="lg:sticky lg:top-6">
+						<BenefitPanel title="Why NGOs use NearBlood" benefits={NGO_BENEFITS.slice(0, 6)} footer="Free to register. Your documents are only used to verify your NGO." />
+					</div>
+				</div>
 
 				<div className="mt-6">
 					<Typography.Text strong>Need help?</Typography.Text>
 					<div className="text-sm text-gray-600">Raise a ticket from Support &amp; helpdesk after registering, or write to the NearBlood team.</div>
 				</div>
 
-				<Modal title="NGO partner terms" open={termsOpen} onCancel={() => setTermsOpen(false)} width={720} footer={<Button type="primary" onClick={() => { formik.setFieldValue("termsAccepted", true); setTermsOpen(false); }}>I agree</Button>}>
+				<Modal
+					title="NGO partner terms"
+					open={termsOpen}
+					onCancel={() => setTermsOpen(false)}
+					width={720}
+					footer={
+						<Button
+							type="primary"
+							onClick={() => {
+								formik.setFieldValue("termsAccepted", true);
+								setTermsOpen(false);
+							}}>
+							I agree
+						</Button>
+					}>
 					{terms && <NgoTermsContent platformFeePercent={terms.platformFeePercent} version={terms.currentVersion} />}
 				</Modal>
 			</div>

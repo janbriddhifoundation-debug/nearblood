@@ -143,7 +143,7 @@ const Page = () => {
 	];
 
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-5">Proof & verification control</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-8">Requests close as soon as a donation proof is uploaded. Review those proofs here; rejecting one notifies the requester and the NGO.</div>
 

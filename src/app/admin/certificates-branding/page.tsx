@@ -244,7 +244,7 @@ function BrandingTab() {
 
 const Page = () => {
 	return (
-		<div style={{padding: 32, maxWidth: 1320, margin: "0 auto"}}>
+		<div className="dashboard-page">
 			<div className="text-2xl font-semibold mb-5">Certificates & branding</div>
 			<div className="text-sm leading-[22px] text-gray-600 mb-6">Every donation certificate issued by NGOs. Revoke one issued in error, and set the signature shown on all certificates.</div>
 

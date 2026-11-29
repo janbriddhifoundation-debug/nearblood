@@ -33,7 +33,7 @@ const HowItWorksSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 	];
 
 	return (
-		<section id="how-it-works" className="py-16 sm:py-24 bg-white scroll-mt-16">
+		<section id="how-it-works" className="py-16 sm:py-24 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading eyebrow="How it works" title="One platform for patients, donors and NGOs" description="Blood requests reach the NGOs closest to the hospital, and they call on donors who have chosen to help." />
 
