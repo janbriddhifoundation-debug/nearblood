@@ -109,17 +109,19 @@ const UserUploadProofView = () => {
 		}
 		try {
 			setIsSubmitting(true);
+			const requestId = formData.requestId;
 			await axios.post("/api/v1/user/requests/submit-proof", {
 				...formData,
 			});
-			message.success("Proof submitted successfully.");
+			message.success("Proof submitted. Your request is now fulfilled.");
 			setFormData({
 				requestId: undefined,
 				feedback: "",
 				fileNames: [],
 			});
 			setFileList([]);
-			router.push("/user/support-initiative");
+			// Next screen after fulfilment: thank the NGO that helped
+			router.push(`/user/request/${requestId}/donate`);
 		} catch (error) {
 			console.error("Error submitting proof:", error);
 			message.error("Failed to submit proof. Please try again.");

@@ -2,7 +2,7 @@
 
 import Show from "@/components/Show";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
-import {LeftOutlined, UserOutlined} from "@ant-design/icons";
+import {LeftOutlined, UserOutlined, HeartOutlined} from "@ant-design/icons";
 import {Alert, Avatar, Badge, Button, Card, Divider, Image, Tag} from "antd";
 import axios from "axios";
 import dayjs from "dayjs";
@@ -64,9 +64,16 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 					</div>
 				</div>
 
-				<Button icon={<LeftOutlined />} onClick={() => router.back()}>
-					<span className="hidden md:block">Back to History</span>
-				</Button>
+				<div className="flex gap-2">
+					<Show IF={requestData?.status === "REQUEST_CLOSED"}>
+						<Button type="primary" icon={<HeartOutlined />} onClick={() => router.push(`/user/request/${requestData?.id}/donate`)}>
+							Thank the NGO
+						</Button>
+					</Show>
+					<Button icon={<LeftOutlined />} onClick={() => router.back()}>
+						<span className="hidden md:block">Back to History</span>
+					</Button>
+				</div>
 			</div>
 
 			{/* Patient Information */}

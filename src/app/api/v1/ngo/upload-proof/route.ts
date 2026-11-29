@@ -2,6 +2,7 @@ import { getActiveUser } from "@/services/userService";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../../prisma/prisma";
 import { getErrorMessage } from "@/utils/getErrorMessage";
+import { notifyRequestFulfilled } from "@/services/messaging/requestMessages";
 
 export async function POST(req: NextRequest) {
   try {
@@ -128,6 +129,9 @@ export async function POST(req: NextRequest) {
         activity: "REQUEST_CLOSED",
       },
     });
+
+    // Requester's next step: thank the NGO (in-app now; email/WhatsApp when configured)
+    await notifyRequestFulfilled(parsedData.requestId);
 
     return NextResponse.json(
       {

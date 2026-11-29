@@ -4,7 +4,7 @@ import Image from "next/image";
 import {BRAND_ASSETS} from "@/data/Brand";
 import React, {useState, useEffect} from "react";
 import {Avatar, Layout, Menu, Drawer, Button, Grid} from "antd";
-import {CustomerServiceOutlined, DashboardOutlined, FileTextOutlined, HeartOutlined, LikeOutlined, LogoutOutlined, UploadOutlined, UserOutlined, MenuOutlined} from "@ant-design/icons";
+import {CustomerServiceOutlined, DashboardOutlined, FileTextOutlined, HeartOutlined, LogoutOutlined, UploadOutlined, UserOutlined, MenuOutlined} from "@ant-design/icons";
 import {usePathname} from "next/navigation";
 import {signOut, useSession} from "next-auth/react";
 import Show from "@/components/Show";
@@ -64,9 +64,9 @@ const UserLayout = ({children}: {children: React.ReactNode}) => {
 			label: "Upload Proof",
 		},
 		{
-			key: "/user/support-initiative",
-			icon: <LikeOutlined />,
-			label: "Support Initiative",
+			key: "/user/donations",
+			icon: <HeartOutlined />,
+			label: "My donations",
 		},
 		{key: "/user/support", icon: <CustomerServiceOutlined />, label: "Help & support"},
 		// Same account can also be a donor
