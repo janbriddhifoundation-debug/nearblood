@@ -8,7 +8,7 @@ import {safeEqual} from "@/utils/encryption";
 // Proof reminders stop after this many per request
 const MAX_PROOF_REMINDERS = 3;
 
-// Daily reminders. Called by Vercel Cron (vercel.json) with "Authorization: Bearer <CRON_SECRET>".
+// Daily reminders. Called once a day by the server's cron (see doc/DEPLOY.md) with "Authorization: Bearer <CRON_SECRET>".
 // Safe to call more than once a day: every reminder is de-duplicated through the Notification table.
 export async function GET(req: NextRequest) {
 	const secret = process.env.CRON_SECRET;

@@ -1,0 +1,60 @@
+# NearBlood stack. Lives in /srv/nearblood on the server, next to its .env, data/ and backups/.
+# Nothing is reachable from outside except the app on 127.0.0.1:3100 (nginx proxies to it).
+name: nearblood
+
+services:
+  app:
+    image: nearblood-app:latest
+    container_name: nearblood-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      S3_ENDPOINT: http://files:9000
+      R2_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      R2_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:3100:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      files:
+        condition: service_started
+    mem_limit: 900m
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: nearblood-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    shm_size: 128m
+    mem_limit: 600m
+    logging: *logging
+
+  # S3-compatible file store (uploads, certificates, logos). Internal only.
+  # Versity Gateway keeps every object as a plain file: data/files/<bucket>/<folder>/<file>.
+  files:
+    image: versity/versitygw:v1.11.0
+    container_name: nearblood-files
+    restart: unless-stopped
+    command: ["--port", ":9000", "posix", "/data"]
+    environment:
+      ROOT_ACCESS_KEY: ${MINIO_ROOT_USER}
+      ROOT_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./data/files:/data
+    mem_limit: 256m
+    logging: *logging

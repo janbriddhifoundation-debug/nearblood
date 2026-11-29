@@ -10,11 +10,12 @@ NearBlood connects blood requesters, donors and NGOs (India-focused: Indian phon
 - **UI:** Ant Design v5 (primary components) + Tailwind CSS v4 (layout/spacing/typography). `@ant-design/icons` for icons.
 - **Auth:** NextAuth v5 (beta) with Google only — `src/auth.ts`. Role, `organisationId`, `isApprovedNgo` are put on the session via `/api/auth/get-user` (Prisma can't run in the edge auth callbacks).
 - **DB:** PostgreSQL + PostGIS via Prisma (`prisma/schema.prisma`, client in `prisma/prisma.ts`). `location` columns are `geography`, set with raw SQL (`ST_SetSRID(ST_MakePoint(lng, lat), 4326)`). Request IDs come from the DB function `generate_request_id()` (`doc/dbFunctions.txt`).
-- **Files:** Cloudflare R2 via AWS S3 SDK (`src/utils/s3Client.ts`, `/api/v1/upload-file`, `/api/s3/[...path]`).
+- **Files:** S3-compatible store via AWS S3 SDK (`src/utils/s3Client.ts`, `/api/v1/upload-file`, `/api/s3/[...path]`). In production it's the `nearblood-files` container on the VPS (`S3_ENDPOINT`); without `S3_ENDPOINT` the client falls back to Cloudflare R2 (`R2_*` vars).
 - **Client state:** zustand (`src/stores/useUserStore.ts`). **HTTP:** axios. **Dates:** dayjs.
 - **Validation:** zod for API bodies (`src/validationSchema/requestSchema.ts`), yup + formik for forms (`NgoSchema.ts`, `NgoEventSchema.ts`).
 - **Maps:** leaflet / react-leaflet; place search via LocationIQ (`LocationAutoComplete`).
-- Also present: recharts, react-countup, qrcode, html2canvas, Sentry (prod only), Vercel Analytics, next-nprogress-bar.
+- Also present: recharts, react-countup, qrcode, html2canvas, Sentry (prod only), next-nprogress-bar.
+- **Hosting:** Docker on the VPS (app + PostgreSQL/PostGIS + file store), nginx + certbot in front. How to deploy, back up and move: `doc/DEPLOY.md`.
 
 ## Layout of `src/`
 
@@ -74,7 +75,7 @@ Patterns to copy (these are the good-quality examples):
 - **Secrets** — gateway keys, SMTP password, WhatsApp token and bank account numbers are encrypted with `utils/encryption.ts` (`SETTINGS_ENCRYPTION_KEY`, never change it once set). Integration settings: `services/integrationService.ts`; the admin UI only learns which secrets are set.
 - **Email / WhatsApp** — event functions in `services/messaging/emails.ts` and `whatsappMessages.ts`; call them through `runInBackground()` so the response isn't delayed. WhatsApp only goes to people who opted in (`User.whatsappOptIn`, `Organisation.whatsappOptIn`). Every send is in `MessageLog`.
 - **Notifications** — after an action that someone else should know about, call `notifyUsers` / `notifyOrganisation` / `notifyDonors` / `notifyAdmins` from `services/notificationService.ts` (never throws; donors only receive them if they have a login).
-- **Transactions** — the hosted DB is ~400 ms per round trip. Interactive `prisma.$transaction(async (tx) => ...)` with more than ~3 queries needs a bigger timeout (see `CAMP_TRANSACTION_OPTIONS`).
+- **Transactions** — the old hosted dev DB was ~400 ms per round trip. Interactive `prisma.$transaction(async (tx) => ...)` with more than ~3 queries needs a bigger timeout (see `CAMP_TRANSACTION_OPTIONS`).
 - **Public pages** — home sections live in `components/Home/`; public data comes from `services/homeService.ts` (cached) and `/api/v1/public/*`. Never expose donor contacts or full names publicly (Wall of Heroes uses "First L." and respects `Donor.showOnWall`). Brand tokens in `globals.css` (`bg-brand`, `text-ink`, `font-display`). Inner public pages wrap in `components/Public/PublicShell` + `PageHero`; long text uses `.prose-nb`. Benefit copy lives once in `components/Public/Benefits.tsx`. Hide a home section when it has nothing to show (see `bands` in `views/HomeView.tsx`).
 - **Links with a background** — antd's global `a {background-color: transparent}` beats Tailwind utilities, so on `<Link>`/`<a>` write `!bg-brand`, `hover:!bg-gray-50` (same as the existing `!text-white`).
 - **Shared UI** — `components/DashboardShell.tsx` is the chrome for every dashboard layout (sidebar/drawer, bell, account menu; pass `areaLabel`, `items`, no logout item). `components/StatCard.tsx` for dashboard numbers, `components/Support/SupportCenter.tsx` for tickets.

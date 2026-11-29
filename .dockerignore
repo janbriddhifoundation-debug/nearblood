@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+.env*
+*.log
+deploy
+doc
+.claude
+scripts_tmp_*
