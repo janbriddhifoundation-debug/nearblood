@@ -9,6 +9,8 @@ import CampsSection from "@/components/Home/CampsSection";
 import AreasMap from "@/components/Public/AreasMap";
 import {BLOOD_GROUPS} from "@/data/Others";
 import {getPublicNgo} from "@/services/publicNgoService";
+import JsonLd from "@/components/Seo/JsonLd";
+import {absoluteUrl, breadcrumbJsonLd, SITE_URL} from "@/data/Seo";
 
 export const dynamic = "force-dynamic";
 
@@ -26,10 +28,15 @@ async function loadNgo(id: string) {
 export async function generateMetadata({params}: PageProps): Promise<Metadata> {
 	const {id} = await params;
 	const ngo = await loadNgo(id);
-	if (!ngo) return {title: "NGO not found"};
+	if (!ngo) return {title: "NGO not found", robots: {index: false}};
+	const title = `${ngo.name}: blood donation NGO`;
+	const description = `${ngo.name} is a verified blood donation NGO on NearBlood${ngo.areas.length ? ` working in ${ngo.areas.slice(0, 3).join(", ")}` : ""}. See its donors, camps and how to donate blood with them.`;
 	return {
-		title: `${ngo.name}: blood donation NGO`,
-		description: `${ngo.name} is a verified blood donation NGO on NearBlood${ngo.areas.length ? ` working in ${ngo.areas.slice(0, 3).join(", ")}` : ""}.`,
+		title,
+		description,
+		alternates: {canonical: `/ngos/${id}`},
+		// Its own logo when it has one, otherwise the site-wide share card
+		...(ngo.logoUrl ? {openGraph: {title, description, url: `/ngos/${id}`, images: [{url: ngo.logoUrl, alt: `${ngo.name} logo`}]}} : {}),
 	};
 }
 
@@ -47,8 +54,24 @@ export default async function NgoProfilePage({params}: PageProps) {
 	const maxBloodGroup = Math.max(1, ...Object.values(ngo.bloodGroups));
 	const websiteUrl = ngo.website ? (ngo.website.startsWith("http") ? ngo.website : `https://${ngo.website}`) : null;
 
+	const pageUrl = `${SITE_URL}/ngos/${id}`;
+	const ngoJsonLd = {
+		"@context": "https://schema.org",
+		"@type": "NGO",
+		"@id": `${pageUrl}#ngo`,
+		name: ngo.name,
+		url: pageUrl,
+		...(ngo.logoUrl ? {logo: absoluteUrl(ngo.logoUrl)} : {}),
+		...(websiteUrl ? {sameAs: [websiteUrl]} : {}),
+		...(ngo.established ? {foundingDate: ngo.established} : {}),
+		...(ngo.address ? {address: {"@type": "PostalAddress", streetAddress: ngo.address, addressCountry: "IN"}} : {}),
+		...(ngo.areas.length ? {areaServed: ngo.areas.map((area) => ({"@type": "Place", name: area}))} : {}),
+		memberOf: {"@id": `${SITE_URL}/#organization`},
+	};
+
 	return (
 		<PublicShell>
+			<JsonLd data={[ngoJsonLd, breadcrumbJsonLd([{name: "Home", path: "/"}, {name: "NGOs", path: "/ngos"}, {name: ngo.name ?? "NGO", path: `/ngos/${id}`}])]} />
 			{/* Header */}
 			<section className="bg-gray-50 border-b border-gray-100">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">

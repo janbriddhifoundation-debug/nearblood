@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
 	title: "Terms of use",
 	description: "The terms for using NearBlood as a patient's family, a blood donor or an NGO.",
+	alternates: {canonical: "/terms"},
 };
 
 export default async function TermsPage() {

@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
 	title: "Privacy policy",
 	description: "How NearBlood collects, uses, shares and protects personal information of patients, donors and NGOs.",
+	alternates: {canonical: "/privacy"},
 };
 
 export default async function PrivacyPage() {

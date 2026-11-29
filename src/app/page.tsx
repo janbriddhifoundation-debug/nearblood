@@ -1,5 +1,8 @@
 import type {Metadata} from "next";
 import HomeView from "@/views/HomeView";
+import JsonLd from "@/components/Seo/JsonLd";
+import {HOME_FAQS} from "@/data/Faqs";
+import {faqJsonLd, organizationJsonLd, websiteJsonLd} from "@/data/Seo";
 import {getHomeData, THomeData} from "@/services/homeService";
 
 // Live counts and lists; the data itself is cached for 5 minutes in getHomeData
@@ -8,12 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
 	title: {absolute: "NearBlood | Find blood donors and verified NGOs near you"},
 	description: "NearBlood connects patients with verified NGOs and blood donors in their area. Request blood, register as a donor, join blood donation camps and verify donation certificates.",
-	openGraph: {
-		title: "NearBlood | Find blood donors and verified NGOs near you",
-		description: "Connecting patients with verified NGOs and blood donors near them.",
-		images: [{url: "/brand/nearblood-logo-horizontal-light-2000.png", width: 2000, height: 487, alt: "NearBlood"}],
-		type: "website",
-	},
+	alternates: {canonical: "/"},
 };
 
 // If the database is unreachable the page still renders, just without live numbers
@@ -37,5 +35,10 @@ export default async function Home() {
 		console.error("Home page data failed to load:", error);
 	}
 
-	return <HomeView data={data} />;
+	return (
+		<>
+			<JsonLd data={[organizationJsonLd({email: data.settings.supportEmail, phone: data.settings.supportPhone}), websiteJsonLd(), faqJsonLd(HOME_FAQS)]} />
+			<HomeView data={data} />
+		</>
+	);
 }

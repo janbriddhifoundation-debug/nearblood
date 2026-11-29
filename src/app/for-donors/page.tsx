@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
 	title: "Become a blood donor",
 	description: "Register as a blood donor with a verified NGO near you. Get called only when your blood group is needed nearby, and receive a verifiable certificate for every donation.",
+	alternates: {canonical: "/for-donors"},
 };
 
 const STEPS = [

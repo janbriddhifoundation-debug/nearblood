@@ -3,6 +3,8 @@ import {CheckCircleFilled} from "@ant-design/icons";
 import PageHero from "@/components/Public/PageHero";
 import JoinButton from "@/components/Public/JoinButton";
 import {BenefitGrid, TBenefit} from "@/components/Public/Benefits";
+import JsonLd from "@/components/Seo/JsonLd";
+import {faqJsonLd} from "@/data/Seo";
 
 type TStep = {title: string; text: string};
 type TQuestion = {question: string; answer: string};
@@ -25,6 +27,7 @@ interface JoinLandingProps {
 // Landing page for joining NearBlood as a donor or an NGO
 const JoinLanding: React.FC<JoinLandingProps> = ({target, eyebrow, title, description, cta, highlights, benefitsTitle, benefits, steps, questions, closingTitle, closingText}) => (
 	<>
+		<JsonLd data={faqJsonLd(questions.map((item) => ({question: item.question, answer: item.answer})))} />
 		<PageHero eyebrow={eyebrow} title={title} description={description}>
 			<div className="flex flex-col sm:flex-row sm:items-center gap-5">
 				<JoinButton target={target} label={cta} />

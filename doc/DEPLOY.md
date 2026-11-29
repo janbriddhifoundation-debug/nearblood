@@ -12,6 +12,7 @@ NearBlood runs on the VPS `189.72.155.160` (SSH host `diagnosio-vps`, user `depl
 | Settings and secrets | `/srv/nearblood/.env` (mode 600; never commit) |
 | Backups | `/srv/nearblood/backups` (02:30 daily, kept 14 days) |
 | Daily reminders | `daily-cron.sh` at 09:00 from the `deploy` user's crontab |
+| SEO | nginx sends `www.nearblood.com` to `https://nearblood.com` (301) and adds HSTS; the app serves `sitemap.xml`, `robots.txt`, `manifest.webmanifest` and the share image (`opengraph-image`). |
 | DNS | Hostinger (nameservers `ns1/ns2.dns-parking.com`): `A @ → 189.72.155.160`, `www` CNAME → `nearblood.com`. Hostinger email records (MX, SPF, DKIM, DMARC) are kept for `@nearblood.com` mail. |
 
 Files in `deploy/` are the source of what lives in `/srv/nearblood`.

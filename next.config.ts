@@ -5,6 +5,7 @@ import {withSentryConfig} from "@sentry/nextjs";
 const nextConfig: NextConfig = {
 	// Self-contained server bundle for the Docker image (see Dockerfile)
 	output: "standalone",
+	poweredByHeader: false,
 	images: {
 		remotePatterns: [
 			{

@@ -1,4 +1,5 @@
 import type {Metadata, Viewport} from "next";
+import {SITE_DESCRIPTION, SITE_NAME, SITE_URL} from "@/data/Seo";
 import {Inter, Poppins} from "next/font/google";
 import {AntdRegistry} from "@ant-design/nextjs-registry";
 import {App, ConfigProvider} from "antd";
@@ -16,12 +17,11 @@ import {BRAND_COLORS} from "@/data/Brand";
 const poppins = Poppins({subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap"});
 const inter = Inter({subsets: ["latin"], variable: "--font-inter", display: "swap"});
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://nearblood.com";
 
 export const metadata: Metadata = {
-	metadataBase: new URL(siteUrl),
+	metadataBase: new URL(SITE_URL),
 	title: {default: "NearBlood | Find blood donors and verified NGOs near you", template: "%s | NearBlood"},
-	description: "NearBlood connects patients with verified NGOs and blood donors in their area. Request blood, register as a donor, join blood donation camps and verify donation certificates.",
+	description: SITE_DESCRIPTION,
 	applicationName: "NearBlood",
 	icons: {
 		icon: [
@@ -31,7 +31,9 @@ export const metadata: Metadata = {
 		shortcut: "/favicon.ico",
 		apple: {url: "/brand/favicon-180.png", sizes: "180x180"},
 	},
-	openGraph: {siteName: "NearBlood", type: "website", locale: "en_IN", images: [{url: "/brand/nearblood-logo-horizontal-light-2000.png", width: 2000, height: 487, alt: "NearBlood"}]},
+	openGraph: {siteName: SITE_NAME, type: "website", locale: "en_IN"},
+	twitter: {card: "summary_large_image"},
+	formatDetection: {telephone: false},
 };
 
 export const viewport: Viewport = {themeColor: BRAND_COLORS.bloodRed};

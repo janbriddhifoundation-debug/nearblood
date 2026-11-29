@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
 	title: "Verified blood donation NGOs",
 	description: "Find verified NGOs, clubs and organisations running blood donation in your area on NearBlood.",
+	alternates: {canonical: "/ngos"},
 };
 
 export default async function NgosPage() {

@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
 	title: "For NGOs",
 	description: "Register your NGO, blood donation club or volunteer group on NearBlood: get requests from your area, manage donors and camps, and issue verifiable certificates.",
+	alternates: {canonical: "/for-ngos"},
 };
 
 const STEPS = [

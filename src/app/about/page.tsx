@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
 	title: "About us",
 	description: "Why NearBlood exists, how it works, and the principles behind it: verified NGOs, local donors, free for patients and traceable donations.",
+	alternates: {canonical: "/about"},
 };
 
 const PRINCIPLES = [

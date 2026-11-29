@@ -1,9 +1,8 @@
 import type {MetadataRoute} from "next";
 import {getPublicNgos} from "@/services/publicNgoService";
+import {SITE_URL as siteUrl} from "@/data/Seo";
 
 export const dynamic = "force-dynamic";
-
-const siteUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://nearblood.com").replace(/\/$/, "");
 
 const STATIC_PAGES: {path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]}[] = [
 	{path: "", priority: 1, changeFrequency: "daily"},
