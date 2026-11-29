@@ -90,6 +90,9 @@ h3 {
 	background: #eef1f5;
 	font-family: var(--font-sans);
 }
+.nb-map .leaflet-tile-pane {
+	filter: grayscale(1) brightness(1.06) contrast(0.92);
+}
 .nb-map-pin,
 .nb-map-you {
 	background: none;

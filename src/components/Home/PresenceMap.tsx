@@ -36,11 +36,8 @@ const PresenceMap = ({points, showYou = true}: {points: TMapPoint[]; showYou?: b
 
 	return (
 		<MapContainer bounds={INDIA_BOUNDS} scrollWheelZoom={false} zoomControl={false} className="h-full w-full z-0 nb-map" attributionControl minZoom={4}>
-			<TileLayer
-				attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-				url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png"
-			/>
-			<TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png" opacity={0.7} />
+			{/* Standard OpenStreetMap tiles (no key needed), toned down to grey in globals.css so the brand pins stand out */}
+			<TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
 			<ZoomControl position="bottomright" />
 			<FitToPoints points={uniquePoints} you={you} />
 			{uniquePoints.map((point, index) => (
