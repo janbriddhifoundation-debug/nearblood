@@ -8,6 +8,7 @@ import type {ColumnsType} from "antd/es/table";
 import {CalendarOutlined, HeartOutlined, StarOutlined, TeamOutlined} from "@ant-design/icons";
 import StatCard from "@/components/StatCard";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 interface CampRecord {
 	id: string;
@@ -123,8 +124,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Events management</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-8">Blood donation camps run by every NGO. Feature upcoming camps to show them on the home page.</div>
+			<PageHeader title="Blood donation camps" description={<>Blood donation camps run by every NGO. Feature upcoming camps to show them on the home page.</>} />
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
 				<StatCard icon={<CalendarOutlined />} title="Upcoming camps" value={summary?.upcomingCamps ?? 0} hint={`${summary?.totalCamps ?? 0} camps in total`} />

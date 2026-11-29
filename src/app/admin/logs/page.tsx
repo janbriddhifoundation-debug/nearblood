@@ -7,6 +7,7 @@ import type {Dayjs} from "dayjs";
 import {DatePicker, Input, Select, Table, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 const {RangePicker} = DatePicker;
 
@@ -82,8 +83,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Logs</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-8">Who did what: approvals, rejections, certificates, role and settings changes, and messages sent.</div>
+			<PageHeader title="Activity log" description={<>Who did what: approvals, rejections, certificates, role and settings changes, and messages sent.</>} />
 
 			<div className="flex flex-wrap gap-3 mb-6">
 				<Input.Search placeholder="Search summary, email or record ID" allowClear onSearch={(value) => updateFilters({search: value.trim() || undefined})} className="!w-[300px]" />

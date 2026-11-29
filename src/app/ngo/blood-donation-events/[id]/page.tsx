@@ -9,6 +9,7 @@ import Image from "next/image";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import NgoEventRegistrations from "@/components/NgoEventRegistrations";
+import PageHeader from "@/components/PageHeader";
 
 interface EventDetails {
   id?: string;
@@ -83,18 +84,8 @@ function Page() {
     : null;
 
   return (
-    <div
-      style={{
-        padding: 32,
-        maxWidth: 1320,
-        margin: "0 auto",
-      }}
-    >
-      <div className="text-2xl font-semibold mb-5">Event Details</div>
-
-      <div className="text-sm leading-[22px] text-gray-600 mb-10">
-        View complete details of a blood donation event.
-      </div>
+    <div className="dashboard-page">
+      <PageHeader title="Camp details" description={<>View complete details of a blood donation event.</>} />
 
       {loading ? (
         <div

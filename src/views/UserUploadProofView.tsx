@@ -9,6 +9,8 @@ import type {UploadFile, UploadProps} from "antd";
 import axios from "axios";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
 import {useRouter} from "next/navigation";
+import {UPLOAD_RULES} from "@/data/Uploads";
+import {checkUploadFile} from "@/utils/checkUploadFile";
 
 type UploadResponse = {
 	success: boolean;
@@ -37,7 +39,8 @@ const UserUploadProofView = () => {
 		multiple: true,
 		maxCount: 5,
 		showUploadList: true,
-		accept: ".jpg,.jpeg,.png,.webp",
+		accept: UPLOAD_RULES.image.accept,
+		beforeUpload: checkUploadFile("image"),
 		action: "/api/v1/upload-file",
 		fileList,
 		data: {

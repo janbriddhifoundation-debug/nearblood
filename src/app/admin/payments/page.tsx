@@ -5,6 +5,7 @@ import {Tabs} from "antd";
 import BankVerificationPanel from "@/components/Admin/Payments/BankVerificationPanel";
 import DonationsPanel from "@/components/Admin/Payments/DonationsPanel";
 import PayoutsPanel from "@/components/Admin/Payments/PayoutsPanel";
+import PageHeader from "@/components/PageHeader";
 
 const TABS = ["donations", "payouts", "bank"] as const;
 
@@ -18,8 +19,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Payments & payouts</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-6">Donations to NGOs, platform fees, payouts and NGO bank verification.</div>
+			<PageHeader title="Payments & payouts" description={<>Donations to NGOs, platform fees, payouts and NGO bank verification.</>} />
 
 			<Tabs activeKey={activeTab} onChange={setActiveTab} destroyOnHidden
 				items={[

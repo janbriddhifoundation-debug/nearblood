@@ -4,12 +4,12 @@ import React from "react";
 import {Tabs} from "antd";
 import SupportersPanel from "@/components/Admin/SiteContent/SupportersPanel";
 import TestimonialsPanel from "@/components/Admin/SiteContent/TestimonialsPanel";
+import PageHeader from "@/components/PageHeader";
 
 const Page = () => {
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Site content</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-6">What the public sees: supporter logos (also on certificates) and success stories on the home page. Featured camps are chosen under Events management.</div>
+			<PageHeader title="Site content" description={<>What the public sees: supporter logos (also on certificates) and success stories on the home page. Featured camps are chosen under Events management.</>} />
 
 			<Tabs
 				items={[

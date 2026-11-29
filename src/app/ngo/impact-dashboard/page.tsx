@@ -6,6 +6,7 @@ import { Card, DatePicker, message, Spin } from "antd";
 import type { Dayjs } from "dayjs";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 const { RangePicker } = DatePicker;
 
@@ -83,19 +84,8 @@ function Page() {
   }, [fetchImpactStats]);
 
   return (
-    <div
-      style={{
-        padding: 32,
-        maxWidth: 1320,
-        margin: "0 auto",
-      }}
-    >
-      <div className="text-2xl font-semibold mb-5">Impact Dashboard</div>
-
-      <div className="text-sm leading-[22px] text-gray-600 mb-10">
-        Track donor engagement, completed requests, certificates generated and
-        overall donor impact.
-      </div>
+    <div className="dashboard-page">
+      <PageHeader title="Impact" description={<>Track donor engagement, completed requests, certificates generated and overall donor impact.</>} />
 
       <div className="mb-8">
         <RangePicker

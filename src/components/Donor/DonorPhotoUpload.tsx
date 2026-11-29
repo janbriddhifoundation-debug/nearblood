@@ -3,6 +3,8 @@
 import React, {useState} from "react";
 import {Avatar, Button, Upload, UploadProps, message} from "antd";
 import {UploadOutlined, UserOutlined} from "@ant-design/icons";
+import {UPLOAD_RULES} from "@/data/Uploads";
+import {checkUploadFile} from "@/utils/checkUploadFile";
 
 interface DonorPhotoUploadProps {
 	currentUrl?: string | null;
@@ -18,14 +20,10 @@ const DonorPhotoUpload: React.FC<DonorPhotoUploadProps> = ({currentUrl, onUpload
 		name: "file",
 		multiple: false,
 		showUploadList: false,
-		accept: ".jpg,.jpeg,.png,.webp",
+		accept: UPLOAD_RULES.image.accept,
+		beforeUpload: checkUploadFile("image"),
 		action: "/api/v1/upload-file",
 		data: {type: "TEMP_DONOR_PHOTO"},
-		beforeUpload(file) {
-			const isUnder5Mb = file.size / 1024 / 1024 < 5;
-			if (!isUnder5Mb) message.error("Photo must be smaller than 5MB");
-			return isUnder5Mb || Upload.LIST_IGNORE;
-		},
 		onChange(info) {
 			const {status, response} = info.file;
 			setUploading(status === "uploading");

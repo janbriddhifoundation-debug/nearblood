@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import NgoEventForm, { NgoEventFormValues } from "@/components/NgoEventForm";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 function Page() {
   const router = useRouter();
@@ -54,18 +55,8 @@ function Page() {
 
   return (
     <>
-      <div
-        style={{
-          padding: 32,
-          maxWidth: 1320,
-          margin: "0 auto",
-        }}
-      >
-        <div className="text-2xl font-semibold mb-5">Create Event</div>
-
-        <div className="text-sm leading-[22px] text-gray-600 mb-10">
-          Create and publish a new blood donation event.
-        </div>
+      <div className="dashboard-page">
+        <PageHeader title="Create a blood donation camp" description={<>Create and publish a new blood donation event.</>} />
 
         <NgoEventForm mode="create" onSubmit={handleSubmit} />
       </div>

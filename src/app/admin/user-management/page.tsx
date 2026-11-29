@@ -9,6 +9,7 @@ import type {MenuProps} from "antd";
 import {MoreOutlined} from "@ant-design/icons";
 import {DONOR_STATUS_LABELS} from "@/data/Donor";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 interface UserRecord {
 	id: string;
@@ -160,8 +161,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">User management</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-6">All accounts on NearBlood. Suspend misuse, or fix someone&apos;s role. Admin access is managed under Staff management.</div>
+			<PageHeader title="Users" description={<>All accounts on NearBlood. Suspend misuse, or fix someone&apos;s role. Admin access is managed under Staff management.</>} />
 
 			<div className="flex flex-wrap gap-2 mb-6">
 				{Object.entries(ROLE_LABELS).map(([key, {label, color}]) => (

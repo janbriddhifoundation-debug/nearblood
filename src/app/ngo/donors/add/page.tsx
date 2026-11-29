@@ -10,6 +10,8 @@ import axios from "axios";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {BLOOD_GROUPS} from "@/data/Others";
 import {useRouter} from "next/navigation";
+import {UPLOAD_RULES} from "@/data/Uploads";
+import {checkUploadFile} from "@/utils/checkUploadFile";
 
 const {Option} = Select;
 const {TextArea} = Input;
@@ -47,7 +49,8 @@ const Page: React.FC = () => {
 		name: "file",
 		multiple: false,
 		showUploadList: true,
-		accept: ".jpg,.jpeg,.png,.webp",
+		accept: UPLOAD_RULES.image.accept,
+		beforeUpload: checkUploadFile("image"),
 		action: "/api/v1/upload-file",
 		data: {type: "TEMP_DONOR_PHOTO"},
 		fileList,

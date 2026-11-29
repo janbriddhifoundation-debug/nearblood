@@ -8,6 +8,7 @@ import {Button, Image, Input, Modal, Segmented, Space, Table, Tag, message} from
 import type {ColumnsType} from "antd/es/table";
 import {CheckOutlined, CloseOutlined} from "@ant-design/icons";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 type TReviewStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
@@ -144,8 +145,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Proof & verification control</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-8">Requests close as soon as a donation proof is uploaded. Review those proofs here; rejecting one notifies the requester and the NGO.</div>
+			<PageHeader title="Proof verification" description={<>Requests close as soon as a donation proof is uploaded. Review those proofs here; rejecting one notifies the requester and the NGO.</>} />
 
 			<div className="flex flex-wrap gap-3 mb-6 items-center">
 				<Segmented

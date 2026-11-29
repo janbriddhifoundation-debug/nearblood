@@ -3,10 +3,11 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Alert, Button, Image, Input, Modal, Segmented, Space, Table, Tag, message} from "antd";
+import {Alert, Button, Input, Modal, Segmented, Space, Table, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {CheckOutlined, CloseOutlined, EyeOutlined} from "@ant-design/icons";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import DocumentPreview from "@/components/DocumentPreview";
 
 type TStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
@@ -108,7 +109,7 @@ const BankVerificationPanel = () => {
 			),
 		},
 		{title: "PAN / 80G", key: "pan", width: 170, render: (_, record) => <div className="text-xs"><div>{record.pan}</div><div className="text-gray-500">{record.reg80GNumber ?? "No 80G"}</div></div>},
-		{title: "Cheque", key: "cheque", width: 90, render: (_, record) => <Image src={record.chequeUrl} alt="Cancelled cheque" width={64} height={40} className="object-cover rounded" />},
+		{title: "Cheque", key: "cheque", width: 90, render: (_, record) => <DocumentPreview url={record.chequeUrl} alt="Cancelled cheque" compact />},
 		{
 			title: "Status",
 			key: "status",

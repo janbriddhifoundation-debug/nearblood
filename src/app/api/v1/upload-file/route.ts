@@ -6,19 +6,10 @@ import s3 from "@/utils/s3Client";
 import { getActiveUser } from "@/services/userService";
 import { prisma } from "../../../../../prisma/prisma";
 import { hasAdminPermission } from "@/utils/adminPermissions";
+import { detectFileType } from "@/utils/detectFileType";
+import { UPLOAD_RULES, UPLOAD_TYPE_KIND } from "@/data/Uploads";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const VALID_TYPES = [
-  "TEMP_BLOOD_DONATION_PROOF",
-  "TEMP_NGO_REG_CERTIFICATE",
-  "TEMP_NGO_CONTACT_ID_PROOF",
-  "TEMP_DONOR_PHOTO",
-  "TEMP_NGO_EVENT_IMAGE",
-  "TEMP_NGO_CANCELLED_CHEQUE",
-  "TEMP_NGO_LOGO",
-  "TEMP_SITE_IMAGE",
-];
+const VALID_TYPES = Object.keys(UPLOAD_TYPE_KIND);
 
 export async function POST(req: NextRequest) {
   try {
@@ -41,22 +32,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const rule = UPLOAD_RULES[UPLOAD_TYPE_KIND[type]];
 
-    const fileExtension = file.type.split("/")[1];
-    const filekey = `${createId()}.${fileExtension}`;
-
-    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-      return NextResponse.json(
-        { error: "Only image files allowed" },
-        { status: 400 },
-      );
+    if (file.size > rule.maxMb * 1024 * 1024) {
+      return NextResponse.json({ error: `File is too large. The maximum size is ${rule.maxMb} MB.` }, { status: 400 });
     }
 
-    if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: "File too large" }, { status: 400 });
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Trust the file's content, not its name or the browser's claimed type
+    const detected = detectFileType(buffer);
+    if (!detected || !rule.mimeTypes.includes(detected.mime)) {
+      return NextResponse.json({ error: `This file type isn't supported here. Please upload ${rule.label}.` }, { status: 400 });
     }
+
+    const filekey = `${createId()}.${detected.ext}`;
 
     if (type === "TEMP_NGO_REG_CERTIFICATE") {
       folder = "ngo-reg-certificate";
@@ -89,7 +79,7 @@ export async function POST(req: NextRequest) {
         Bucket: process.env.R2_BUCKET_NAME!,
         Key: `${folder}/${filekey}`,
         Body: buffer,
-        ContentType: file.type,
+        ContentType: detected.mime,
       }),
     );
 

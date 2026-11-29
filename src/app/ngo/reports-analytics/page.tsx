@@ -12,6 +12,7 @@ import ReportAnalyticsTable, {
 } from "@/components/NgoReportsAnalyticsTable";
 
 import RequestDetailsModal from "@/components/RequestDetailsModal";
+import PageHeader from "@/components/PageHeader";
 
 const { RangePicker } = DatePicker;
 
@@ -165,18 +166,8 @@ function Page() {
     void fetchReports();
   }, [fetchReports]);
   return (
-    <div
-      style={{
-        padding: 32,
-        maxWidth: 1320,
-        margin: "0 auto",
-      }}
-    >
-      <div className="text-2xl font-semibold mb-5">Reports & Analytics</div>
-
-      <div className="text-sm leading-[22px] text-gray-600 mb-10">
-        View donor assignment reports and export filtered data.
-      </div>
+    <div className="dashboard-page">
+      <PageHeader title="Reports & analytics" description={<>View donor assignment reports and export filtered data.</>} />
 
       <div className="flex flex-wrap gap-3 mb-6">
         <Input

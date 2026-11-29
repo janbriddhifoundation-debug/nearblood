@@ -9,6 +9,7 @@ import {debounce} from "lodash";
 import NgoRequestsTable from "@/components/NgoRequestsTable";
 import RequestDetailsModal from "@/components/RequestDetailsModal";
 import AssignDonorModal from "@/components/AssignDonorModal";
+import PageHeader from "@/components/PageHeader";
 
 const Page = () => {
 	const [loading, setLoading] = useState(false);
@@ -57,12 +58,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Requests Overview</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-10">
-				This page contains blood requests from your nearest locations.
-				<br />
-				If you have donors available for the requested blood group, assign him & contact the requester!{" "}
-			</div>
+			<PageHeader title="Blood requests" description={<>This page contains blood requests from your nearest locations. If you have donors available for the requested blood group, assign him & contact the requester!{" "}</>} />
 
 			<div className="flex flex-wrap gap-2 mb-6 items-center">
 				<Input placeholder="Search patient" value={searchValue} onChange={(e) => setSearchValue(e.target.value)} allowClear className="!w-[250px]" />

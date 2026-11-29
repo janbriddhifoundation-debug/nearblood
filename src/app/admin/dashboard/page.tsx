@@ -1,192 +1,232 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-
-import { Spin } from "antd";
-
+import React, {useCallback, useEffect, useState} from "react";
 import Link from "next/link";
+import axios from "axios";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+import {Alert, Button, Empty, Skeleton, message} from "antd";
+import {
+	BankOutlined,
+	CheckCircleOutlined,
+	CustomerServiceOutlined,
+	FileSearchOutlined,
+	HeartOutlined,
+	HistoryOutlined,
+	RightOutlined,
+	SafetyCertificateOutlined,
+	TeamOutlined,
+	UserOutlined,
+	WalletOutlined,
+} from "@ant-design/icons";
+import PageHeader from "@/components/PageHeader";
+import StatCard from "@/components/StatCard";
+import Show from "@/components/Show";
+import {useUserStore} from "@/stores/useUserStore";
+import {getErrorMessage} from "@/utils/getErrorMessage";
 
-type NgoStats = {
-  total: number;
-  approved: number;
-  pending: number;
+dayjs.extend(relativeTime);
+
+type TOverview = {
+	ngos: {approved: number; pending: number; pendingList: {id: string; name: string | null; type: string | null; createdAt: string | null}[]} | null;
+	requests: {open: number; ongoing: number; awaitingClose: number; closed: number} | null;
+	people: {donors: number; pendingDonors: number; users: number; certificates: number} | null;
+	money: {totalPaise: number; count: number; monthPaise: number} | null;
+	queue: {bankAccounts: number | null; proofs: number | null; tickets: number | null};
+	activity: {id: string; summary: string; actorEmail: string | null; createdAt: string; entityType: string}[] | null;
 };
 
-type BloodRequestStats = {
-  active: number;
-  ongoing: number;
-  closed: number;
-};
+type TQueueItem = {key: string; icon: React.ReactNode; label: string; count: number; href: string};
 
-export default function Page() {
-  const [ngoStats, setNgoStats] = useState<NgoStats | null>(null);
+const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", {maximumFractionDigits: 0})}`;
 
-  const [bloodRequestStats, setBloodRequestStats] =
-    useState<BloodRequestStats | null>(null);
+// Admin home: the numbers that matter, what's waiting on the team, and what happened recently
+export default function AdminDashboardPage() {
+	const user = useUserStore((state) => state.user);
+	const [data, setData] = useState<TOverview | null>(null);
+	const [loading, setLoading] = useState(true);
 
-  const [ngoLoading, setNgoLoading] = useState(true);
+	const fetchOverview = useCallback(async () => {
+		try {
+			setLoading(true);
+			const {data: response} = await axios.get("/api/v1/admin/dashboard/overview");
+			setData(response.data);
+		} catch (error) {
+			message.error(getErrorMessage(error));
+		} finally {
+			setLoading(false);
+		}
+	}, []);
 
-  const [bloodRequestLoading, setBloodRequestLoading] = useState(true);
+	useEffect(() => {
+		fetchOverview();
+	}, [fetchOverview]);
 
-  useEffect(() => {
-    const fetchNgoStats = async () => {
-      try {
-        const res = await fetch("/api/v1/admin/dashboard/ngo-stats");
+	const firstName = user?.name?.split(" ")[0];
+	const queueItems: TQueueItem[] = data
+		? ([
+				data.ngos && {key: "ngos", icon: <TeamOutlined />, label: "NGOs waiting for approval", count: data.ngos.pending, href: "/admin/ngo-management?status=pending"},
+				data.queue.bankAccounts !== null && {key: "bank", icon: <BankOutlined />, label: "NGO bank accounts to verify", count: data.queue.bankAccounts, href: "/admin/payments"},
+				data.queue.proofs !== null && {key: "proofs", icon: <FileSearchOutlined />, label: "Donation proofs to review", count: data.queue.proofs, href: "/admin/proof-verification"},
+				data.queue.tickets !== null && {key: "tickets", icon: <CustomerServiceOutlined />, label: "Open support tickets", count: data.queue.tickets, href: "/admin/support-grievance"},
+			] as (TQueueItem | false | null)[]).filter((item): item is TQueueItem => !!item)
+		: [];
+	const waiting = queueItems.reduce((sum, item) => sum + item.count, 0);
 
-        const data = await res.json();
+	return (
+		<div className="dashboard-page">
+			<PageHeader
+				title={`Welcome back${firstName ? `, ${firstName}` : ""}`}
+				description={`Here's how NearBlood is doing today, ${dayjs().format("dddd, D MMMM")}.`}
+				actions={
+					<Button onClick={fetchOverview} loading={loading}>
+						Refresh
+					</Button>
+				}
+			/>
 
-        setNgoStats(data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setNgoLoading(false);
-      }
-    };
+			<Skeleton loading={loading && !data} active paragraph={{rows: 8}}>
+				{data && (
+					<>
+						{/* Headline numbers */}
+						<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+							<Show IF={!!data.ngos}>
+								<StatCard icon={<TeamOutlined />} title="Verified NGOs" value={data.ngos?.approved ?? 0} hint={`${data.ngos?.pending ?? 0} waiting for approval`} href="/admin/ngo-management" />
+							</Show>
+							<Show IF={!!data.people}>
+								<StatCard icon={<HeartOutlined />} title="Active donors" value={data.people?.donors ?? 0} hint={`${data.people?.pendingDonors ?? 0} waiting for their NGO · ${data.people?.users ?? 0} accounts`} href="/admin/donor-donation-oversight" />
+							</Show>
+							<Show IF={!!data.requests}>
+								<StatCard
+									icon={<FileSearchOutlined />}
+									title="Open blood requests"
+									value={(data.requests?.open ?? 0) + (data.requests?.ongoing ?? 0)}
+									hint={`${data.requests?.closed ?? 0} fulfilled so far`}
+									href="/admin/blood-request-monitoring"
+								/>
+							</Show>
+							<Show IF={!!data.money}>
+								<StatCard icon={<WalletOutlined />} title="Donations to NGOs" value={rupees(data.money?.totalPaise ?? 0)} hint={`${rupees(data.money?.monthPaise ?? 0)} this month · ${data.money?.count ?? 0} payments`} href="/admin/payments" />
+							</Show>
+							<Show IF={!data.money && !!data.people}>
+								<StatCard icon={<SafetyCertificateOutlined />} title="Certificates issued" value={data.people?.certificates ?? 0} href="/admin/certificates-branding" />
+							</Show>
+						</div>
 
-    const fetchBloodRequestStats = async () => {
-      try {
-        const res = await fetch("/api/v1/admin/dashboard/blood-request-stats");
+						<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+							{/* What's waiting */}
+							<section className="lg:col-span-2 rounded-xl border border-gray-200 bg-white">
+								<div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+									<h2 className="text-base font-semibold text-ink m-0">Needs your attention</h2>
+									<span className="text-sm text-gray-500">{waiting ? `${waiting} item${waiting === 1 ? "" : "s"}` : "All clear"}</span>
+								</div>
 
-        if (!res.ok) {
-          throw new Error("Failed to fetch blood request stats");
-        }
+								<ul className="divide-y divide-gray-100">
+									{queueItems.map((item) => (
+										<li key={item.key}>
+											<Link href={item.href} className="flex items-center gap-4 px-5 py-3.5 hover:!bg-gray-50 !text-ink transition-colors">
+												<span className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center ${item.count ? "bg-brand-soft text-brand" : "bg-gray-100 text-gray-400"}`}>{item.icon}</span>
+												<span className="flex-1 min-w-0 text-sm">{item.label}</span>
+												{item.count ? <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">{item.count}</span> : <CheckCircleOutlined className="text-green-600" />}
+												<RightOutlined className="text-xs text-gray-400" />
+											</Link>
+										</li>
+									))}
+								</ul>
 
-        const data = await res.json();
+								<Show IF={!!data.ngos?.pendingList.length}>
+									<div className="px-5 pt-4 pb-5 border-t border-gray-100">
+										<div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Newest NGO registrations</div>
+										<div className="space-y-2">
+											{data.ngos?.pendingList.map((ngo) => (
+												<Link key={ngo.id} href={`/admin/ngo-management/${ngo.id}`} className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3 hover:!border-brand !text-ink transition-colors">
+													<span className="min-w-0">
+														<span className="block font-medium truncate">{ngo.name ?? "Unnamed NGO"}</span>
+														<span className="block text-xs text-gray-500">
+															{ngo.type ?? "NGO"} · registered {ngo.createdAt ? dayjs(ngo.createdAt).fromNow() : "recently"}
+														</span>
+													</span>
+													<span className="shrink-0 text-sm font-medium text-brand">Review</span>
+												</Link>
+											))}
+										</div>
+									</div>
+								</Show>
+							</section>
 
-        setBloodRequestStats({
-          active: Number(data.active) || 0,
-          ongoing: Number(data.ongoing) || 0,
-          closed: Number(data.closed) || 0,
-        });
-      } catch (err) {
-        console.error(err);
+							{/* Requests + quick links */}
+							<div className="space-y-6">
+								<Show IF={!!data.requests}>
+									<section className="rounded-xl border border-gray-200 bg-white p-5">
+										<h2 className="text-base font-semibold text-ink m-0 mb-4">Blood requests</h2>
+										{[
+											{label: "Waiting for donors", value: data.requests?.open ?? 0},
+											{label: "Donors assigned", value: data.requests?.ongoing ?? 0},
+											{label: "Proof uploaded", value: data.requests?.awaitingClose ?? 0},
+											{label: "Closed", value: data.requests?.closed ?? 0},
+										].map((row) => (
+											<div key={row.label} className="flex items-center justify-between py-2 text-sm border-b last:border-0 border-gray-100">
+												<span className="text-gray-600">{row.label}</span>
+												<span className="font-semibold text-ink">{row.value}</span>
+											</div>
+										))}
+									</section>
+								</Show>
 
-        setBloodRequestStats({
-          active: 0,
-          ongoing: 0,
-          closed: 0,
-        });
-      } finally {
-        setBloodRequestLoading(false);
-      }
-    };
+								<Show IF={!!data.people}>
+									<section className="rounded-xl border border-gray-200 bg-white p-5">
+										<h2 className="text-base font-semibold text-ink m-0 mb-4">People</h2>
+										<div className="flex items-center justify-between py-2 text-sm border-b border-gray-100">
+											<span className="text-gray-600 flex items-center gap-2">
+												<UserOutlined /> Accounts
+											</span>
+											<span className="font-semibold text-ink">{data.people?.users ?? 0}</span>
+										</div>
+										<div className="flex items-center justify-between py-2 text-sm">
+											<span className="text-gray-600 flex items-center gap-2">
+												<SafetyCertificateOutlined /> Certificates issued
+											</span>
+											<span className="font-semibold text-ink">{data.people?.certificates ?? 0}</span>
+										</div>
+									</section>
+								</Show>
+							</div>
+						</div>
 
-    fetchNgoStats();
+						{/* Recent activity */}
+						<Show IF={!!data.activity}>
+							<section className="mt-6 rounded-xl border border-gray-200 bg-white">
+								<div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+									<h2 className="text-base font-semibold text-ink m-0 flex items-center gap-2">
+										<HistoryOutlined /> Recent activity
+									</h2>
+									<Link href="/admin/logs" className="text-sm">
+										View all
+									</Link>
+								</div>
+								{data.activity?.length ? (
+									<ul className="divide-y divide-gray-100">
+										{data.activity.map((item) => (
+											<li key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-5 py-3 text-sm">
+												<span className="flex-1 min-w-0 text-ink">{item.summary}</span>
+												<span className="text-xs text-gray-500 shrink-0">
+													{item.actorEmail ?? "System"} · {dayjs(item.createdAt).fromNow()}
+												</span>
+											</li>
+										))}
+									</ul>
+								) : (
+									<Empty className="py-8" description="No activity yet" />
+								)}
+							</section>
+						</Show>
 
-    fetchBloodRequestStats();
-  }, []);
-
-  return (
-    <div className="min-h-screen px-8 py-8">
-      <h1 className="mb-2 text-2xl font-semibold text-gray-800">
-        Dashboard page
-      </h1>
-
-      <div className="mb-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {/* ngo stats card */}
-
-        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-2 shadow-sm">
-          {ngoLoading ? (
-            <div className="flex justify-center py-10">
-              <Spin />
-            </div>
-          ) : ngoStats ? (
-            <div className="space-y-4">
-              <div className="rounded-xl bg-gray-100 px-4 py-2">
-                <p className="text-sm text-gray-500">Total NGOs</p>
-
-                <p className="text-lg font-medium text-gray-800">
-                  {ngoStats.total}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Link href="/admin/ngo-management?status=approved">
-                  <div className="cursor-pointer rounded-xl bg-gray-100 px-4 py-3 transition hover:bg-gray-200">
-                    <p className="text-sm text-green-500">Approved</p>
-
-                    <p className="text-lg font-medium text-gray-800">
-                      {ngoStats.approved}
-                    </p>
-                  </div>
-                </Link>
-
-                <Link href="/admin/ngo-management?status=pending">
-                  <div className="cursor-pointer rounded-xl bg-gray-100 px-4 py-3 transition hover:bg-gray-200">
-                    <p className="text-sm text-gray-500">Pending</p>
-
-                    <p className="text-lg font-medium text-gray-800">
-                      {ngoStats.pending}
-                    </p>
-                  </div>
-                </Link>
-              </div>
-            </div>
-          ) : null}
-        </div>
-
-        {/* blood request card */}
-
-        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-2 shadow-sm">
-          {bloodRequestLoading ? (
-            <div className="flex justify-center py-10">
-              <Spin />
-            </div>
-          ) : bloodRequestStats ? (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <Link href="/admin/blood-request-monitoring">
-                  <div className="cursor-pointer rounded-xl bg-gray-100 px-4 py-2 transition hover:bg-gray-200">
-                    <p className="text-sm text-gray-500">
-                      Total Blood Requests
-                    </p>
-
-                    <p className="text-lg font-semibold text-gray-800">
-                      {bloodRequestStats.active +
-                        bloodRequestStats.ongoing +
-                        bloodRequestStats.closed}
-                    </p>
-                  </div>
-                </Link>
-
-                <Link href="/admin/blood-request-monitoring?status=ACTIVE">
-                  <div className="cursor-pointer rounded-xl bg-gray-100 px-4 py-2 transition hover:bg-gray-200">
-                    <p className="text-sm text-gray-500">Open</p>
-
-                    <p className="text-lg font-semibold text-gray-800">
-                      {bloodRequestStats.active}
-                    </p>
-                  </div>
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Link href="/admin/blood-request-monitoring?status=ONGOING">
-                  <div className="cursor-pointer rounded-xl bg-gray-100 px-4 py-3 transition hover:bg-gray-200">
-                    <p className="text-sm font-medium text-blue-600">Ongoing</p>
-
-                    <p className="text-lg font-semibold text-gray-800">
-                      {bloodRequestStats.ongoing}
-                    </p>
-                  </div>
-                </Link>
-
-                <Link href="/admin/blood-request-monitoring?status=CLOSED">
-                  <div className="cursor-pointer rounded-xl bg-gray-100 px-4 py-3 transition hover:bg-gray-200">
-                    <p className="text-sm font-medium text-orange-600">
-                      Closed
-                    </p>
-
-                    <p className="text-lg font-semibold text-gray-800">
-                      {bloodRequestStats.closed}
-                    </p>
-                  </div>
-                </Link>
-              </div>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
+						<Show IF={!data.ngos && !data.requests && !data.people && !data.money}>
+							<Alert type="info" showIcon message="Your staff role doesn't include any dashboard sections. Use the menu to open the areas you work on." />
+						</Show>
+					</>
+				)}
+			</Skeleton>
+		</div>
+	);
 }

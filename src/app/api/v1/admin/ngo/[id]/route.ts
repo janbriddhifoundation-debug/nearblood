@@ -27,6 +27,7 @@ type FormattedNgo = {
     email: string | null;
     phone: string | null;
     govtIdFilename: string | null;
+    govtIdUrl: string | null;
   } | null;
 
   regions: {
@@ -98,6 +99,9 @@ export async function GET(
             email: ngo.OrganisationContact[0].email,
             phone: ngo.OrganisationContact[0].phone,
             govtIdFilename: ngo.OrganisationContact[0].govtIdFilename,
+            govtIdUrl: ngo.OrganisationContact[0].govtIdFilename
+              ? `${process.env.NEXT_PUBLIC_APP_URL}/api/s3/ngo-contact-id-proof/${ngo.OrganisationContact[0].govtIdFilename}`
+              : null,
           }
         : null,
 

@@ -9,6 +9,7 @@ import {Button, Card, Input, Modal, Popconfirm, Segmented, Table, Tabs, Tag, mes
 import type {ColumnsType} from "antd/es/table";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 interface CertificateRecord {
 	id: string;
@@ -245,8 +246,7 @@ function BrandingTab() {
 const Page = () => {
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Certificates & branding</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-6">Every donation certificate issued by NGOs. Revoke one issued in error, and set the signature shown on all certificates.</div>
+			<PageHeader title="Certificates & branding" description={<>Every donation certificate issued by NGOs. Revoke one issued in error, and set the signature shown on all certificates.</>} />
 
 			<Tabs
 				items={[

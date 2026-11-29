@@ -9,6 +9,7 @@ import type { Dayjs } from "dayjs";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import NgoEventsTable, { NgoEventRecord } from "@/components/NgoEventsTable";
+import PageHeader from "@/components/PageHeader";
 
 const { RangePicker } = DatePicker;
 
@@ -111,18 +112,8 @@ function Page() {
   };
 
   return (
-    <div
-      style={{
-        padding: 32,
-        maxWidth: 1320,
-        margin: "0 auto",
-      }}
-    >
-      <div className="text-2xl font-semibold mb-5">Blood Donation Events</div>
-
-      <div className="text-sm leading-[22px] text-gray-600 mb-10">
-        Create, manage and monitor blood donation events.
-      </div>
+    <div className="dashboard-page">
+      <PageHeader title="Blood donation camps" description={<>Create, manage and monitor blood donation events.</>} />
 
       <div className="flex flex-wrap gap-3 mb-6">
         <Input

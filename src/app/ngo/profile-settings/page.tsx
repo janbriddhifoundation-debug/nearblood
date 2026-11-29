@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import { App, Card, Col, Descriptions, Empty, Row, Spin, Tag } from "antd";
-import Image from "next/image";
+import DocumentPreview from "@/components/DocumentPreview";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import WhatsappOptInSwitch from "@/components/WhatsappOptInSwitch";
@@ -97,13 +97,7 @@ export default function Page() {
     : null;
 
   return (
-    <div
-      style={{
-        padding: 32,
-        maxWidth: 1320,
-        margin: "0 auto",
-      }}
-    >
+    <div className="dashboard-page">
       <div className="mb-10">
         <div className="text-3xl font-semibold">NGO Profile</div>
 
@@ -223,21 +217,7 @@ export default function Page() {
         <Col xs={24} lg={8}>
           <Card title="Registration Certificate" className="mb-6">
             {regCertificateUrl ? (
-              <div
-                style={{
-                  position: "relative",
-                  width: "100%",
-                  height: 300,
-                }}
-              >
-                <Image
-                  src={regCertificateUrl}
-                  alt="Registration Certificate"
-                  fill
-                  unoptimized
-                  className="rounded border object-contain"
-                />
-              </div>
+              <DocumentPreview url={regCertificateUrl} alt="Registration certificate" height={300} />
             ) : (
               <Empty description="No certificate uploaded" />
             )}
@@ -269,21 +249,7 @@ export default function Page() {
 
                       {govtIdUrl && (
                         <div className="mt-4">
-                          <div
-                            style={{
-                              position: "relative",
-                              width: "100%",
-                              height: 250,
-                            }}
-                          >
-                            <Image
-                              src={govtIdUrl}
-                              alt={contact.name || "Government ID"}
-                              fill
-                              unoptimized
-                              className="rounded border object-contain"
-                            />
-                          </div>
+                          <DocumentPreview url={govtIdUrl} alt={`${contact.name || "Contact"}'s government ID`} height={250} />
                         </div>
                       )}
                     </Card>

@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 
 import Link from "next/link";
 
-import { Button, Spin } from "antd";
+import { Spin } from "antd";
 
 import { LeftOutlined } from "@ant-design/icons";
 
 import { useParams } from "next/navigation";
 
 import ApproveNgoButton from "@/components/ApproveNgoButton";
+import DocumentPreview from "@/components/DocumentPreview";
 
 type NGO = {
   id: string;
@@ -34,6 +35,7 @@ type NGO = {
     designation?: string | null;
     email?: string | null;
     phone?: string | null;
+    govtIdUrl?: string | null;
   } | null;
 
   regions?: {
@@ -95,36 +97,33 @@ export default function NgoDetailsPage() {
   }
 
   return (
-    <div className="space-y-5 p-6">
+    <div className="dashboard-page space-y-5">
       {/* HEADER */}
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-gray-800">NGO Details</h1>
+          <Link href="/admin/ngo-management" className="text-sm !text-gray-500 hover:!text-brand">
+            <LeftOutlined className="text-xs" /> All NGOs
+          </Link>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">{ngo.name ?? "NGO details"}</h1>
 
           <p className="mt-1 text-sm text-gray-500">
-            View ngo information and verification details
+            Check the details and documents, then approve. The NGO is emailed when you approve it.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <ApproveNgoButton ngoId={ngo.id} approvedAt={ngo.approvedAt} />
+          <ApproveNgoButton ngoId={ngo.id} approvedAt={ngo.approvedAt} onApproved={fetchNgo} />
 
           <span
-            className={`rounded-full border px-5 py-2 text-sm font-semibold ${
+            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
               ngo.approvedAt
                 ? "border-green-200 bg-green-50 text-green-700"
-                : "border-yellow-200 bg-yellow-50 text-yellow-700"
+                : "border-amber-200 bg-amber-50 text-amber-700"
             }`}
           >
-            {ngo.approvedAt ? "APPROVED" : "PENDING"}
+            {ngo.approvedAt ? "Approved" : "Waiting for approval"}
           </span>
-
-          <Link href="/admin/ngo-management">
-            <Button icon={<LeftOutlined />} className="!h-[42px] !rounded-xl">
-              Back to Ngo management
-            </Button>
-          </Link>
         </div>
       </div>
 
@@ -133,9 +132,9 @@ export default function NgoDetailsPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* BASIC INFO */}
 
-        <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <section className="rounded-xl border border-gray-200 bg-white">
           <div className="border-b border-gray-100 px-6 py-4">
-            <h2 className="text-xl font-semibold text-gray-800">Basic Info</h2>
+            <h2 className="text-base font-semibold text-ink m-0">Basic Info</h2>
           </div>
 
           <div className="grid grid-cols-1 gap-3 p-6 md:grid-cols-2">
@@ -186,9 +185,9 @@ export default function NgoDetailsPage() {
 
         {/* CONTACT */}
 
-        <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <section className="rounded-xl border border-gray-200 bg-white">
           <div className="border-b border-gray-100 px-6 py-4">
-            <h2 className="text-xl font-semibold text-gray-800">Contact</h2>
+            <h2 className="text-base font-semibold text-ink m-0">Contact</h2>
           </div>
 
           <div className="p-6">
@@ -214,9 +213,9 @@ export default function NgoDetailsPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* USER INFO */}
 
-        <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <section className="rounded-xl border border-gray-200 bg-white">
           <div className="border-b border-gray-100 px-6 py-4">
-            <h2 className="text-xl font-semibold text-gray-800">User Info</h2>
+            <h2 className="text-base font-semibold text-ink m-0">User Info</h2>
           </div>
 
           <div className="grid grid-cols-1 gap-3 p-6 md:grid-cols-2">
@@ -231,9 +230,9 @@ export default function NgoDetailsPage() {
         <div className="space-y-5">
           {/* ADDRESS */}
 
-          <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <section className="rounded-xl border border-gray-200 bg-white">
             <div className="border-b border-gray-100 px-6 py-4">
-              <h2 className="text-xl font-semibold text-gray-800">Address</h2>
+              <h2 className="text-base font-semibold text-ink m-0">Address</h2>
             </div>
 
             <div className="space-y-3 p-6">
@@ -253,33 +252,31 @@ export default function NgoDetailsPage() {
 
           {/* CERTIFICATE */}
 
-          {ngo.regCert && (
-            <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-              <div className="border-b border-gray-100 px-6 py-4">
-                <h2 className="text-xl font-semibold text-gray-800">
-                  Certificate
-                </h2>
-              </div>
+          <section className="rounded-xl border border-gray-200 bg-white">
+            <div className="border-b border-gray-100 px-6 py-4">
+              <h2 className="text-base font-semibold text-ink m-0">Documents</h2>
+              <p className="text-sm text-gray-500 mt-1 mb-0">Check these match the details above before approving.</p>
+            </div>
 
-              <div className="p-6">
-                <a
-                  href={ngo.regCert}
-                  target="_blank"
-                  className="text-sm font-medium text-blue-600 hover:underline"
-                >
-                  View Certificate
-                </a>
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <div className="text-sm font-medium text-gray-700 mb-2">Registration certificate</div>
+                {ngo.regCert ? <DocumentPreview url={ngo.regCert} alt="Registration certificate" height={260} /> : <p className="text-sm text-gray-500">Not uploaded</p>}
               </div>
-            </section>
-          )}
+              <div>
+                <div className="text-sm font-medium text-gray-700 mb-2">Contact person&apos;s government ID</div>
+                {ngo.contact?.govtIdUrl ? <DocumentPreview url={ngo.contact.govtIdUrl} alt="Government ID" height={260} /> : <p className="text-sm text-gray-500">Not uploaded</p>}
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
       {/* REGIONS */}
 
-      <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+      <section className="rounded-xl border border-gray-200 bg-white">
         <div className="border-b border-gray-100 px-6 py-4">
-          <h2 className="text-xl font-semibold text-gray-800">Regions</h2>
+          <h2 className="text-base font-semibold text-ink m-0">Regions</h2>
         </div>
 
         <div className="p-6">

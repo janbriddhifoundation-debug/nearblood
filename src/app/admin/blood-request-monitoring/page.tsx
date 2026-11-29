@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { Button, Input, Select, Space, Table, Tag, Typography } from "antd";
+import { Button, Input, Select, Space, Table, Tag } from "antd";
 
 import { SearchOutlined } from "@ant-design/icons";
 
 import axios from "axios";
+import PageHeader from "@/components/PageHeader";
 
-const { Title } = Typography;
 
 type BloodRequest = {
   id: string;
@@ -186,14 +186,14 @@ export default function BloodRequestMonitoringPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <Title level={3}>Blood Request Monitoring</Title>
+    <div className="dashboard-page">
+      <PageHeader title="Blood requests" description="Every blood request on the platform and where it stands: waiting for donors, donors assigned, or closed." />
 
-        <div className="flex gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-3">
           <Input
             placeholder="Search patient name"
-            className="w-72"
+            className="!w-full sm:!w-72"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             onPressEnter={handleSearch}
@@ -234,8 +234,9 @@ export default function BloodRequestMonitoringPage() {
       </div>
 
       <Table
-        bordered
         rowKey="id"
+        scroll={{ x: 900 }}
+        className="rounded-xl border border-gray-200 overflow-hidden"
         loading={loading}
         columns={columns}
         dataSource={bloodRequests}

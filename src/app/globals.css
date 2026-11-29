@@ -75,3 +75,12 @@ h3 {
 		}
 	}
 }
+
+/* Wide tables scroll inside their own box instead of pushing the whole dashboard sideways */
+.dashboard-page .ant-table-content,
+.dashboard-page .ant-table-body {
+	overflow-x: auto;
+}
+.dashboard-page .ant-table-wrapper {
+	max-width: 100%;
+}

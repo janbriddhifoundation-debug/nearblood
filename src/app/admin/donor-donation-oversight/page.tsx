@@ -9,6 +9,7 @@ import AdminDonationsPanel from "@/components/Admin/AdminDonationsPanel";
 import {BLOOD_GROUPS} from "@/data/Others";
 import StatCard from "@/components/StatCard";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 type TSummary = {
 	totalDonors: number;
@@ -46,8 +47,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Donor & donation oversight</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-8">All donors across NGOs, how they joined, and every donation from assignment to certificate.</div>
+			<PageHeader title="Donors & donations" description={<>All donors across NGOs, how they joined, and every donation from assignment to certificate.</>} />
 
 			<Spin spinning={loading}>
 				<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">

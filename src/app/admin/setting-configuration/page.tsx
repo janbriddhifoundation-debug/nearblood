@@ -11,6 +11,7 @@ import {showValidationErrors} from "@/utils/showValidationErrors";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {zodFormikValidate} from "@/utils/zodFormikValidate";
 import {platformSettingsRefined, TPlatformSettings} from "@/validationSchema/settingsSchema";
+import PageHeader from "@/components/PageHeader";
 
 function Field({label, hint, error, children}: {label: string; hint?: string; error?: string; children: React.ReactNode}) {
 	return (
@@ -147,8 +148,7 @@ const GeneralSettings = () => {
 const Page = () => {
 	return (
 		<div className="dashboard-page max-w-[1200px]">
-			<div className="text-2xl font-semibold mb-5">Settings & configuration</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-6">Platform-wide switches, payment gateways, email and WhatsApp. Every change is recorded in Logs.</div>
+			<PageHeader title="Settings" description={<>Platform-wide switches, payment gateways, email and WhatsApp. Every change is recorded in Logs.</>} />
 
 			<Tabs
 				items={[

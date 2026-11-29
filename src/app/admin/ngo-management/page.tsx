@@ -8,6 +8,7 @@ import axios from "axios";
 import dayjs from "dayjs";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { IOrganisation } from "@/types/organisationTypes";
+import PageHeader from "@/components/PageHeader";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -182,16 +183,18 @@ const Page: React.FC = () => {
     {
       title: "Actions",
       key: "actions",
-      width: 80,
+      width: 110,
       align: "center",
+      fixed: "right",
       render: (_: unknown, record: IOrganisation) => (
-        <Tooltip title="View details">
+        <Tooltip title="Open details, documents and approval">
           <Button
-            type="primary"
             size="small"
             icon={<InfoCircleOutlined />}
             onClick={() => router.push(`/admin/ngo-management/${record.key}`)}
-          />
+          >
+            Review
+          </Button>
         </Tooltip>
       ),
     },
@@ -199,10 +202,10 @@ const Page: React.FC = () => {
 
   return (
     <div className="dashboard-page">
-      <div className="mb-6 flex flex-wrap gap-4 items-center justify-between">
-        <h2 className="text-xl font-semibold">NGO Registrations</h2>
+      <PageHeader title="NGOs" description="Review new registrations, check their documents and approve them. Approved NGOs get requests from their areas." />
 
-        <div className="flex gap-3">
+      <div className="mb-4 flex flex-wrap gap-3 items-center">
+        <div className="flex flex-wrap gap-3">
           <Search
             placeholder="Search NGO name"
             allowClear
@@ -239,8 +242,9 @@ const Page: React.FC = () => {
 
       <Table
         rowKey="key"
-        bordered
         columns={columns}
+        scroll={{ x: 960 }}
+        className="rounded-xl border border-gray-200 overflow-hidden"
         dataSource={data}
         loading={loading}
         pagination={pagination}

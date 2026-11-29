@@ -5,12 +5,13 @@ import axios from "axios";
 import dayjs from "dayjs";
 import Link from "next/link";
 import {Alert, Button, Card, Empty, Progress, Spin, Tag, message} from "antd";
-import {CalendarOutlined, CheckCircleOutlined, ClockCircleOutlined, FileTextOutlined, HeartOutlined, SafetyCertificateOutlined, TeamOutlined} from "@ant-design/icons";
+import {CalendarOutlined, CheckCircleOutlined, ClockCircleOutlined, FileTextOutlined, HeartOutlined, SafetyCertificateOutlined, TeamOutlined, UserAddOutlined} from "@ant-design/icons";
 import Show from "@/components/Show";
 import StatCard from "@/components/StatCard";
 import {useUserStore} from "@/stores/useUserStore";
 import {BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 type TDashboard = {
 	money: {receivedThisMonthPaise: number; donationsThisMonth: number; bankStatus: "PENDING" | "VERIFIED" | "REJECTED" | null; termsCurrent: boolean};
@@ -66,8 +67,22 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-1">Welcome{organisationName ? `, ${organisationName}` : ""}</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-8">Here&apos;s what needs your attention today.</div>
+			<PageHeader
+				title={`Welcome${organisationName ? `, ${organisationName}` : ""}`}
+				description="Here's what needs your attention today."
+				actions={
+					<>
+						<Link href="/ngo/donors/add">
+							<Button icon={<UserAddOutlined />}>Add donor</Button>
+						</Link>
+						<Link href="/ngo/blood-donation-events/add-event">
+							<Button type="primary" icon={<CalendarOutlined />}>
+								New camp
+							</Button>
+						</Link>
+					</>
+				}
+			/>
 
 			{/* Payout set-up: NGOs can only receive thank-you donations once this is done */}
 			<Show IF={!dashboard.money.termsCurrent || dashboard.money.bankStatus !== "VERIFIED"}>

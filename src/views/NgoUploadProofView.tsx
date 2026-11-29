@@ -6,6 +6,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { UploadFile, UploadProps } from "antd";
 import axios from "axios";
+import {UPLOAD_RULES} from "@/data/Uploads";
+import {checkUploadFile} from "@/utils/checkUploadFile";
 
 const { Title, Text } = Typography;
 const { Dragger } = Upload;
@@ -54,7 +56,8 @@ const NgoUploadProofView = () => {
     multiple: true,
     maxCount: 5,
     showUploadList: true,
-    accept: ".jpg,.jpeg,.png,.webp",
+    accept: UPLOAD_RULES.image.accept,
+    beforeUpload: checkUploadFile("image"),
     action: "/api/v1/upload-file",
     fileList,
 

@@ -4,6 +4,7 @@ import React, {useEffect, useState} from "react";
 import {Tabs} from "antd";
 import NgoBankDetails from "@/components/Ngo/NgoBankDetails";
 import NgoDonationsPanel from "@/components/Ngo/NgoDonationsPanel";
+import PageHeader from "@/components/PageHeader";
 
 const TABS = ["donations", "payouts", "bank"] as const;
 
@@ -18,8 +19,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Donations & payouts</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-6">People whose blood requests you fulfil can thank you with a donation. Set up your bank account to receive them.</div>
+			<PageHeader title="Donations & payouts" description={<>People whose blood requests you fulfil can thank you with a donation. Set up your bank account to receive them.</>} />
 
 			<Tabs activeKey={activeTab} onChange={setActiveTab} destroyOnHidden
 				items={[

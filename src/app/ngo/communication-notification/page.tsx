@@ -12,6 +12,7 @@ import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import {zodFormikValidate} from "@/utils/zodFormikValidate";
 import {broadcastSchema, TBroadcast} from "@/validationSchema/broadcastSchema";
+import PageHeader from "@/components/PageHeader";
 
 const {TextArea} = Input;
 
@@ -79,8 +80,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Communication</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-8">Send a message to your approved donors - for an urgent need, an upcoming camp or a thank-you. It appears under the bell in their donor dashboard.</div>
+			<PageHeader title="Communication" description={<>Send a message to your approved donors - for an urgent need, an upcoming camp or a thank-you. It appears under the bell in their donor dashboard.</>} />
 
 			<div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 				<Card className="lg:col-span-2 !rounded-xl" title="New message">

@@ -7,6 +7,7 @@ import {Badge, Button, Input, Tabs, message} from "antd";
 import {PlusOutlined} from "@ant-design/icons";
 import NgoDonorsTable, {NgoDonorRecord} from "@/components/NgoDonorsTable";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import PageHeader from "@/components/PageHeader";
 
 type TDonorStatus = NgoDonorRecord["status"];
 
@@ -50,8 +51,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<div className="text-2xl font-semibold mb-5">Donors Management</div>
-			<div className="text-sm leading-[22px] text-gray-600 mb-6">Manage your donors and review people who signed up to donate through your organisation.</div>
+			<PageHeader title="Donors" description={<>Manage your donors and review people who signed up to donate through your organisation.</>} />
 
 			<Tabs
 				activeKey={status}

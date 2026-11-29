@@ -29,7 +29,7 @@ export default function ApproveNgoButton({
         throw new Error(data.error || data.message);
       }
 
-      message.success("NGO Approved");
+      message.success("NGO approved");
 
       // ✅ trigger parent update instead of router.refresh
       if (onApproved) onApproved();
@@ -51,10 +51,10 @@ export default function ApproveNgoButton({
 
     Modal.confirm({
       title: "Approve NGO?",
-      content: "This will mark the NGO as approved.",
+      content: "The NGO will start receiving blood requests from its areas, and we will email them that they are approved.",
       okText: "Yes, Approve",
       cancelText: "Cancel",
-      okButtonProps: { danger: true },
+      okButtonProps: {},
 
       onOk: handleApprove,
     });

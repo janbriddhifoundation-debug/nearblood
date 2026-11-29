@@ -10,6 +10,7 @@ import NgoCertificateManagementTable, {
   CertificateManagementRecord,
 } from "@/components/NgoCertificateManagementTable";
 import RequestDetailsModal from "@/components/RequestDetailsModal";
+import PageHeader from "@/components/PageHeader";
 
 function Page() {
   const router = useRouter();
@@ -117,18 +118,8 @@ function Page() {
   };
 
   return (
-    <div
-      style={{
-        padding: 32,
-        maxWidth: 1320,
-        margin: "0 auto",
-      }}
-    >
-      <div className="text-2xl font-semibold mb-5">Certificate Management</div>
-
-      <div className="text-sm leading-[22px] text-gray-600 mb-10">
-        Generate, manage and verify blood donation certificates.
-      </div>
+    <div className="dashboard-page">
+      <PageHeader title="Certificates" description={<>Generate, manage and verify blood donation certificates.</>} />
 
       <div className="flex flex-wrap gap-3 mb-6">
         <Input

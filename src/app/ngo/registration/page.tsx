@@ -4,6 +4,8 @@ import React, {useEffect, useState} from "react";
 import {Input, Button, DatePicker, Upload, Select, Divider, UploadProps, message, Card, Row, Col, Form, Typography, Space, Alert, Checkbox, Modal} from "antd";
 import NgoTermsContent from "@/components/Ngo/NgoTermsContent";
 import {BenefitPanel, NGO_BENEFITS} from "@/components/Public/Benefits";
+import {UPLOAD_RULES, uploadHint} from "@/data/Uploads";
+import {checkUploadFile} from "@/utils/checkUploadFile";
 import {UploadOutlined} from "@ant-design/icons";
 import {useFormik} from "formik";
 import dayjs from "dayjs";
@@ -63,7 +65,9 @@ const Page: React.FC = () => {
 		name: "file",
 		multiple: false,
 		showUploadList: true,
-		accept: ".jpg,.jpeg,.png,.webp",
+		maxCount: 1,
+		accept: UPLOAD_RULES.document.accept,
+		beforeUpload: checkUploadFile("document"),
 		action: "/api/v1/upload-file",
 		data: {
 			type: "TEMP_NGO_REG_CERTIFICATE",
@@ -76,7 +80,7 @@ const Page: React.FC = () => {
 					formik.setFieldValue("regCertFilename", response.filekey);
 				}
 			} else if (status === "error") {
-				message.error(`${info.file.name} file upload failed.`);
+				message.error(info.file.response?.error ?? `${info.file.name} could not be uploaded. Please try again.`);
 			}
 		},
 		onRemove(file) {
@@ -103,7 +107,9 @@ const Page: React.FC = () => {
 		name: "file",
 		multiple: false,
 		showUploadList: true,
-		accept: ".jpg,.jpeg,.png,.webp",
+		maxCount: 1,
+		accept: UPLOAD_RULES.document.accept,
+		beforeUpload: checkUploadFile("document"),
 		action: "/api/v1/upload-file",
 		data: {
 			type: "TEMP_NGO_CONTACT_ID_PROOF",
@@ -116,7 +122,7 @@ const Page: React.FC = () => {
 					formik.setFieldValue("govtIdFilename", response.filekey);
 				}
 			} else if (status === "error") {
-				message.error(`${info.file.name} file upload failed.`);
+				message.error(info.file.response?.error ?? `${info.file.name} could not be uploaded. Please try again.`);
 			}
 		},
 		onRemove(file) {
@@ -243,12 +249,13 @@ const Page: React.FC = () => {
 							<Row gutter={[16, 12]}>
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Upload Registration Certificate"
+										label="Registration certificate"
+										extra={`Registration certificate of your NGO, trust, society or club. ${uploadHint("document")}.`}
 										help={getError("regCertFilename") ? (formik.errors.regCertFilename as string) : undefined}
 										validateStatus={getError("regCertFilename") ? "error" : undefined}>
 										<Upload {...regCertificateUploadProps} className="!w-full">
 											<Button className="w-full" icon={<UploadOutlined />}>
-												Click to Upload
+												Choose file
 											</Button>
 										</Upload>
 									</Form.Item>
@@ -309,11 +316,12 @@ const Page: React.FC = () => {
 							<Row gutter={[16, 12]}>
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Upload Government ID"
+										label="Contact person's government ID"
+										extra={`Aadhaar, PAN, Voter ID, Passport or Driving Licence. ${uploadHint("document")}.`}
 										help={getError("govtIdFilename") ? (formik.errors.govtIdFilename as string) : undefined}
 										validateStatus={getError("govtIdFilename") ? "error" : undefined}>
 										<Upload {...govtIdUploadProps}>
-											<Button icon={<UploadOutlined />}>Click to Upload</Button>
+											<Button icon={<UploadOutlined />}>Choose file</Button>
 										</Upload>
 									</Form.Item>
 								</Col>

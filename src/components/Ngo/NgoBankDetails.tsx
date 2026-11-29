@@ -12,6 +12,8 @@ import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import {zodFormikValidate} from "@/utils/zodFormikValidate";
 import {ngoBankAccountSchema, TNgoBankAccount} from "@/validationSchema/bankSchema";
+import {UPLOAD_RULES, uploadHint} from "@/data/Uploads";
+import {checkUploadFile} from "@/utils/checkUploadFile";
 
 type TBankAccount = {
 	accountHolderName: string;
@@ -113,14 +115,15 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 		name: "file",
 		multiple: false,
 		maxCount: 1,
-		accept: ".jpg,.jpeg,.png,.webp",
+		accept: UPLOAD_RULES.document.accept,
+		beforeUpload: checkUploadFile("document"),
 		action: "/api/v1/upload-file",
 		data: {type: "TEMP_NGO_CANCELLED_CHEQUE"},
 		onChange(info) {
 			if (info.file.status === "done" && info.file.response?.filekey) {
 				void formik.setFieldValue("cancelledChequeFilekey", info.file.response.filekey);
 			} else if (info.file.status === "error") {
-				message.error(`${info.file.name} upload failed`);
+				message.error(info.file.response?.error ?? `${info.file.name} could not be uploaded. Please try again.`);
 			} else if (info.file.status === "removed") {
 				void formik.setFieldValue("cancelledChequeFilekey", "");
 			}
@@ -263,8 +266,9 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 							<div className="md:col-span-2">
 								<label className="block font-medium mb-1 text-gray-600">Cancelled cheque or bank letter</label>
 								<Upload {...chequeUploadProps}>
-									<Button icon={<UploadOutlined />}>Upload image</Button>
+									<Button icon={<UploadOutlined />}>Choose file</Button>
 								</Upload>
+								<div className="text-xs text-gray-500 mt-1">A cancelled cheque or a bank letter showing the account name and number. {uploadHint("document")}.</div>
 								{getError("cancelledChequeFilekey")}
 							</div>
 							<div className="md:col-span-2 flex justify-end gap-3">
