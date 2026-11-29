@@ -5,6 +5,8 @@ import {requestSchema} from "@/validationSchema/requestSchema";
 import dayjs from "dayjs";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {createRequestActivity} from "@/services/requestActivityService";
+import {notifyNearbyNgosOfRequest} from "@/services/messaging/requestMessages";
+import {runInBackground} from "@/services/messaging/background";
 
 // Get all request & activities for the authenticated user
 export async function GET(request: NextRequest) {
@@ -84,6 +86,11 @@ export async function POST(req: NextRequest) {
 			);
 		}
 
+		// WhatsApp consent from the request form (sent to the contact number)
+		if (typeof parsedData?.whatsappOptIn === "boolean" && parsedData.whatsappOptIn !== user.whatsappOptIn) {
+			await prisma.user.update({where: {id: user.id}, data: {whatsappOptIn: parsedData.whatsappOptIn, whatsappOptInAt: parsedData.whatsappOptIn ? new Date() : null}});
+		}
+
 		const newRequest = await prisma.request.create({
 			data: {
 				...validationResult.data,
@@ -100,6 +107,9 @@ export async function POST(req: NextRequest) {
 
 		const {error: activityError, response: activityResponse} = await createRequestActivity({requestId: newRequest.id, activity: "REQUEST_SENT"});
 		if (activityError) return activityResponse;
+
+		// Alert NGOs covering this area (after the location is saved)
+		runInBackground(() => notifyNearbyNgosOfRequest(newRequest.id));
 
 		return NextResponse.json({success: true, request: newRequest}, {status: 201});
 	} catch (error) {

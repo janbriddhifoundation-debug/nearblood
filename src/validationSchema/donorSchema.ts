@@ -29,6 +29,7 @@ export const donorSelfRegistrationSchema = z.object({
 	address: z.string().trim().min(10, "Address must be at least 10 characters"),
 	photo: z.string().optional(),
 	organisationId: z.string().min(1, "Please select an NGO"),
+	whatsappOptIn: z.boolean().optional(),
 	...location,
 });
 

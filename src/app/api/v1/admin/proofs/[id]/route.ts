@@ -3,6 +3,8 @@ import {prisma} from "../../../../../../../prisma/prisma";
 import {requireAdmin} from "@/services/userService";
 import {logAudit} from "@/services/auditService";
 import {notifyOrganisation, notifyUsers} from "@/services/notificationService";
+import {runInBackground} from "@/services/messaging/background";
+import {waProofRejected} from "@/services/messaging/whatsappMessages";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {proofReviewSchema} from "@/validationSchema/adminSchema";
 
@@ -55,6 +57,7 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 			await notifyUsers([proof.Request.userId], {...notification, link: `/user/request/${proof.requestId}`});
 			const organisationIds = [...new Set(proof.Request.RequestDonors.map((rd) => rd.organisationId).filter((value): value is string => !!value))];
 			await Promise.all(organisationIds.map((organisationId) => notifyOrganisation(organisationId, {...notification, link: "/ngo/donation-verification"})));
+			runInBackground(() => waProofRejected(proof.requestId, reviewNote ?? "Please contact NearBlood support", organisationIds));
 		}
 
 		return NextResponse.json({success: true}, {status: 200});

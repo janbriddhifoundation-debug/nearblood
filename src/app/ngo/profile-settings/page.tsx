@@ -7,6 +7,7 @@ import { App, Card, Col, Descriptions, Empty, Row, Spin, Tag } from "antd";
 import Image from "next/image";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
+import WhatsappOptInSwitch from "@/components/WhatsappOptInSwitch";
 
 interface OrganisationContact {
   id: string;
@@ -108,6 +109,10 @@ export default function Page() {
         <div className="text-sm text-gray-500 mt-2">
           View your organisation profile and registration information.
         </div>
+      </div>
+
+      <div className="mb-6">
+        <WhatsappOptInSwitch description="Get new nearby requests, donor sign-ups and donation alerts on WhatsApp at your contact person's number." />
       </div>
 
       <Card className="mb-6">

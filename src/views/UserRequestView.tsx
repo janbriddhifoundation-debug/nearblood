@@ -2,7 +2,7 @@
 
 import React, {useState} from "react";
 import styled from "styled-components";
-import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Typography} from "antd";
+import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Typography, Checkbox} from "antd";
 import {Droplets} from "@/components/Icons";
 import ApprovalWaitingModal from "@/components/ApprovalWaitingModal";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
@@ -331,8 +331,12 @@ const UserRequestView = () => {
 						<TextArea rows={4} placeholder="Write anything we need to know" />
 					</Form.Item>
 
+					<Form.Item name="whatsappOptIn" valuePropName="checked" initialValue={true}>
+						<Checkbox>Send updates about this request to the contact number on WhatsApp (reply STOP anytime to stop)</Checkbox>
+					</Form.Item>
+
 					<Form.Item style={{textAlign: "right"}}>
-						<Button disabled={submitting} loading={submitting} type="primary" htmlType="submit" style={{background: "#d72638"}}>
+						<Button disabled={submitting} loading={submitting} type="primary" htmlType="submit">
 							Send My Request
 						</Button>
 					</Form.Item>

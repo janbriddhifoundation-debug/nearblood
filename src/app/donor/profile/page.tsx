@@ -13,6 +13,7 @@ import {showValidationErrors} from "@/utils/showValidationErrors";
 import {zodFormikValidate} from "@/utils/zodFormikValidate";
 import {donorProfileUpdateSchema, TDonorProfileUpdate} from "@/validationSchema/donorSchema";
 import {IDonorMe} from "@/types/donorTypes";
+import WhatsappOptInSwitch from "@/components/WhatsappOptInSwitch";
 
 const {TextArea} = Input;
 
@@ -75,6 +76,10 @@ const Page = () => {
 		<div className="p-4 md:p-8 max-w-[1100px] mx-auto">
 			<div className="text-2xl font-semibold mb-2">Profile</div>
 			<div className="text-sm text-gray-600 mb-8">Keep your contact details and area up to date so your NGO can reach you.</div>
+
+			<div className="mb-6">
+				<WhatsappOptInSwitch description="Get donation requests, camp reminders and certificates on WhatsApp at your phone number." />
+			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 				<Card className="!rounded-xl lg:col-span-1" title="Donor details">

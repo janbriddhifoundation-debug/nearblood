@@ -7,7 +7,7 @@ import Image from "next/image";
 import {BRAND_ASSETS} from "@/data/Brand";
 import {useFormik} from "formik";
 import {useSession} from "next-auth/react";
-import {Alert, Button, Card, DatePicker, Input, Select, Spin, Steps, message} from "antd";
+import {Alert, Button, Card, Checkbox, DatePicker, Input, Select, Spin, Steps, message} from "antd";
 import {ArrowLeftOutlined, ArrowRightOutlined, LinkOutlined} from "@ant-design/icons";
 import Show from "@/components/Show";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
@@ -34,6 +34,7 @@ type TFormValues = {
 	longitude?: number;
 	// Only used to find NGOs in the same city; not stored
 	city?: string | null;
+	whatsappOptIn?: boolean;
 	organisationId: string;
 };
 
@@ -52,7 +53,7 @@ const DonorRegistrationView = () => {
 	const [onboarding, setOnboarding] = useState<TOnboardingState>({donor: null, claimable: null});
 
 	const formik = useFormik<TFormValues>({
-		initialValues: {name: "", gender: "", phone: "", dob: "", bloodGroup: "", address: "", photo: undefined, locationName: "", latitude: undefined, longitude: undefined, city: null, organisationId: ""},
+		initialValues: {name: "", gender: "", phone: "", dob: "", bloodGroup: "", address: "", photo: undefined, locationName: "", latitude: undefined, longitude: undefined, city: null, organisationId: "", whatsappOptIn: true},
 		validate: zodFormikValidate<TFormValues>(donorSelfRegistrationSchema),
 		onSubmit: async (values) => {
 			try {
@@ -255,6 +256,10 @@ const DonorRegistrationView = () => {
 
 							<Show IF={step === 1}>
 								<p className="text-gray-600 mb-4">Pick the NGO you want to donate through. They will verify your details before you become an active donor.</p>
+
+								<Checkbox className="!mb-4" checked={formik.values.whatsappOptIn} onChange={(e) => formik.setFieldValue("whatsappOptIn", e.target.checked)}>
+									Send me donation requests and updates on WhatsApp (reply STOP anytime to stop)
+								</Checkbox>
 
 								<NgoPicker latitude={formik.values.latitude} longitude={formik.values.longitude} city={formik.values.city} area={formik.values.locationName} value={formik.values.organisationId} onChange={(id) => formik.setFieldValue("organisationId", id)} />
 								{getError("organisationId")}

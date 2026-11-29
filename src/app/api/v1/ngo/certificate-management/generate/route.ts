@@ -7,6 +7,7 @@ import {notifyDonors} from "@/services/notificationService";
 import {logAudit} from "@/services/auditService";
 import {runInBackground} from "@/services/messaging/background";
 import {emailCertificateIssued} from "@/services/messaging/emails";
+import {waCertificateIssued} from "@/services/messaging/whatsappMessages";
 
 function incrementSuffix(suffix: string) {
   let firstLetter = suffix[0];
@@ -187,6 +188,7 @@ export async function POST(req: NextRequest) {
     });
 
     runInBackground(() => emailCertificateIssued(requestDonor.id));
+    runInBackground(() => waCertificateIssued(requestDonor.id));
 
     if (requestDonor.donorId) {
       await notifyDonors([requestDonor.donorId], {

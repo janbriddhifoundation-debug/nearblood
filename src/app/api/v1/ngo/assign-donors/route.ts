@@ -7,6 +7,8 @@ import {ValidationError} from "yup";
 import * as Sentry from "@sentry/nextjs";
 import {createRequestActivity} from "@/services/requestActivityService";
 import {notifyDonors} from "@/services/notificationService";
+import {runInBackground} from "@/services/messaging/background";
+import {waDonorsAssigned} from "@/services/messaging/whatsappMessages";
 
 // Assign donor to request
 export async function POST(req: NextRequest) {
@@ -58,6 +60,8 @@ export async function POST(req: NextRequest) {
 
 		const {error: activityError, response: activityResponse} = await createRequestActivity({requestId: parsedData.requestId, activity: "DONORS_ASSIGNED"});
 		if (activityError) return activityResponse;
+
+		runInBackground(() => waDonorsAssigned(parsedData.requestId, parsedData.donorIds, user.organisationId!));
 
 		await notifyDonors(parsedData.donorIds, {
 			type: "DONOR_ASSIGNED",

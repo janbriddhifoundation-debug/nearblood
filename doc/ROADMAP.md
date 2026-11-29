@@ -125,6 +125,22 @@ Schema SQL: `doc/sql/2026-11-26_phase4_admin.sql` (applied to the dev DB; existi
 
 Not done: suspended users can still open pages (their API calls fail); NGO-side certificate list doesn't show revoked status yet.
 
+## Donations to NGOs, email and WhatsApp ✅ built 2026-11-29
+
+Schema SQL: `doc/sql/2026-11-29_payments_messaging.sql`. Needs `SETTINGS_ENCRYPTION_KEY` and `CRON_SECRET` in the environment (see `env.example`).
+
+- **Brand kit** applied: new logo, favicons, app icons (`public/brand`), brand red `#E11D2E`.
+- **Settings → Payment gateways / Email / WhatsApp**: secrets encrypted (AES-256-GCM), write-only in the UI. General settings add the platform fee % (default 5%), donation limits and the NGO terms version.
+- **NGO terms + bank account**: NGOs accept the partner terms (which state the platform fee) at registration or later; add bank details (encrypted account number, IFSC lookup, PAN, 80G, cancelled cheque); admins verify them. Only NGOs with current terms and a verified account can receive donations.
+- **Donations**: after a request is fulfilled the requester lands on "Thank the NGO" (or gets the link if the NGO closed it), picks an NGO on that request, chooses any amount and pays with **Razorpay** or **CCAvenue**. The payer sees the donation + payment processing charge only. Money is stored in paise; `amount = platform fee + NGO share`. Receipt page and "My donations".
+- **NGO Donations & payouts**: donations with their share, payouts with UTR, balance due. **Admin Payments**: all donations, platform earnings, refunds (Razorpay API / CCAvenue recorded), balances owed and payout recording, bank verification.
+- **Email** (SMTP, branded): NGO approved, bank verified/rejected, donor approved, certificate issued, request fulfilled, donation receipt, donation received, payout sent, support reply, staff added.
+- **WhatsApp** (Meta Cloud API, consent-based, STOP honoured, delivery status logged): 12 events incl. donors assigned, new nearby request, proof reminder, request fulfilled, receipts, camp reminder. Template texts: `doc/WHATSAPP_TEMPLATES.md`.
+- **Daily job** `/api/cron/daily` (Vercel Cron, 09:00 IST): proof reminders (max 3) and camp-tomorrow reminders.
+- Removed the old UPI-QR "Support Initiative" page.
+
+Still to do here: CCAvenue refunds via their API (currently recorded manually); automatic payouts via Razorpay Route (needs Razorpay approval of NGO accounts); show the message log in admin Logs; requester "upload proof" page doesn't pre-select the request from the reminder link yet.
+
 ## Phase 5 — Turn on blood requests for the public
 
 - Matching: compatible blood groups (not only exact match), distance, donor availability and eligibility.

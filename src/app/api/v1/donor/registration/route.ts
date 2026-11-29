@@ -5,6 +5,8 @@ import {getErrorMessage} from "@/utils/getErrorMessage";
 import {isPersonalRole} from "@/utils/roleRoutes";
 import {donorSelfRegistrationSchema} from "@/validationSchema/donorSchema";
 import {notifyOrganisation} from "@/services/notificationService";
+import {runInBackground} from "@/services/messaging/background";
+import {waDonorSignupNgo} from "@/services/messaging/whatsappMessages";
 
 // Onboarding state for the signed-in person: their own donor profile, or an NGO-added record with the same email they can claim
 export async function GET() {
@@ -57,7 +59,7 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json({success: false, errors: flattened.fieldErrors, formErrors: flattened.formErrors}, {status: 400});
 		}
 
-		const {organisationId, dob, latitude, longitude, ...details} = validationResult.data;
+		const {organisationId, dob, latitude, longitude, whatsappOptIn, ...details} = validationResult.data;
 
 		const [ownDonor, claimable, phoneOwner, organisation] = await Promise.all([
 			prisma.donor.findUnique({where: {userId: user.id}, select: {id: true, status: true}}),
@@ -92,6 +94,10 @@ export async function POST(req: NextRequest) {
 			status: "PENDING" as const,
 		};
 
+		if (whatsappOptIn !== undefined) {
+			await prisma.user.update({where: {id: user.id}, data: {whatsappOptIn, whatsappOptInAt: whatsappOptIn ? new Date() : null}});
+		}
+
 		const donor = await prisma.$transaction(async (tx) => {
 			const savedDonor = ownDonor
 				? await tx.donor.update({where: {id: ownDonor.id}, data})
@@ -105,6 +111,8 @@ export async function POST(req: NextRequest) {
 
 			return savedDonor;
 		});
+
+		runInBackground(() => waDonorSignupNgo(donor.id));
 
 		await notifyOrganisation(organisationId, {
 			type: "DONOR_SIGNUP",
