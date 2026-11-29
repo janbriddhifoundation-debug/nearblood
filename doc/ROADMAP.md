@@ -90,11 +90,22 @@ Existing rows: `status = APPROVED`, `source = NGO`.
 - NGO donors page: Pending tab, approve/reject, "self-registered" badge. Only approved donors can be assigned to requests.
 - Admin: donor oversight page (all donors, by NGO, status) — fills one placeholder.
 
-## Phase 2 — Public website
+## Phase 2 — Public website ✅ home page built 2026-11-29
 
-- New home page (sections to be specified): hero with **Request blood**, **Become a donor**, **Register NGO**; how it works; live stats; upcoming camps; partner NGOs; certificate verification; footer with policy pages.
-- Public pages: About, How it works, Donor eligibility guide, Find NGOs near me, Events/camps list, Privacy policy, Terms, Contact.
-- SEO metadata, Open Graph images, sitemap. Mobile-first checks.
+Home page (`src/app/page.tsx` → `views/HomeView.tsx`, sections in `components/Home/`), data from `services/homeService.ts` (cached 5 min) and `/api/v1/public/nearby` (browser location, not stored):
+- Hero with Request Blood (follows the admin "requests open" switch), Register as a Donor, Register NGO.
+- Animated stats: verified NGOs, donors, requests fulfilled, certificates (+ areas covered).
+- How it works (requesters / donors / NGOs).
+- NGOs near you (location button) and Top NGOs leaderboard (this month / all time; units = certified donations + camp units).
+- Upcoming camps (featured first, or near you) with RSVP for approved donors.
+- Map of where NGOs work (Leaflet, covered areas rounded to ~1 km) with top areas.
+- Wall of Heroes: recent certified donors as "First L." with blood group and badge (opt-out in donor profile), plus "NGOs to know".
+- Success stories slider and "Supported by" logos (admin → Site content), verify-a-certificate box, FAQ, footer with support contact from settings.
+- Brand typography (Poppins) and Tailwind brand tokens (`bg-brand`, `text-ink`, `font-display`) in `globals.css`.
+
+Also: NGO logo on certificates (with NearBlood's) and a "Supported by" row; admin Site content page.
+
+Still to do: separate About / Privacy policy / Terms pages; per-NGO public profile pages; SEO sitemap.
 
 ## Phase 3 — Finish the NGO dashboard ✅ built 2026-11-26
 

@@ -75,6 +75,7 @@ Patterns to copy (these are the good-quality examples):
 - **Email / WhatsApp** — event functions in `services/messaging/emails.ts` and `whatsappMessages.ts`; call them through `runInBackground()` so the response isn't delayed. WhatsApp only goes to people who opted in (`User.whatsappOptIn`, `Organisation.whatsappOptIn`). Every send is in `MessageLog`.
 - **Notifications** — after an action that someone else should know about, call `notifyUsers` / `notifyOrganisation` / `notifyDonors` / `notifyAdmins` from `services/notificationService.ts` (never throws; donors only receive them if they have a login).
 - **Transactions** — the hosted DB is ~400 ms per round trip. Interactive `prisma.$transaction(async (tx) => ...)` with more than ~3 queries needs a bigger timeout (see `CAMP_TRANSACTION_OPTIONS`).
+- **Public pages** — home sections live in `components/Home/`; public data comes from `services/homeService.ts` (cached) and `/api/v1/public/*`. Never expose donor contacts or full names publicly (Wall of Heroes uses "First L." and respects `Donor.showOnWall`). Brand tokens in `globals.css` (`bg-brand`, `text-ink`, `font-display`).
 - **Shared UI** — `components/StatCard.tsx` for dashboard numbers, `components/Support/SupportCenter.tsx` for tickets.
 - Server-side helpers return discriminated unions `{error: true, response} | {error: false, ...}` (see `userService.ts`).
 

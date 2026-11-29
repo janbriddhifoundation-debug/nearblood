@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+/* NearBlood brand tokens (public/brand/BRAND-README.txt). Use as bg-brand, text-ink, font-display, etc. */
+@theme {
+	--color-brand: #e11d2e;
+	--color-brand-dark: #b91524;
+	--color-brand-soft: #fdecee;
+	--color-ink: #1b1f2a;
+	--color-night: #14171f;
+	/* Poppins is loaded on public pages via next/font (--font-poppins); falls back to the system font elsewhere */
+	--font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}

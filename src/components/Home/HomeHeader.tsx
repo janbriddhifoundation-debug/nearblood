@@ -1,0 +1,69 @@
+"use client";
+
+import React, {useEffect, useState} from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {Button, Drawer, Grid} from "antd";
+import {MenuOutlined} from "@ant-design/icons";
+import AuthButtons from "@/components/AuthButtons";
+import {BRAND_ASSETS} from "@/data/Brand";
+
+export const HOME_NAV = [
+	{href: "#how-it-works", label: "How it works"},
+	{href: "#ngos", label: "NGOs"},
+	{href: "#camps", label: "Camps"},
+	{href: "#heroes", label: "Heroes"},
+	{href: "#verify", label: "Verify certificate"},
+];
+
+const HomeHeader = () => {
+	const [menuOpen, setMenuOpen] = useState(false);
+	// AuthButtons holds the "choose your role" pop-up, so it must be mounted exactly once
+	const screens = Grid.useBreakpoint();
+	const isMobile = screens.sm === false;
+	// The drawer portal only exists in the browser; mounting it after hydration avoids a server/client mismatch
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
+
+	return (
+		<header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-100">
+			<div className="max-w-7xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
+				<Link href="/" aria-label="NearBlood home" className="flex-none">
+					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] sm:w-[160px] h-auto" priority />
+				</Link>
+
+				<nav className="hidden lg:flex items-center gap-7" aria-label="Main">
+					{HOME_NAV.map((item) => (
+						<a key={item.href} href={item.href} className="text-sm font-medium !text-gray-700 hover:!text-brand">
+							{item.label}
+						</a>
+					))}
+				</nav>
+
+				<div className="flex items-center gap-2">
+					{!isMobile && <AuthButtons />}
+					<Button type="text" className="lg:!hidden" icon={<MenuOutlined className="text-lg" />} onClick={() => setMenuOpen(true)} aria-label="Open menu" />
+				</div>
+			</div>
+
+			{mounted && (
+				<Drawer title="Menu" placement="right" open={menuOpen} onClose={() => setMenuOpen(false)} width={280} forceRender>
+					<nav className="flex flex-col gap-1" aria-label="Mobile">
+						{HOME_NAV.map((item) => (
+							<a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="py-3 px-2 rounded-lg text-base font-medium !text-gray-800 hover:bg-gray-50">
+								{item.label}
+							</a>
+						))}
+					</nav>
+					{isMobile && (
+						<div className="mt-6">
+							<AuthButtons />
+						</div>
+					)}
+				</Drawer>
+			)}
+		</header>
+	);
+};
+
+export default HomeHeader;
