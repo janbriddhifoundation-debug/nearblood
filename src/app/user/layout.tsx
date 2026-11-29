@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import React, {useState, useEffect} from "react";
 import {Avatar, Layout, Menu, Drawer, Button, Grid} from "antd";
 import {CustomerServiceOutlined, DashboardOutlined, FileTextOutlined, HeartOutlined, LikeOutlined, LogoutOutlined, UploadOutlined, UserOutlined, MenuOutlined} from "@ant-design/icons";
@@ -18,13 +20,6 @@ const styles = {
 		borderRight: "1px solid #D9D9D9",
 		padding: "0px 12px",
 		width: 280,
-	},
-	siderHeader: {
-		height: 64,
-		padding: 16,
-		fontWeight: "bold",
-		display: "flex",
-		alignItems: "center",
 	},
 	menu: {borderInlineEnd: "none"},
 	header: {
@@ -101,14 +96,17 @@ const UserLayout = ({children}: {children: React.ReactNode}) => {
 			{/* --- Sidebar for Desktop --- */}
 			<Show IF={!isMobile}>
 				<Sider theme="light" width={280} style={styles.sider}>
-					<div style={styles.siderHeader}>User Panel</div>
+					<div className="px-4 pt-5 pb-3">
+					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] h-auto" />
+					<div className="text-xs font-semibold text-gray-500 mt-2 truncate">Requester</div>
+				</div>
 					<Menu mode="inline" style={styles.menu} selectedKeys={[pathname]} items={menuItems} onClick={handleMenuClick} />
 				</Sider>
 			</Show>
 
 			{/* --- Drawer Sidebar for Mobile --- */}
 			<Show IF={isMobile}>
-				<Drawer title="User Panel" placement="left" closable onClose={() => setDrawerVisible(false)} open={drawerVisible} styles={{body: {padding: 0}}}>
+				<Drawer title="Requester" placement="left" closable onClose={() => setDrawerVisible(false)} open={drawerVisible} styles={{body: {padding: 0}}}>
 					<Menu mode="inline" selectedKeys={[pathname]} items={menuItems} onClick={handleMenuClick} />
 				</Drawer>
 			</Show>

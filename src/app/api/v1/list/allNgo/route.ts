@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../../../prisma/prisma";
 import { Prisma } from "@prisma/client";
-import {requireRole} from "@/services/userService";
+import {requireAdmin} from "@/services/userService";
 
 // Admin only: all NGOs with owner email and approval status (NGO management page)
 export async function GET(request: Request) {
 	try {
-		const {error, response} = await requireRole(["admin"]);
+		const {error, response} = await requireAdmin("ngos");
 		if (error) return response;
 
 		const {searchParams} = new URL(request.url);

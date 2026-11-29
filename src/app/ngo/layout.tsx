@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import {useEffect, useState, useCallback} from "react";
 import {usePathname} from "next/navigation";
 import {useSession, signOut} from "next-auth/react";
@@ -15,13 +17,6 @@ const {Sider, Content, Header} = Layout;
 const styles = {
 	layout: {minHeight: "100vh"},
 	sider: {borderRight: "1px solid #D9D9D9", padding: "0px 12px", width: 280},
-	siderHeader: {
-		height: 64,
-		padding: 16,
-		fontWeight: "bold",
-		display: "flex",
-		alignItems: "center",
-	},
 	menu: {borderInlineEnd: "none"},
 	header: {
 		background: "#fff",
@@ -160,7 +155,10 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 	return (
 		<Layout style={styles.layout}>
 			<Sider theme="light" width={280} style={styles.sider}>
-				<div style={styles.siderHeader}>{user?.organisation?.name}</div>
+				<div className="px-4 pt-5 pb-3">
+					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] h-auto" />
+					<div className="text-xs font-semibold text-gray-500 mt-2 truncate">{user?.organisation?.name}</div>
+				</div>
 				<Menu mode="inline" style={styles.menu} selectedKeys={[pathname]} items={menuItems} onClick={handleMenuClick} />
 			</Sider>
 			<Layout>

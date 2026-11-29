@@ -2,6 +2,7 @@
 
 import React, {useState} from "react";
 import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import {usePathname} from "next/navigation";
 import {signOut, useSession} from "next-auth/react";
 import {useRouter} from "next-nprogress-bar";
@@ -58,7 +59,7 @@ const DonorLayout = ({children}: {children: React.ReactNode}) => {
 			<Show IF={!isMobile}>
 				<Sider theme="light" width={260} className="!border-r !border-[#D9D9D9] !px-3">
 					<div className="h-16 flex items-center px-4">
-						<Image src="/sitelogo.png" alt="NearBlood" width={200} height={100} className="w-[140px] object-contain" />
+						<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[150px] h-auto" />
 					</div>
 					{menu}
 				</Sider>

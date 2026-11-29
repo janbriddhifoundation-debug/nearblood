@@ -22,6 +22,8 @@ model User {
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
   status                String?                @default("active")
+  // Admin sub-role: super_admin | moderator | support (only when role = "admin")
+  staffRole             String?
   Organisation          Organisation[]
   requests              Request[]
   Upload                Upload[]
@@ -82,12 +84,16 @@ model RequestActivity {
 }
 
 model DonationProof {
-  id        String   @unique(map: "DonationProof_pkey") @default(cuid())
-  requestId String
-  filekey   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  Request   Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  id           String            @unique(map: "DonationProof_pkey") @default(cuid())
+  requestId    String
+  filekey      String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  reviewStatus ProofReviewStatus @default(PENDING)
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  Request      Request           @relation(fields: [requestId], references: [id], onDelete: Cascade)
 }
 
 model Upload {
@@ -207,12 +213,14 @@ model RequestDonors {
 }
 
 model DonationCertificate {
-  id                String   @id @default(cuid())
-  certificateNumber String   @unique
-  requestDonorId    String   @unique
-  generatedAt       DateTime @default(now())
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  id                String    @id @default(cuid())
+  certificateNumber String    @unique
+  requestDonorId    String    @unique
+  generatedAt       DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  revokedAt         DateTime?
+  revokeReason      String?
 
   RequestDonor RequestDonors @relation(fields: [requestDonorId], references: [id], onDelete: Cascade)
 }
@@ -245,7 +253,9 @@ model NgoEvent {
 
   status NgoEventStatus @default(ACTIVE)
 
-  notes String?
+  notes      String?
+  // Admin picks camps to show on the public home page
+  isFeatured Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -347,4 +357,37 @@ model EventRegistration {
 
   @@unique([eventId, donorId])
   @@index([donorId])
+}
+
+// Who did what, for the admin Logs page. Written by services/auditService.ts
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  actorRole  String?
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([action])
+}
+
+// Admin-editable platform settings (key -> JSON value). Defaults live in services/settingsService.ts
+model PlatformSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+enum ProofReviewStatus {
+  PENDING
+  VERIFIED
+  REJECTED
 }

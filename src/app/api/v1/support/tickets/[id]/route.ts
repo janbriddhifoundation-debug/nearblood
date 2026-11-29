@@ -4,6 +4,7 @@ import {getAccessibleTicket, getSupportPagePath} from "@/services/supportService
 import {notifyUsers} from "@/services/notificationService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {supportStatusSchema} from "@/validationSchema/supportSchema";
+import {logAudit} from "@/services/auditService";
 
 type RouteParams = {params: Promise<{id: string}>};
 
@@ -59,6 +60,10 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 		}
 
 		const ticket = await prisma.supportTicket.update({where: {id}, data: {status}, select: {id: true, status: true, subject: true, userId: true}});
+
+		if (access.isAdmin) {
+			await logAudit(access.user, {action: "TICKET_STATUS_CHANGED", entityType: "SupportTicket", entityId: id, summary: `Ticket "${ticket.subject}" -> ${status}`});
+		}
 
 		if (access.isAdmin && (status === "RESOLVED" || status === "CLOSED") && ticket.userId !== access.user.id) {
 			const owner = await prisma.user.findUnique({where: {id: ticket.userId}, select: {role: true}});

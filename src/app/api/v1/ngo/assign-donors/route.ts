@@ -51,6 +51,8 @@ export async function POST(req: NextRequest) {
 				donorId,
 				requestId: parsedData.requestId,
 				organisationId: user.organisationId,
+				createdAt: new Date(),
+				updatedAt: new Date(),
 			})),
 		});
 

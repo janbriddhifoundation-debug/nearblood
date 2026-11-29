@@ -1,12 +1,12 @@
 import {NextResponse} from "next/server";
 import {prisma} from "../../../../../../../prisma/prisma";
-import {requireRole} from "@/services/userService";
+import {requireAdmin} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
 // Admin: donor and donation totals for the oversight page, plus the NGO list for its filter
 export async function GET() {
 	try {
-		const {error, response} = await requireRole(["admin"]);
+		const {error, response} = await requireAdmin("donors");
 		if (error) return response;
 
 		const [byStatus, bySource, byBloodGroup, available, withAccount, totalDonations, pendingCertificates, organisations] = await Promise.all([
@@ -15,7 +15,7 @@ export async function GET() {
 			prisma.donor.groupBy({by: ["bloodGroup"], where: {status: "APPROVED"}, _count: {_all: true}}),
 			prisma.donor.count({where: {status: "APPROVED", isAvailable: true}}),
 			prisma.donor.count({where: {userId: {not: null}}}),
-			prisma.donationCertificate.count(),
+			prisma.donationCertificate.count({where: {revokedAt: null}}),
 			// Closed requests whose donors have no certificate yet
 			prisma.requestDonors.count({where: {DonationCertificate: null, Request: {RequestActivity: {some: {activity: "REQUEST_CLOSED"}}}}}),
 			prisma.organisation.findMany({where: {approvedAt: {not: null}}, select: {id: true, name: true}, orderBy: {name: "asc"}}),

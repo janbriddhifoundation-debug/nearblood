@@ -18,7 +18,7 @@ const Page = () => {
 		try {
 			setLoading(true);
 			const {data} = await axios.get("/api/v1/donor/donations");
-			setCertified(((data?.data ?? []) as IDonorDonation[]).filter((item) => !!item.certificate));
+			setCertified(((data?.data ?? []) as IDonorDonation[]).filter((item) => !!item.certificate && !item.certificate.revokedAt));
 		} catch (error) {
 			message.error(getErrorMessage(error));
 		} finally {

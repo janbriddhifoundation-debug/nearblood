@@ -3,6 +3,7 @@
 import React, {useEffect, useState} from "react";
 import axios from "axios";
 import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import Link from "next/link";
 import {signOut} from "next-auth/react";
 import {Button, Card, Spin, Tag, message} from "antd";
@@ -49,7 +50,7 @@ const Page = () => {
 		<div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
 			<Card className="max-w-xl w-full !rounded-xl !shadow-lg text-center">
 				<div className="flex justify-center mb-6">
-					<Image src="/sitelogo.png" alt="NearBlood" width={200} height={100} className="w-[150px] object-contain" />
+					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[170px] h-auto" />
 				</div>
 
 				<div className={`mx-auto mb-4 h-16 w-16 rounded-full flex items-center justify-center ${isRejected ? "bg-red-100" : "bg-amber-100"}`}>

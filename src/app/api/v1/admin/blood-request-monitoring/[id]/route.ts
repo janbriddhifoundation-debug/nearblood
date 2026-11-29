@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../../../prisma/prisma";
 
 import { getActiveUser } from "@/services/userService";
+import {hasAdminPermission} from "@/utils/adminPermissions";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
 
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest, context: Params) {
       return response;
     }
 
-    if (!user || user.role !== "admin") {
+    if (!hasAdminPermission(user, "requests")) {
       return NextResponse.json(
         {
           error: "Unauthorized request",

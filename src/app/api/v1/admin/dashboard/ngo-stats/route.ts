@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/../prisma/prisma";
 import { getActiveUser } from "@/services/userService";
+import {hasAdminPermission} from "@/utils/adminPermissions";
 
 export async function GET() {
   try {
     const { user } = await getActiveUser();
 
-    if (!user || user.role !== "admin") {
+    if (!hasAdminPermission(user, "ngos")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

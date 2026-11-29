@@ -9,14 +9,18 @@ import {SessionProvider} from "next-auth/react";
 // new import for map
 import "leaflet/dist/leaflet.css";
 import Providers from "./providers";
+import {BRAND_COLORS} from "@/data/Brand";
 
 export const metadata: Metadata = {
 	title: "NearBlood",
 	description: "A platform connecting blood donors with those in need.",
 	icons: {
-		icon: [{url: "/favicon.png", type: "image/png"}],
-		shortcut: "/favicon.png",
-		apple: "/favicon.png",
+		icon: [
+			{url: "/brand/favicon.svg", type: "image/svg+xml"},
+			{url: "/brand/favicon-32.png", type: "image/png", sizes: "32x32"},
+		],
+		shortcut: "/favicon.ico",
+		apple: {url: "/brand/favicon-180.png", sizes: "180x180"},
 	},
 };
 
@@ -27,15 +31,12 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<head>
-				<link rel="icon" href="/favicon.png" type="image/png" />
-			</head>
 			<body className="antialiased">
 				<AntdRegistry>
 					<ConfigProvider
 						theme={{
 							token: {
-								colorPrimary: "#ff0000",
+								colorPrimary: BRAND_COLORS.bloodRed,
 							},
 						}}>
 						<SessionProvider>

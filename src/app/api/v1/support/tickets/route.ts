@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {Prisma, SupportTicketStatus} from "@prisma/client";
 import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
+import {hasAdminPermission} from "@/utils/adminPermissions";
 import {notifyAdmins} from "@/services/notificationService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {supportTicketSchema} from "@/validationSchema/supportSchema";
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
 		const {error, response, user} = await getActiveUser();
 		if (error) return response;
 
-		const isAdmin = user.role === "admin";
+		const isAdmin = hasAdminPermission(user, "support");
 		const searchParams = req.nextUrl.searchParams;
 		const status = searchParams.get("status");
 		const search = searchParams.get("search")?.trim();

@@ -1,11 +1,14 @@
 "use client";
 
+import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import {useEffect, useState, useCallback} from "react";
 import {usePathname, useRouter} from "next/navigation";
 import {useSession, signOut} from "next-auth/react";
 import axios from "axios";
 import { useUserStore } from "@/stores/useUserStore";
 import NotificationBell from "@/components/NotificationBell";
+import {ADMIN_PAGE_PERMISSIONS, getStaffRole, hasAdminPermission, STAFF_ROLES} from "@/utils/adminPermissions";
 import { Avatar, Layout, Menu, Spin } from "antd";
 import {
   DashboardOutlined,
@@ -28,13 +31,6 @@ const {Sider, Content, Header} = Layout;
 const styles = {
 	layout: {minHeight: "100vh"},
 	sider: {borderRight: "1px solid #D9D9D9", padding: "0px 12px", width: 280},
-	siderHeader: {
-		height: 64,
-		padding: 16,
-		fontWeight: "bold",
-		display: "flex",
-		alignItems: "center",
-	},
 	menu: {borderInlineEnd: "none"},
 	header: {
 		background: "#fff",
@@ -138,6 +134,13 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 	];
 
 
+	// Staff only see the pages their role allows (APIs enforce the same permissions)
+	const visibleMenuItems = menuItems.filter((item) => {
+		const permission = ADMIN_PAGE_PERMISSIONS[item.key];
+		return !permission || hasAdminPermission(user ? {role: user.role, staffRole: user.staffRole} : null, permission);
+	});
+	const staffRoleLabel = STAFF_ROLES.find((role) => role.value === getStaffRole(user?.staffRole))?.label ?? "Admin";
+
 	const handleMenuClick = ({key}: {key: string}) => {
 		if (key === "/logout") {
 			signOut();
@@ -179,8 +182,11 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 	return (
 		<Layout style={styles.layout}>
 			<Sider theme="light" width={280} style={styles.sider}>
-				<div style={styles.siderHeader}>{`Admin`}</div>
-				<Menu mode="inline" style={styles.menu} selectedKeys={[pathname]} items={menuItems} onClick={handleMenuClick} />
+				<div className="px-4 pt-5 pb-3">
+					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] h-auto" />
+					<div className="text-xs font-semibold text-gray-500 mt-2 truncate">{staffRoleLabel}</div>
+				</div>
+				<Menu mode="inline" style={styles.menu} selectedKeys={[pathname]} items={visibleMenuItems} onClick={handleMenuClick} />
 			</Sider>
 			<Layout>
 				<Header style={styles.header}>

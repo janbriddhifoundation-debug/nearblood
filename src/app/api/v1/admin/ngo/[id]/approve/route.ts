@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/../prisma/prisma";
 import { getActiveUser } from "@/services/userService";
+import {hasAdminPermission} from "@/utils/adminPermissions";
 import {notifyOrganisation} from "@/services/notificationService";
+import {logAudit} from "@/services/auditService";
 
 export async function PATCH(
   _req: NextRequest,
@@ -11,7 +13,7 @@ export async function PATCH(
 
   const { user } = await getActiveUser();
 
-  if (!user || user.role !== "admin") {
+  if (!hasAdminPermission(user, "ngos")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -36,6 +38,8 @@ export async function PATCH(
   if (approvalResult.count === 0) {
     return NextResponse.json({ message: "Already approved" }, { status: 400 });
   }
+
+  await logAudit(user, { action: "NGO_APPROVED", entityType: "Organisation", entityId: id, summary: `Approved NGO ${ngo.name ?? id}` });
 
   await notifyOrganisation(id, {
     type: "NGO_APPROVED",

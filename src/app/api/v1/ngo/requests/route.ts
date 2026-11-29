@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import {getPlatformSettings} from "@/services/settingsService";
 // import * as Sentry from "@sentry/nextjs";
 
 // Get all blood requests
@@ -50,7 +51,7 @@ export async function GET(req: Request) {
 		// Add search filter if present
 		let whereConditions = geoConditions;
 	const values: (string | number)[] = coordinates.flatMap(({lon, lat}) => [lon, lat]);
-	values.push(10000); // radius
+	values.push((await getPlatformSettings()).requestRadiusKm * 1000); // radius in metres
 		const paramIdx = values.length + 1;
 		if (search) {
 			whereConditions = `(${geoConditions}) AND (

@@ -20,7 +20,8 @@ type User = {
 	name: string;
 	email: string;
 	image: string;
-	role: "ngo" | "admin" | "user";
+	role: "ngo" | "admin" | "user" | "donor";
+	staffRole?: string | null;
 	isApprovedNgo: boolean;
 	organisation: Organisation | null;
 } | null;

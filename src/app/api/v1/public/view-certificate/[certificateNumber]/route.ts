@@ -40,6 +40,16 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       );
     }
 
+    if (certificate.revokedAt) {
+      return NextResponse.json(
+        {
+          valid: false,
+          error: `This certificate was revoked on ${certificate.revokedAt.toDateString()}.`,
+        },
+        { status: 410 },
+      );
+    }
+
     return NextResponse.json(
       {
         valid: true,

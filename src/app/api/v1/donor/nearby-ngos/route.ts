@@ -4,7 +4,7 @@ import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {isPersonalRole} from "@/utils/roleRoutes";
-import {NEARBY_NGO_RADIUS_KM} from "@/data/Donor";
+import {getPlatformSettings} from "@/services/settingsService";
 
 type TNearbyNgoRow = {
 	id: string;
@@ -31,6 +31,7 @@ export async function GET(req: NextRequest) {
 		const search = searchParams.get("search")?.trim();
 		const latitude = searchParams.get("lat") ? Number(searchParams.get("lat")) : null;
 		const longitude = searchParams.get("lon") ? Number(searchParams.get("lon")) : null;
+		const {nearbyNgoRadiusKm} = await getPlatformSettings();
 		const city = searchParams.get("city")?.trim();
 		const area = searchParams.get("area")?.trim();
 		const hasPoint = latitude !== null && longitude !== null && !Number.isNaN(latitude) && !Number.isNaN(longitude);
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
 		const distance = point ? Prisma.sql`MIN(ST_Distance(r.location, ${point})) / 1000` : Prisma.sql`NULL::float`;
 
 		const areaConditions: Prisma.Sql[] = [];
-		if (point) areaConditions.push(Prisma.sql`ST_DWithin(r.location, ${point}, ${NEARBY_NGO_RADIUS_KM * 1000})`);
+		if (point) areaConditions.push(Prisma.sql`ST_DWithin(r.location, ${point}, ${nearbyNgoRadiusKm * 1000})`);
 		// NGO region names its city (e.g. "Guwahati, Assam, India")
 		if (city) areaConditions.push(Prisma.sql`r."locationName" ILIKE ${`%${city}%`}`);
 		// NGO covers a bigger area the donor is inside (e.g. region "Assam, India" for a donor in "Dispur, Guwahati, Assam")
@@ -72,7 +73,7 @@ export async function GET(req: NextRequest) {
 			distanceKm: ngo.distanceKm === null ? null : Math.round(Number(ngo.distanceKm) * 10) / 10,
 		}));
 
-		return NextResponse.json({success: true, data, radiusKm: NEARBY_NGO_RADIUS_KM, city: city ?? null}, {status: 200});
+		return NextResponse.json({success: true, data, radiusKm: nearbyNgoRadiusKm, city: city ?? null}, {status: 200});
 	} catch (error) {
 		return NextResponse.json({error: getErrorMessage(error)}, {status: 500});
 	}

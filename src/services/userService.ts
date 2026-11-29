@@ -4,6 +4,7 @@ import {prisma} from "../../prisma/prisma";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {DonorStatus, User} from "@prisma/client";
 import {isPersonalRole} from "@/utils/roleRoutes";
+import {hasAdminPermission, TAdminPermission} from "@/utils/adminPermissions";
 
 type TGetActiveUserResult =
 	| {error: true; response: NextResponse; user: null}
@@ -20,6 +21,18 @@ export async function requireRole(roles: string[]): Promise<TGetActiveUserResult
 
 	if (!result.user.role || !roles.includes(result.user.role)) {
 		return {error: true, response: NextResponse.json({error: "Unauthorized request"}, {status: 403}), user: null};
+	}
+
+	return result;
+}
+
+// Admin with a specific staff permission: `const {error, response, user} = await requireAdmin("users"); if (error) return response;`
+export async function requireAdmin(permission: TAdminPermission): Promise<TGetActiveUserResult> {
+	const result = await getActiveUser();
+	if (result.error) return result;
+
+	if (!hasAdminPermission(result.user, permission)) {
+		return {error: true, response: NextResponse.json({error: "You don't have permission to do this"}, {status: 403}), user: null};
 	}
 
 	return result;

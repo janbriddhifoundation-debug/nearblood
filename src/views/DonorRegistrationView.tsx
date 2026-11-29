@@ -4,6 +4,7 @@ import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import {useFormik} from "formik";
 import {useSession} from "next-auth/react";
 import {Alert, Button, Card, DatePicker, Input, Select, Spin, Steps, message} from "antd";
@@ -124,7 +125,7 @@ const DonorRegistrationView = () => {
 		<div className="min-h-screen bg-gray-50 py-10 px-4">
 			<div className="max-w-3xl mx-auto">
 				<div className="flex justify-center mb-6">
-					<Image src="/sitelogo.png" alt="NearBlood" width={200} height={100} className="w-[160px] object-contain" />
+					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[180px] h-auto" />
 				</div>
 
 				<Card className="!rounded-xl !shadow-lg">

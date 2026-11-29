@@ -13,6 +13,7 @@ import {BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
 type TDashboard = {
+	requestRadiusKm: number;
 	stats: {
 		nearbyOpenRequests: number;
 		activeDonors: number;
@@ -68,7 +69,7 @@ const Page = () => {
 			<div className="text-sm leading-[22px] text-gray-600 mb-8">Here&apos;s what needs your attention today.</div>
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-				<StatCard icon={<FileTextOutlined />} title="Open requests near you" value={stats.nearbyOpenRequests} hint="Within 10 km of your regions" href="/ngo/requests" />
+				<StatCard icon={<FileTextOutlined />} title="Open requests near you" value={stats.nearbyOpenRequests} hint={`Within ${dashboard.requestRadiusKm} km of your regions`} href="/ngo/requests" />
 				<StatCard icon={<TeamOutlined />} title="Active donors" value={stats.activeDonors} hint={`${stats.availableDonors} available now`} href="/ngo/donors" />
 				<StatCard icon={<CalendarOutlined />} title="Upcoming camps" value={stats.upcomingEvents} href="/ngo/blood-donation-events" />
 				<StatCard icon={<SafetyCertificateOutlined />} title="Donations this month" value={stats.donationsThisMonth} hint={`${stats.totalCertificates} certificates in total`} href="/ngo/certificate-management" />

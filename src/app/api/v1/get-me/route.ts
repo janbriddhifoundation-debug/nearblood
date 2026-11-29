@@ -23,6 +23,7 @@ export async function GET() {
 			email: userDetails?.email,
 			image: userDetails?.image,
 			role: userDetails?.role,
+			staffRole: userDetails?.role === "admin" ? userDetails?.staffRole : null,
 			isApprovedNgo: userDetails?.Organisation?.[0]?.approvedAt ? true : false,
 			organisation: userDetails?.Organisation[0],
 		};

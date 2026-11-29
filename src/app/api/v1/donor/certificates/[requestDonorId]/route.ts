@@ -16,12 +16,12 @@ export async function GET(_req: NextRequest, {params}: RouteParams) {
 		const requestDonor = await prisma.requestDonors.findFirst({
 			where: {id: requestDonorId, donorId: donor.id},
 			select: {
-				DonationCertificate: {select: {certificateNumber: true, generatedAt: true}},
+				DonationCertificate: {select: {certificateNumber: true, generatedAt: true, revokedAt: true}},
 				Organisation: {select: {name: true}},
 			},
 		});
 
-		if (!requestDonor?.DonationCertificate) {
+		if (!requestDonor?.DonationCertificate || requestDonor.DonationCertificate.revokedAt) {
 			return NextResponse.json({error: "Certificate not found"}, {status: 404});
 		}
 

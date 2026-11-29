@@ -13,7 +13,7 @@ export function useJoinAs() {
 	const router = useRouter();
 
 	return useCallback(
-		(target: "donor" | "ngo") => {
+		(target: "donor" | "ngo" | "user") => {
 			if (status !== "authenticated") {
 				signIn("google", {callbackUrl: `/?intent=${target}`});
 				return;
@@ -24,6 +24,15 @@ export function useJoinAs() {
 			if (!role) {
 				// Role pop-up is already open on the page
 				message.info("Please choose your role to continue");
+				return;
+			}
+
+			if (target === "user") {
+				if (isPersonalRole(role)) {
+					router.push("/user/request");
+				} else {
+					message.info("Please sign in with a personal Google account to request blood.");
+				}
 				return;
 			}
 

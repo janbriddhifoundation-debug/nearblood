@@ -1,13 +1,14 @@
 import {NextResponse} from "next/server";
 import {prisma} from "../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
+import {hasAdminPermission} from "@/utils/adminPermissions";
 
 // Loads a ticket the signed-in user may see: their own, or any ticket for admins
 export async function getAccessibleTicket(ticketId: string) {
 	const {error, response, user} = await getActiveUser();
 	if (error) return {error: true as const, response, user: null, ticket: null};
 
-	const isAdmin = user.role === "admin";
+	const isAdmin = hasAdminPermission(user, "support");
 	const ticket = await prisma.supportTicket.findFirst({
 		where: {id: ticketId, ...(isAdmin ? {} : {userId: user.id})},
 	});

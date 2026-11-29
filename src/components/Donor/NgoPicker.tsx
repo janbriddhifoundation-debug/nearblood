@@ -6,7 +6,6 @@ import {Button, Empty, Input, Radio, Spin, Tag, message} from "antd";
 import {CopyOutlined, EnvironmentOutlined, SearchOutlined, TeamOutlined, WhatsAppOutlined} from "@ant-design/icons";
 import Show from "@/components/Show";
 import {getErrorMessage} from "@/utils/getErrorMessage";
-import {NEARBY_NGO_RADIUS_KM} from "@/data/Donor";
 
 export interface NearbyNgoRecord {
 	id: string;
@@ -70,6 +69,7 @@ const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, v
 	const [loading, setLoading] = useState(false);
 	const [searchInput, setSearchInput] = useState("");
 	const [search, setSearch] = useState("");
+	const [radiusKm, setRadiusKm] = useState<number | null>(null);
 
 	const fetchNgos = useCallback(async () => {
 		if (!search && !city && (latitude === undefined || longitude === undefined)) return;
@@ -78,6 +78,7 @@ const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, v
 			setLoading(true);
 			const {data} = await axios.get("/api/v1/donor/nearby-ngos", {params: {lat: latitude, lon: longitude, city: city || undefined, area: area || undefined, search: search || undefined}});
 			setNgos(data?.data ?? []);
+			setRadiusKm(data?.radiusKm ?? null);
 		} catch (error) {
 			message.error(getErrorMessage(error));
 		} finally {
@@ -104,7 +105,7 @@ const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, v
 				className="mb-4"
 			/>
 
-			<div className="text-sm text-gray-500 mb-3">{search ? `Results for "${search}"` : `NGOs working within ${NEARBY_NGO_RADIUS_KM} km of you${city ? ` or in ${city}` : ""}`}</div>
+			<div className="text-sm text-gray-500 mb-3">{search ? `Results for "${search}"` : `NGOs working within ${radiusKm ?? "-"} km of you${city ? ` or in ${city}` : ""}`}</div>
 
 			<Spin spinning={loading}>
 				<Show IF={!loading && ngos.length === 0 && !!search}>

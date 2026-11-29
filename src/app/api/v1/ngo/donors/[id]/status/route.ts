@@ -4,6 +4,7 @@ import {prisma} from "../../../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {notifyDonors} from "@/services/notificationService";
+import {logAudit} from "@/services/auditService";
 
 const donorStatusSchema = z.object({
 	status: z.enum(["APPROVED", "REJECTED"], {errorMap: () => ({message: "Status must be APPROVED or REJECTED"})}),
@@ -40,6 +41,8 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 			data: {status: validationResult.data.status},
 			select: {id: true, status: true},
 		});
+
+		await logAudit(user, {action: `DONOR_${updatedDonor.status}`, entityType: "Donor", entityId: updatedDonor.id, summary: `NGO set donor status to ${updatedDonor.status}`, metadata: {organisationId: user.organisationId ?? null}});
 
 		const isApproved = updatedDonor.status === "APPROVED";
 		await notifyDonors([updatedDonor.id], {

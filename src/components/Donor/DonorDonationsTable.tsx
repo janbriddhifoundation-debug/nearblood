@@ -48,6 +48,7 @@ const DonorDonationsTable: React.FC<DonorDonationsTableProps> = ({data, loading,
 			key: "status",
 			width: 140,
 			render: (_, record) => {
+				if (record.certificate?.revokedAt) return <Tag color="error">Certificate revoked</Tag>;
 				if (record.certificate) return <Tag color="success">Donated</Tag>;
 				const tag = REQUEST_STATUS_TAGS[record.requestStatus];
 				return tag ? <Tag color={tag.color}>{tag.label}</Tag> : <Tag>{record.requestStatus}</Tag>;
@@ -58,7 +59,7 @@ const DonorDonationsTable: React.FC<DonorDonationsTableProps> = ({data, loading,
 			key: "certificate",
 			width: 140,
 			render: (_, record) =>
-				record.certificate ? (
+				record.certificate && !record.certificate.revokedAt ? (
 					<Link href={`/donor/certificates/${record.id}`}>
 						<Button size="small" icon={<SafetyCertificateOutlined />}>
 							View

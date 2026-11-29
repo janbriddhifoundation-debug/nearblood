@@ -7,7 +7,6 @@ import {Button, Card, Empty, Popconfirm, Progress, Spin, Table, Tag, message} fr
 import {CheckCircleOutlined, EnvironmentOutlined, TeamOutlined} from "@ant-design/icons";
 import Show from "@/components/Show";
 import {getErrorMessage} from "@/utils/getErrorMessage";
-import {NEARBY_NGO_RADIUS_KM} from "@/data/Donor";
 
 type TCamp = {
 	id: string;
@@ -45,6 +44,7 @@ const Page = () => {
 	const [loading, setLoading] = useState(true);
 	const [camps, setCamps] = useState<TCamp[]>([]);
 	const [history, setHistory] = useState<THistory[]>([]);
+	const [radiusKm, setRadiusKm] = useState<number | null>(null);
 	const [savingId, setSavingId] = useState<string | null>(null);
 
 	const fetchCamps = useCallback(async () => {
@@ -53,6 +53,7 @@ const Page = () => {
 			const {data} = await axios.get("/api/v1/donor/camps");
 			setCamps(data?.data ?? []);
 			setHistory(data?.history ?? []);
+			setRadiusKm(data?.radiusKm ?? null);
 		} catch (error) {
 			message.error(getErrorMessage(error));
 		} finally {
@@ -85,7 +86,7 @@ const Page = () => {
 	return (
 		<div className="p-4 md:p-8 max-w-[1320px] mx-auto">
 			<div className="text-2xl font-semibold mb-2">Blood camps</div>
-			<div className="text-sm text-gray-600 mb-8">Upcoming camps by your NGO and other NGOs within {NEARBY_NGO_RADIUS_KM} km. Register so the organisers know to expect you.</div>
+			<div className="text-sm text-gray-600 mb-8">Upcoming camps by your NGO and other NGOs{radiusKm ? ` within ${radiusKm} km` : " near you"}. Register so the organisers know to expect you.</div>
 
 			<Spin spinning={loading}>
 				<Show IF={!loading && camps.length === 0}>

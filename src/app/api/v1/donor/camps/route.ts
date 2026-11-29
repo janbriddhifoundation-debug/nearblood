@@ -3,7 +3,7 @@ import {Prisma} from "@prisma/client";
 import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveDonor} from "@/services/donorService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
-import {NEARBY_NGO_RADIUS_KM} from "@/data/Donor";
+import {getPlatformSettings} from "@/services/settingsService";
 
 type TCampRow = {
 	id: string;
@@ -26,10 +26,11 @@ export async function GET() {
 		const {error, response, donor} = await getActiveDonor();
 		if (error) return response;
 
+		const {nearbyNgoRadiusKm} = await getPlatformSettings();
 		const hasLocation = donor.latitude !== null && donor.longitude !== null;
 		const point = hasLocation ? Prisma.sql`ST_SetSRID(ST_MakePoint(${donor.longitude}, ${donor.latitude}), 4326)::geography` : null;
 		const distance = point ? Prisma.sql`ST_Distance(e.location, ${point}) / 1000` : Prisma.sql`NULL::float`;
-		const nearby = point ? Prisma.sql`OR ST_DWithin(e.location, ${point}, ${NEARBY_NGO_RADIUS_KM * 1000})` : Prisma.empty;
+		const nearby = point ? Prisma.sql`OR ST_DWithin(e.location, ${point}, ${nearbyNgoRadiusKm * 1000})` : Prisma.empty;
 
 		const camps = await prisma.$queryRaw<TCampRow[]>`
 			SELECT
@@ -73,6 +74,7 @@ export async function GET() {
 			{
 				success: true,
 				data,
+				radiusKm: nearbyNgoRadiusKm,
 				history: history.map((item) => ({
 					id: item.id,
 					status: item.status,

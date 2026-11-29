@@ -17,7 +17,7 @@ export async function GET() {
 				id: true,
 				createdAt: true,
 				Organisation: {select: {name: true}},
-				DonationCertificate: {select: {id: true, certificateNumber: true, generatedAt: true}},
+				DonationCertificate: {select: {id: true, certificateNumber: true, generatedAt: true, revokedAt: true}},
 				Request: {
 					select: {
 						id: true,

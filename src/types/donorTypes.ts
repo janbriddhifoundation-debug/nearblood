@@ -53,5 +53,5 @@ export interface IDonorDonation {
 	units: number | null;
 	requirementDate: string | null;
 	requestStatus: string;
-	certificate: {id: string; certificateNumber: string; generatedAt: string} | null;
+	certificate: {id: string; certificateNumber: string; generatedAt: string; revokedAt: string | null} | null;
 }

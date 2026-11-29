@@ -1,13 +1,13 @@
 import {NextRequest, NextResponse} from "next/server";
 import {Prisma} from "@prisma/client";
 import {prisma} from "../../../../../../prisma/prisma";
-import {requireRole} from "@/services/userService";
+import {requireAdmin} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
 // Admin: every donor-to-request assignment across NGOs, with request stage and certificate
 export async function GET(req: NextRequest) {
 	try {
-		const {error, response} = await requireRole(["admin"]);
+		const {error, response} = await requireAdmin("donors");
 		if (error) return response;
 
 		const searchParams = req.nextUrl.searchParams;

@@ -3,6 +3,7 @@ import {Prisma} from "@prisma/client";
 import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {notifyUsers} from "@/services/notificationService";
+import {logAudit} from "@/services/auditService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {broadcastAudienceSchema, broadcastSchema, TBroadcastAudience} from "@/validationSchema/broadcastSchema";
 
@@ -87,6 +88,8 @@ export async function POST(req: NextRequest) {
 		const broadcast = await prisma.ngoBroadcast.create({
 			data: {organisationId: user.organisationId, title, message, bloodGroups, availableOnly, recipientCount},
 		});
+
+		await logAudit(user, {action: "NGO_BROADCAST_SENT", entityType: "NgoBroadcast", entityId: broadcast.id, summary: `"${title}" sent to ${recipientCount} donor(s)`});
 
 		return NextResponse.json({success: true, broadcast}, {status: 201});
 	} catch (error) {

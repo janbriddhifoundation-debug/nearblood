@@ -9,10 +9,22 @@ import {
 } from "@ant-design/icons";
 import AuthButtons from "@/components/AuthButtons";
 import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import {useJoinAs} from "@/hooks/useJoinAs";
+import {useEffect, useState} from "react";
+import axios from "axios";
 
 export default function Home() {
 	const joinAs = useJoinAs();
+	// Admins switch public blood requests on in Settings
+	const [requestsEnabled, setRequestsEnabled] = useState(false);
+
+	useEffect(() => {
+		axios
+			.get("/api/v1/public/settings")
+			.then(({data}) => setRequestsEnabled(!!data?.settings?.requestsEnabled))
+			.catch(() => setRequestsEnabled(false));
+	}, []);
 	return (
 		<>
 			<div className="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
@@ -22,7 +34,7 @@ export default function Home() {
 						<header className="sticky top-0 z-50 h-[62px]">
 							<div className="container mx-auto flex items-center justify-between whitespace-nowrap px-4 sm:px-6 lg:px-8 py-4">
 								<div className="flex items-center gap-3 text-gray-900 text-xl font-bold">
-									<Image src="/sitelogo.png" alt="NearBlood" width={200} height={100} className="object-contain w-[150px]" />
+									<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[160px] h-auto" priority />
 								</div>
 
 								{/* <nav className="hidden md:flex items-center gap-8">
@@ -58,7 +70,7 @@ export default function Home() {
 										<p>Join thousands of heroes who have already donated and helped save lives across the globe. Quick registration, instant matching, verified safety.</p>
 									</div> */}
 									<div className="flex flex-wrap gap-4 justify-center">
-										<Button onClick={() => message.info("This feature is not active yet")} icon={<HeartOutlined />} type="primary" className="!h-[44px] !font-semibold !px-6">
+										<Button onClick={() => (requestsEnabled ? joinAs("user") : message.info("Blood requests are not open yet"))} icon={<HeartOutlined />} type="primary" className="!h-[44px] !font-semibold !px-6">
 											Request Blood
 										</Button>
 										<Button onClick={() => joinAs("donor")} icon={<UserAddOutlined />} type="default" className="!h-[44px] !font-semibold !px-6 !bg-white !border-white !text-red-600 hover:!bg-gray-100">
@@ -300,7 +312,7 @@ export default function Home() {
 								<div className="text-center mb-8">
 									<div className="flex items-center justify-center gap-3 text-gray-900 text-2xl font-bold mb-4">
 										{/* <HeartOutlined className="text-red-500" /> */}
-										<Image src={"/sitelogo.png"} alt="NearBlood Logo" width={300} height={100} className="w-[200px]" />
+										<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[200px] h-auto" />
 									</div>
 									<p className="text-gray-600 max-w-md mx-auto">Connecting hearts, saving lives. Building the world&apos;s largest community of blood donors and recipients.</p>
 								</div>

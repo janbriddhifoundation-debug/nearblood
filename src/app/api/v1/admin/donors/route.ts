@@ -1,14 +1,14 @@
 import {NextRequest, NextResponse} from "next/server";
 import {DonorSource, DonorStatus, Prisma} from "@prisma/client";
 import {prisma} from "../../../../../../prisma/prisma";
-import {requireRole} from "@/services/userService";
+import {requireAdmin} from "@/services/userService";
 import {getDonorPhotoUrl} from "@/services/donorService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
 // Admin: every donor across NGOs, filterable and paginated
 export async function GET(req: NextRequest) {
 	try {
-		const {error, response} = await requireRole(["admin"]);
+		const {error, response} = await requireAdmin("donors");
 		if (error) return response;
 
 		const searchParams = req.nextUrl.searchParams;
@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
 					createdAt: true,
 					userId: true,
 					Organisation: {select: {id: true, name: true}},
-					_count: {select: {RequestDonors: {where: {DonationCertificate: {isNot: null}}}}},
+					_count: {select: {RequestDonors: {where: {DonationCertificate: {is: {revokedAt: null}}}}}},
 				},
 			}),
 			prisma.donor.count({where}),

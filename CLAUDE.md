@@ -65,8 +65,11 @@ Patterns to copy (these are the good-quality examples):
 - **Conditional rendering** — `<Show IF={cond}>...</Show>` from `components/Show.tsx` is the house idiom.
 - **Navigation** — inside dashboards use `useRouter` from `next-nprogress-bar` (shows the progress bar).
 - **Constants** go in `data/`, shared types in `types/` — don't redefine `BLOOD_GROUPS` etc. inline.
-- **Role checks** — new routes use `requireRole(["admin"])` (or `getActiveDonor()` for donor routes). For NGOs, `user.organisationId` is only set once the NGO is approved, so `if (!user.organisationId)` also blocks pending NGOs.
+- **Role checks** — admin routes use `requireAdmin("<permission>")` (permissions per staff role in `utils/adminPermissions.ts`); other roles `requireRole([...])`, donor routes `getActiveDonor()`. For NGOs, `user.organisationId` is only set once the NGO is approved, so `if (!user.organisationId)` also blocks pending NGOs.
 - **Files** — upload via `/api/v1/upload-file` (add new `type` → folder there), serve via `/api/s3/<folder>/<file>`. Any new folder must be added to `services/fileAccessService.ts` (public / signed-in / restricted) or it 404s.
+- **Audit** — admin and other sensitive actions call `logAudit(user, {action, entityType, entityId, summary})` from `services/auditService.ts` (never throws). Shown on admin → Logs.
+- **Settings** — tunable numbers/switches live in `PlatformSetting` via `getPlatformSettings()` (`services/settingsService.ts`, defaults in `validationSchema/settingsSchema.ts`). Don't hard-code radii, donation gaps or certificate text.
+- **Charts** — recharts inside `components/ChartCard.tsx` (chart/table toggle, validated `CHART_COLORS`; single series in brand red, max 24px bars, 4px rounded ends).
 - **Notifications** — after an action that someone else should know about, call `notifyUsers` / `notifyOrganisation` / `notifyDonors` / `notifyAdmins` from `services/notificationService.ts` (never throws; donors only receive them if they have a login).
 - **Transactions** — the hosted DB is ~400 ms per round trip. Interactive `prisma.$transaction(async (tx) => ...)` with more than ~3 queries needs a bigger timeout (see `CAMP_TRANSACTION_OPTIONS`).
 - **Shared UI** — `components/StatCard.tsx` for dashboard numbers, `components/Support/SupportCenter.tsx` for tickets.

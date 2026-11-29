@@ -4,7 +4,7 @@ import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveDonor, getDonorPhotoUrl, setDonorLocation} from "@/services/donorService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {donorProfileUpdateSchema} from "@/validationSchema/donorSchema";
-import {DONATION_GAP_DAYS} from "@/data/Donor";
+import {getDonationGapDays, getPlatformSettings} from "@/services/settingsService";
 
 // Donor profile, their NGO, and donation stats for the donor dashboard
 export async function GET() {
@@ -21,7 +21,7 @@ export async function GET() {
 				: null,
 			prisma.requestDonors.count({where: {donorId: donor.id}}),
 			prisma.donationCertificate.findMany({
-				where: {RequestDonor: {donorId: donor.id}},
+				where: {RequestDonor: {donorId: donor.id}, revokedAt: null},
 				select: {generatedAt: true},
 				orderBy: {generatedAt: "desc"},
 			}),
@@ -30,7 +30,7 @@ export async function GET() {
 		// lastDonatedAt is set when a certificate is issued (or entered by the NGO). Older certificates
 		// issued before that existed fall back to the certificate date.
 		const lastDonatedAt = donor.lastDonatedAt ?? certificates[0]?.generatedAt ?? null;
-		const gapDays = DONATION_GAP_DAYS[(donor.gender as keyof typeof DONATION_GAP_DAYS) ?? "other"] ?? DONATION_GAP_DAYS.other;
+		const gapDays = getDonationGapDays(await getPlatformSettings(), donor.gender);
 		const nextEligibleAt = lastDonatedAt ? dayjs(lastDonatedAt).add(gapDays, "day").toDate() : null;
 
 		return NextResponse.json(

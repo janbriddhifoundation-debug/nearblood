@@ -4,6 +4,7 @@ import { getActiveUser } from "@/services/userService";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import * as Sentry from "@sentry/nextjs";
 import {notifyDonors} from "@/services/notificationService";
+import {logAudit} from "@/services/auditService";
 
 function incrementSuffix(suffix: string) {
   let firstLetter = suffix[0];
@@ -174,6 +175,13 @@ export async function POST(req: NextRequest) {
       }
 
       return created;
+    });
+
+    await logAudit(user, {
+      action: "CERTIFICATE_ISSUED",
+      entityType: "DonationCertificate",
+      entityId: certificate.id,
+      summary: `Issued ${certificate.certificateNumber} to ${requestDonor.Donor?.name ?? "donor"} for request ${requestDonor.requestId}`,
     });
 
     if (requestDonor.donorId) {

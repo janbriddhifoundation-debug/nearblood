@@ -1,8 +1,4 @@
-// Donor sign-up shows NGOs covering a region within this distance of the donor
-export const NEARBY_NGO_RADIUS_KM = 25;
-
-// Minimum gap between whole-blood donations (NBTC India guideline)
-export const DONATION_GAP_DAYS = {male: 90, female: 120, other: 90} as const;
+// Radii and donation gaps are admin settings now: see services/settingsService.ts
 
 export const DONOR_STATUS_LABELS = {
 	PENDING: {label: "Pending", color: "gold"},

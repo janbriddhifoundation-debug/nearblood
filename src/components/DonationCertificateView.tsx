@@ -1,7 +1,9 @@
 "use client";
 
-import React, {useRef} from "react";
+import React, {useEffect, useRef, useState} from "react";
+import axios from "axios";
 import Image from "next/image";
+import {BRAND_ASSETS} from "@/data/Brand";
 import dayjs from "dayjs";
 import html2canvas from "html2canvas";
 import {QRCodeCanvas} from "qrcode.react";
@@ -18,6 +20,15 @@ interface DonationCertificateViewProps {
 // Colours are inline hex on purpose: html2canvas can't read Tailwind v4's oklch colours.
 const DonationCertificateView: React.FC<DonationCertificateViewProps> = ({donorName, certificateNumber, generatedAt}) => {
 	const ref = useRef<HTMLDivElement | null>(null);
+	// Signatory comes from admin settings (Certificates & branding)
+	const [signatory, setSignatory] = useState({name: "", title: "", organisationLine: ""});
+
+	useEffect(() => {
+		axios
+			.get("/api/v1/public/settings")
+			.then(({data}) => setSignatory({name: data.settings.certificateSignatoryName, title: data.settings.certificateSignatoryTitle, organisationLine: data.settings.certificateOrganisationLine}))
+			.catch(() => setSignatory({name: "", title: "", organisationLine: "NEAR BLOOD"}));
+	}, []);
 
 	const date = generatedAt ? dayjs(generatedAt).format("MMMM D, YYYY") : "";
 	const verifyUrl = typeof window !== "undefined" ? `${window.location.origin}/view-certificate/${encodeURIComponent(certificateNumber)}` : "";
@@ -46,7 +57,7 @@ const DonationCertificateView: React.FC<DonationCertificateViewProps> = ({donorN
 
 				<div className="scale-75 lg:scale-100 relative z-10 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-12 text-center">
 					<div className="flex justify-center items-center space-x-2 mb-2 sm:mb-3 lg:mb-4">
-						<Image src="/sitelogo.png" alt="Near Blood Logo" className="max-w-[120px] sm:max-w-[150px] lg:max-w-[200px]" width={400} height={200} />
+						<Image src={BRAND_ASSETS.logoPng} alt="Near Blood Logo" className="max-w-[120px] sm:max-w-[150px] lg:max-w-[200px]" width={400} height={200} />
 					</div>
 
 					<div className="text-3xl sm:text-4xl lg:text-6xl font-bold mb-1">CERTIFICATE</div>
@@ -71,11 +82,11 @@ const DonationCertificateView: React.FC<DonationCertificateViewProps> = ({donorN
 					<div className="mt-6 sm:mt-8 lg:mt-10 relative flex justify-center items-center gap-8">
 						<QRCodeCanvas value={verifyUrl} size={100} bgColor="#fff" fgColor="#000000" level="H" marginSize={0} />
 						<div>
-							<div className="font-bold text-sm sm:text-base lg:text-lg">Anupam Kakati</div>
+							<div className="font-bold text-sm sm:text-base lg:text-lg">{signatory.name}</div>
 							<div className="font-bold text-sm sm:text-base lg:text-lg" style={{color: "#374151"}}>
-								Director
+								{signatory.title}
 							</div>
-							<div className="font-bold mt-1 text-sm sm:text-base lg:text-lg">NEAR BLOOD</div>
+							<div className="font-bold mt-1 text-sm sm:text-base lg:text-lg">{signatory.organisationLine}</div>
 						</div>
 					</div>
 				</div>

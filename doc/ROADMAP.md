@@ -8,7 +8,7 @@ _Last updated: 2026-11-26_
 |---|---|
 | Sign-in | Google only. First login picks a role in a pop-up (Requester or NGO). Admin is set by hand in the DB. |
 | NGO | Registration → admin approval → dashboard. Built: overview dashboard, requests near their regions, donors (with sign-up approvals), assign donors, donation verification, certificates (QR, public verify), camps with donor registrations, communication, reports, impact, profile, support tickets. |
-| Super admin | Built: dashboard stats, blood request monitoring, NGO management/approval, donor & donation oversight. Placeholders: 8 menu items (users, proof control, certificates & branding, events, reports, settings, logs, staff). |
+| Super admin | All 13 pages built, with staff roles (super admin / moderator / support), audit logs and platform settings. |
 | Requester (`user`) | Built but hidden from the public: raise request, track status, upload proof. "Support initiative" page is a stub (mock upload, old "Floating Blood Bank" name). |
 | Donor | Self sign-up with nearby-NGO picker, NGO approval, donor dashboard (donations, certificates, profile). Same account can also request blood. |
 | Public site | Home page is a placeholder hero. Certificate verification page works. |
@@ -109,20 +109,21 @@ Schema SQL: `doc/sql/2026-11-26_phase3_notifications_support_camps.sql` (applied
 
 Still open from this phase: bulk donor import (CSV); email/SMS delivery for notifications (Phase 6).
 
-## Phase 4 — Finish the super admin
+## Phase 4 — Finish the super admin ✅ built 2026-11-26
 
-| Page | Scope |
-|---|---|
-| User management | All accounts, roles, activate/suspend, change role safely. |
-| Donor oversight | All donors across NGOs, duplicates, status. |
-| Proof & verification control | Review proofs flagged by NGOs, re-open or close requests. |
-| Certificates & branding | Certificate template, logo, signatures; revoke certificates. |
-| Events management | All camps across NGOs, feature camps on the home page. |
-| Reports & analytics | Platform-wide trends by region, blood group, NGO; export. |
-| Settings & configuration | Search radius, eligibility gaps, feature flags (e.g. "requests enabled"). |
-| Logs | Audit trail from a new `AuditLog` table written by every sensitive API. |
-| Staff management | Admin sub-roles (moderator, support) with limited permissions. |
-| Support & grievance | Tickets from NGOs, donors and requesters. |
+Schema SQL: `doc/sql/2026-11-26_phase4_admin.sql` (applied to the dev DB; existing admins became `super_admin`). Also `doc/sql/2026-11-26_backfill_request_donors_created_at.sql` (assignment dates were never saved; fixed in assign-donors).
+
+- **Staff roles & permissions** (`utils/adminPermissions.ts`): super admin (everything), moderator (no settings/staff), support (tickets, request and donor look-ups). Every admin API checks a permission via `requireAdmin("...")`; the admin menu hides pages a role can't use. An admin with no `staffRole` (set by hand in the DB) counts as super admin.
+- **Logs**: `AuditLog` table written by `services/auditService.ts` for NGO approval, donor approve/reject, certificates issued/revoked/restored, proofs reviewed, user suspend/role changes, staff changes, settings and branding changes, camp featuring, ticket status, NGO messages. Filter by action, record type, text and dates; expand a row for details.
+- **User management**: all accounts with role, links (NGO, donor profile, requests), suspend/reactivate, switch requester ↔ donor or clear the role; reason goes to the logs. Admin accounts are only managed under Staff.
+- **Staff management**: add staff by Google email (works before they ever sign in), change role, remove access. Can't change yourself; there is always at least one super admin.
+- **Proof & verification control**: after-the-fact review of every uploaded donation proof (image, request, uploader, NGO). Reject with a reason → requester and NGOs notified, with a link to that request's certificates.
+- **Certificates & branding**: search all certificates; revoke (public QR check then says "revoked", donor notified, no longer counted) or restore. Signature block on certificates is editable (was hard-coded).
+- **Events management**: all camps across NGOs with totals; feature upcoming camps for the home page (`NgoEvent.isFeatured`).
+- **Reports & analytics**: date range (default last 12 months), totals, monthly requests / certified donations / new donors by source, requests by blood group, where requests stand, most active NGOs, CSV export. Every chart has a table view.
+- **Settings & configuration** (`PlatformSetting` table, `services/settingsService.ts`): open blood requests to the public (drives the home page button), donor/NGO and request radii, donation gaps for men/women, certificate signature, public support email/phone. Previously hard-coded values now read from here.
+
+Not done: suspended users can still open pages (their API calls fail); NGO-side certificate list doesn't show revoked status yet.
 
 ## Phase 5 — Turn on blood requests for the public
 

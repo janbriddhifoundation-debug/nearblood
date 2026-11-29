@@ -3,9 +3,8 @@ import dayjs from "dayjs";
 import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import {getPlatformSettings} from "@/services/settingsService";
 
-// Same radius the NGO "Blood requests" page uses around each covered region
-const REQUEST_RADIUS_METERS = 10000;
 
 type TNearbyRequestRow = {
 	id: string;
@@ -28,6 +27,9 @@ export async function GET() {
 		}
 
 		const organisationId = user.organisationId;
+		// Same radius the NGO "Blood requests" page uses around each covered region
+		const {requestRadiusKm} = await getPlatformSettings();
+		const requestRadiusMeters = requestRadiusKm * 1000;
 		const startOfMonth = dayjs().startOf("month").toDate();
 		const today = dayjs().startOf("day").toDate();
 
@@ -40,7 +42,7 @@ export async function GET() {
 				) ra ON true
 				WHERE EXISTS (
 					SELECT 1 FROM "OrganisationRegion" g
-					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${REQUEST_RADIUS_METERS})
+					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${requestRadiusMeters})
 				)
 				AND ra.activity IS DISTINCT FROM 'REQUEST_CLOSED'
 				ORDER BY r."createdAt" DESC
@@ -54,7 +56,7 @@ export async function GET() {
 				) ra ON true
 				WHERE EXISTS (
 					SELECT 1 FROM "OrganisationRegion" g
-					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${REQUEST_RADIUS_METERS})
+					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${requestRadiusMeters})
 				)
 				AND ra.activity IS DISTINCT FROM 'REQUEST_CLOSED'
 			`,
@@ -74,8 +76,8 @@ export async function GET() {
 				select: {id: true, eventName: true, eventDate: true, venueName: true, donorsRequired: true, registeredDonors: true},
 			}),
 			prisma.ngoEvent.count({where: {organisationId, eventDate: {gte: today}, status: {not: "CLOSED"}}}),
-			prisma.donationCertificate.count({where: {generatedAt: {gte: startOfMonth}, RequestDonor: {organisationId}}}),
-			prisma.donationCertificate.count({where: {RequestDonor: {organisationId}}}),
+			prisma.donationCertificate.count({where: {generatedAt: {gte: startOfMonth}, revokedAt: null, RequestDonor: {organisationId}}}),
+			prisma.donationCertificate.count({where: {revokedAt: null, RequestDonor: {organisationId}}}),
 		]);
 
 		const donorsByStatus = Object.fromEntries(donorStatusCounts.map((row) => [row.status, row._count._all]));
@@ -83,6 +85,7 @@ export async function GET() {
 		return NextResponse.json(
 			{
 				success: true,
+				requestRadiusKm,
 				stats: {
 					nearbyOpenRequests: Number(nearbyOpenCount[0]?.count ?? 0),
 					activeDonors: donorsByStatus.APPROVED ?? 0,
