@@ -47,7 +47,7 @@ const HomeView = ({data}: {data: THomeData}) => {
 
 	return (
 		<div className="bg-white text-ink">
-			<HomeHeader />
+			<HomeHeader requestsEnabled={data.settings.requestsEnabled} />
 			<main>
 				<HeroSection requestsEnabled={data.settings.requestsEnabled} />
 				<StatsSection stats={data.stats} />

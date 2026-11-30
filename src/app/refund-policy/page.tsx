@@ -21,7 +21,7 @@ export default function RefundPolicyPage() {
 			title: "What this policy covers",
 			content: (
 				<p>
-					NearBlood is operated by {OPERATOR.name}, {OPERATOR.address}. Using NearBlood to find blood donors is free. The only payments on NearBlood are voluntary thank-you donations that a requester may choose to make to an NGO after their blood request is fulfilled. This policy explains when those
+					NearBlood is an initiative of {OPERATOR.name}, {OPERATOR.address}. Using NearBlood to find blood donors is free. The only payments on NearBlood are voluntary thank-you donations that a requester may choose to make to an NGO after their blood request is fulfilled. This policy explains when those
 					donations can be cancelled or refunded.
 				</p>
 			),

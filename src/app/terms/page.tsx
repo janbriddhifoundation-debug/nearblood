@@ -30,7 +30,7 @@ export default async function TermsPage() {
 			title: "Agreeing to these terms",
 			content: (
 				<p>
-					NearBlood is operated by {OPERATOR.name}, {OPERATOR.address} (&quot;we&quot;, &quot;us&quot;). By creating an account or using NearBlood you agree to these terms, our <Link href="/privacy">privacy policy</Link> and our{" "}
+					NearBlood is an initiative of {OPERATOR.name}, {OPERATOR.address} (&quot;we&quot;, &quot;us&quot;). By creating an account or using NearBlood you agree to these terms, our <Link href="/privacy">privacy policy</Link> and our{" "}
 						<Link href="/refund-policy">cancellation &amp; refund policy</Link>. NGOs also agree to the NGO partner terms shown when they register.
 				</p>
 			),

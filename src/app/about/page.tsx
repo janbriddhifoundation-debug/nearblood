@@ -42,7 +42,7 @@ export default async function AboutPage() {
 						<h2 className="!mt-0">Why we started</h2>
 						<p>When a family needs blood urgently, they usually start calling: relatives, friends, social media groups, any number they can find. Help often exists close by. NGOs and blood donation clubs have willing donors on their lists, but there is no simple way to reach the right one in time.</p>
 						<p>NearBlood connects those two sides. A request is shared with the verified NGOs that cover the hospital&apos;s area. They call donors they know and trust. The family follows every step, and once the donation is done, the donor receives a certificate that anyone can verify.</p>
-						<h2>Who runs NearBlood</h2>
+						<h2>An initiative of {OPERATOR.name}</h2>
 						<p>
 							NearBlood is an initiative of{" "}
 							<a href={OPERATOR.website} target="_blank" rel="noopener noreferrer">

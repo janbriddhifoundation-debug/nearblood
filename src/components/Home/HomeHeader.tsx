@@ -3,24 +3,34 @@
 import React, {useEffect, useState} from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {Button, Drawer, Grid} from "antd";
-import {MenuOutlined} from "@ant-design/icons";
+import {Button, Drawer, Grid, message} from "antd";
+import {HeartFilled, MenuOutlined} from "@ant-design/icons";
 import AuthButtons from "@/components/AuthButtons";
 import LocationButton from "@/components/Home/LocationButton";
 import {BRAND_ASSETS} from "@/data/Brand";
+import {useJoinAs} from "@/hooks/useJoinAs";
 
-// Absolute paths with hashes so the menu works from every public page
+// Only the main tasks live in the header; About, Verify a certificate, FAQ and legal pages are in the footer.
+// Absolute paths with hashes so the menu works from every public page.
 export const HOME_NAV = [
 	{href: "/#how-it-works", label: "How it works"},
 	{href: "/ngos", label: "NGOs"},
 	{href: "/for-donors", label: "Donate blood"},
 	{href: "/for-ngos", label: "For NGOs"},
-	{href: "/about", label: "About"},
-	{href: "/#verify", label: "Verify certificate"},
 ];
 
-const HomeHeader = () => {
+const HomeHeader = ({requestsEnabled = false}: {requestsEnabled?: boolean}) => {
 	const [menuOpen, setMenuOpen] = useState(false);
+	const joinAs = useJoinAs();
+	// Same behaviour as the "Request blood" card on the home page
+	const requestBlood = () => {
+		setMenuOpen(false);
+		if (!requestsEnabled) {
+			message.info("Blood requests open soon. NGOs and donors can join now.");
+			return;
+		}
+		joinAs("user");
+	};
 	// AuthButtons holds the "choose your role" pop-up, so it must be mounted exactly once
 	const screens = Grid.useBreakpoint();
 	const isMobile = screens.sm === false;
@@ -36,6 +46,9 @@ const HomeHeader = () => {
 				</Link>
 
 				<nav className="hidden xl:flex items-center gap-6" aria-label="Main">
+					<button type="button" onClick={requestBlood} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-dark cursor-pointer">
+						<HeartFilled /> Request blood
+					</button>
 					{HOME_NAV.map((item) => (
 						<Link key={item.href} href={item.href} className="text-sm font-medium !text-gray-700 hover:!text-brand">
 							{item.label}
@@ -53,6 +66,9 @@ const HomeHeader = () => {
 			{mounted && (
 				<Drawer title="Menu" placement="right" open={menuOpen} onClose={() => setMenuOpen(false)} width={280} forceRender>
 					<nav className="flex flex-col gap-1" aria-label="Mobile">
+						<button type="button" onClick={requestBlood} className="py-3 px-2 rounded-lg text-base font-semibold text-left text-brand hover:bg-gray-50 inline-flex items-center gap-2 cursor-pointer">
+							<HeartFilled /> Request blood
+						</button>
 						{HOME_NAV.map((item) => (
 							<a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="py-3 px-2 rounded-lg text-base font-medium !text-gray-800 hover:bg-gray-50">
 								{item.label}
