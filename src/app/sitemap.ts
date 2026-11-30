@@ -12,6 +12,8 @@ const STATIC_PAGES: {path: string; priority: number; changeFrequency: MetadataRo
 	{path: "/about", priority: 0.6, changeFrequency: "monthly"},
 	{path: "/privacy", priority: 0.3, changeFrequency: "yearly"},
 	{path: "/terms", priority: 0.3, changeFrequency: "yearly"},
+	{path: "/refund-policy", priority: 0.3, changeFrequency: "yearly"},
+	{path: "/contact", priority: 0.5, changeFrequency: "yearly"},
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

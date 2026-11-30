@@ -4,6 +4,7 @@ import {AimOutlined, EyeOutlined, HeartOutlined, SafetyCertificateOutlined, Team
 import PublicShell from "@/components/Public/PublicShell";
 import PageHero from "@/components/Public/PageHero";
 import {getHomeData} from "@/services/homeService";
+import {OPERATOR} from "@/data/Operator";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,14 @@ export default async function AboutPage() {
 						<h2 className="!mt-0">Why we started</h2>
 						<p>When a family needs blood urgently, they usually start calling: relatives, friends, social media groups, any number they can find. Help often exists close by. NGOs and blood donation clubs have willing donors on their lists, but there is no simple way to reach the right one in time.</p>
 						<p>NearBlood connects those two sides. A request is shared with the verified NGOs that cover the hospital&apos;s area. They call donors they know and trust. The family follows every step, and once the donation is done, the donor receives a certificate that anyone can verify.</p>
+						<h2>Who runs NearBlood</h2>
+						<p>
+							NearBlood is an initiative of{" "}
+							<a href={OPERATOR.website} target="_blank" rel="noopener noreferrer">
+								{OPERATOR.name}
+							</a>
+							, {OPERATOR.description}, which also runs school meal, library and flood-relief programmes. The foundation operates the platform, verifies NGOs and handles donations made through NearBlood. <Link href="/contact">Contact us</Link>.
+						</p>
 						<h2>What we are, and what we&apos;re not</h2>
 						<p>NearBlood is a coordination platform. We don&apos;t collect, test or store blood: that is always done by licensed blood banks and hospitals, who make every medical decision. We make sure the right people find each other quickly, and that the process stays honest and transparent.</p>
 					</div>

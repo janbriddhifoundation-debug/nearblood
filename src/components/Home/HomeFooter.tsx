@@ -105,6 +105,12 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 						<Link href="/terms" className="!text-gray-500 hover:!text-white">
 							Terms of use
 						</Link>
+						<Link href="/refund-policy" className="!text-gray-500 hover:!text-white">
+							Refund policy
+						</Link>
+						<Link href="/contact" className="!text-gray-500 hover:!text-white">
+							Contact us
+						</Link>
 					</span>
 				</div>
 			</div>

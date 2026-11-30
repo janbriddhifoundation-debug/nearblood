@@ -3,6 +3,7 @@ import Link from "next/link";
 import PublicShell from "@/components/Public/PublicShell";
 import LegalPage, {TLegalSection} from "@/components/Public/LegalPage";
 import {getPublicSettings} from "@/services/settingsService";
+import {OPERATOR} from "@/data/Operator";
 
 // NOTE for the operator: have these terms reviewed by a lawyer before launch.
 
@@ -29,7 +30,8 @@ export default async function TermsPage() {
 			title: "Agreeing to these terms",
 			content: (
 				<p>
-					By creating an account or using NearBlood you agree to these terms and to our <Link href="/privacy">privacy policy</Link>. NGOs also agree to the NGO partner terms shown when they register.
+					NearBlood is operated by {OPERATOR.name}, {OPERATOR.address} (&quot;we&quot;, &quot;us&quot;). By creating an account or using NearBlood you agree to these terms, our <Link href="/privacy">privacy policy</Link> and our{" "}
+						<Link href="/refund-policy">cancellation &amp; refund policy</Link>. NGOs also agree to the NGO partner terms shown when they register.
 				</p>
 			),
 		},
@@ -93,7 +95,9 @@ export default async function TermsPage() {
 					<li>After a request is fulfilled, you may choose to donate to an NGO that helped. Donations are always optional and do not affect any future request.</li>
 					<li>The amount you pay includes the donation and a payment processing charge shown before you pay. Payments are processed by Razorpay or CCAvenue.</li>
 					<li>NearBlood collects the donation and pays it to the NGO under the NGO partner terms. The receipt you get is a payment receipt, not a tax receipt; ask the NGO for an 80G receipt if they are eligible.</li>
-					<li>If a payment fails, any amount debited is reversed by your bank. If you were charged twice or paid by mistake, contact us within 7 days and we will review a refund.</li>
+					<li>
+						If a payment fails, any amount debited is reversed by your bank. If you were charged twice or paid by mistake, contact us within 7 days. See the <Link href="/refund-policy">cancellation &amp; refund policy</Link>.
+					</li>
 				</ul>
 			),
 		},

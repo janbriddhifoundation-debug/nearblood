@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import PublicShell from "@/components/Public/PublicShell";
 import LegalPage, {TLegalSection} from "@/components/Public/LegalPage";
 import {getPublicSettings} from "@/services/settingsService";
+import {OPERATOR} from "@/data/Operator";
 
 // NOTE for the operator: have this policy reviewed by a lawyer before launch (DPDP Act 2023 obligations,
 // grievance officer details). It describes how the current product actually handles data.
@@ -29,7 +30,7 @@ export default async function PrivacyPage() {
 			title: "Who we are",
 			content: (
 				<p>
-					NearBlood (&quot;we&quot;, &quot;us&quot;) runs a platform that connects people who need blood with verified NGOs and voluntary blood donors. This policy explains what personal information we handle when you use nearblood.com and our dashboards, and the choices you have. You can reach us at {contact}.
+					NearBlood (&quot;we&quot;, &quot;us&quot;) is a platform that connects people who need blood with verified NGOs and voluntary blood donors. It is operated by {OPERATOR.name}, {OPERATOR.address}, which is responsible for your personal data under this policy. This policy explains what personal information we handle when you use nearblood.com and our dashboards, and the choices you have. You can reach us at {contact}.
 				</p>
 			),
 		},
