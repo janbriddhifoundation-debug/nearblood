@@ -4,7 +4,8 @@ import {prisma} from "../../../prisma/prisma";
 export async function getNgoBalances(organisationId?: string) {
 	const grouped = await prisma.donation.groupBy({
 		by: ["organisationId"],
-		where: {status: "SUCCESS", payoutId: null, ...(organisationId ? {organisationId} : {})},
+		// ngoAmountPaise 0 = a donation to NearBlood itself, nothing to pay out
+		where: {status: "SUCCESS", payoutId: null, ngoAmountPaise: {gt: 0}, ...(organisationId ? {organisationId} : {})},
 		_sum: {ngoAmountPaise: true, platformFeePaise: true, amountPaise: true},
 		_count: {_all: true},
 		_min: {paidAt: true},

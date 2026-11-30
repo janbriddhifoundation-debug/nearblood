@@ -17,6 +17,8 @@ export const platformSettingsSchema = z.object({
 	maxDonationRupees: z.number().int().max(1000000, "At most ₹10,00,000"),
 	// Current NGO terms version; bump it when the terms change so NGOs accept again
 	ngoTermsVersion: z.string().trim().min(1),
+	// Organisation that receives "NearBlood" donations when a request's NGO can't receive money yet ("" = off). Kept in full: no NGO share, no payout.
+	platformOrganisationId: z.string().trim(),
 });
 
 export type TPlatformSettings = z.infer<typeof platformSettingsSchema>;
@@ -38,6 +40,7 @@ export const DEFAULT_PLATFORM_SETTINGS: TPlatformSettings = {
 	minDonationRupees: 10,
 	maxDonationRupees: 100000,
 	ngoTermsVersion: "2026-11",
+	platformOrganisationId: "",
 };
 
 // Settings anyone (including signed-out visitors) may read

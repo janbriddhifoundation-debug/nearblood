@@ -9,6 +9,9 @@ import {notifyOrganisation, notifyUsers} from "@/services/notificationService";
 import {logAudit} from "@/services/auditService";
 import {sendDonationMessages} from "@/services/messaging/donationMessages";
 import {DEMO_REQUEST_MARKER} from "@/data/Reviewer";
+import {OPERATOR} from "@/data/Operator";
+
+export const PLATFORM_DONATION_LABEL = `NearBlood (an initiative of ${OPERATOR.name})`;
 
 export const GATEWAY_LABELS: Record<PaymentGateway, string> = {RAZORPAY: "Razorpay", CCAVENUE: "CCAvenue"};
 
@@ -61,7 +64,7 @@ export async function getDonatableNgos(requestId: string) {
 			? await prisma.organisation.findMany({where: {approvedAt: {not: null}}, orderBy: {name: "asc"}, select: ngoSelect})
 			: (await prisma.requestDonors.findMany({where: {requestId}, select: {Organisation: {select: ngoSelect}}})).map((row) => row.Organisation);
 
-	const byId = new Map<string, {id: string; name: string | null; address: string | null; canReceive: boolean}>();
+	const byId = new Map<string, {id: string; name: string | null; address: string | null; canReceive: boolean; isPlatform: boolean}>();
 	for (const Organisation of organisations) {
 		if (!Organisation || byId.has(Organisation.id)) continue;
 		byId.set(Organisation.id, {
@@ -69,7 +72,16 @@ export async function getDonatableNgos(requestId: string) {
 			name: Organisation.name,
 			address: Organisation.address,
 			canReceive: Organisation.termsVersion === settings.ngoTermsVersion && Organisation.BankAccount?.status === "VERIFIED",
+			isPlatform: false,
 		});
+	}
+
+	// An NGO that can't receive money yet: offer NearBlood itself, so the requester can still give
+	const platformId = settings.platformOrganisationId;
+	const someoneCantReceive = byId.size === 0 || [...byId.values()].some((ngo) => !ngo.canReceive);
+	if (platformId && someoneCantReceive && !byId.get(platformId)?.canReceive) {
+		const platform = await prisma.organisation.findFirst({where: {id: platformId, approvedAt: {not: null}}, select: {id: true}});
+		if (platform) byId.set(platform.id, {id: platform.id, name: PLATFORM_DONATION_LABEL, address: null, canReceive: true, isPlatform: true});
 	}
 	return [...byId.values()];
 }
@@ -108,7 +120,7 @@ export async function markDonationSucceeded(donationId: string, {gatewayPaymentI
 		notifyUsers([donation.userId], {type: "DONATION_SUCCESS", title: `Thank you! ${formatRupees(donation.amountPaise)} donated`, message: `Receipt ${donation.receiptNumber} for your donation to ${donation.Organisation.name}.`, link: `/user/donations/${donation.id}`}),
 		notifyOrganisation(donation.organisationId, {
 			type: "DONATION_RECEIVED",
-			title: `New donation: ${formatRupees(donation.ngoAmountPaise)}`,
+			title: `New donation: ${formatRupees(donation.ngoAmountPaise || donation.amountPaise)}`,
 			message: `${donation.payerName ?? "A requester"} thanked you for fulfilling request ${donation.requestId}.${donation.message ? ` "${donation.message}"` : ""}`,
 			link: "/ngo/donations",
 		}),

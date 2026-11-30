@@ -14,7 +14,7 @@ import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 
 type TGateway = {key: "RAZORPAY" | "CCAVENUE"; label: string; processingFeePercent: number};
-type TNgo = {id: string; name: string | null; address: string | null; canReceive: boolean};
+type TNgo = {id: string; name: string | null; address: string | null; canReceive: boolean; isPlatform: boolean};
 type TOptions = {
 	request: {id: string; hospital: string | null; bloodGroup: string | null; units: number | null; isClosed: boolean};
 	ngos: TNgo[];
@@ -77,7 +77,8 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 			setLoading(true);
 			const {data} = await axios.get(`/api/v1/user/requests/${requestId}/donation-options`);
 			setOptions(data);
-			const firstReady = (data.ngos as TNgo[]).find((ngo) => ngo.canReceive);
+			// Prefer a real NGO; NearBlood is the fallback when none can receive yet
+			const firstReady = (data.ngos as TNgo[]).find((ngo) => ngo.canReceive && !ngo.isPlatform) ?? (data.ngos as TNgo[]).find((ngo) => ngo.canReceive);
 			if (firstReady) setOrganisationId(firstReady.id);
 			if (data.gateways?.[0]) setGateway(data.gateways[0].key);
 		} catch (error) {
@@ -204,7 +205,7 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 					<Card className="!rounded-xl !shadow-sm">
 						{/* NGO */}
 						<div className="mb-6">
-							<div className="font-semibold text-gray-900 mb-3">{options.ngos.length > 1 ? "Which NGO would you like to thank?" : "Donating to"}</div>
+							<div className="font-semibold text-gray-900 mb-3">{options.ngos.some((ngo) => ngo.isPlatform) ? "Who would you like to thank?" : options.ngos.length > 1 ? "Which NGO would you like to thank?" : "Donating to"}</div>
 							<Radio.Group value={organisationId} onChange={(e) => setOrganisationId(e.target.value)} className="!w-full">
 								<div className="flex flex-col gap-3">
 									{options.ngos.map((ngo) => (
@@ -214,6 +215,7 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 												<div className="font-medium text-gray-900">{ngo.name}</div>
 												{ngo.address && <div className="text-xs text-gray-500 truncate">{ngo.address}</div>}
 												{!ngo.canReceive && <div className="text-xs text-gray-500">Not accepting online donations yet</div>}
+												{ngo.isPlatform && <div className="text-xs text-gray-500">Helps keep NearBlood free for patients and NGOs</div>}
 											</div>
 										</label>
 									))}

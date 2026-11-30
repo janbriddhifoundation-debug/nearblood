@@ -144,7 +144,7 @@ export async function emailDonationReceipt(donationId: string) {
 
 export async function emailDonationReceivedNgo(donationId: string) {
 	const donation = await prisma.donation.findUnique({where: {id: donationId}, select: {organisationId: true, requestId: true, payerName: true, message: true, ngoAmountPaise: true}});
-	if (!donation) return;
+	if (!donation || !donation.ngoAmountPaise) return; // 0 = donation to NearBlood itself, no NGO share
 	const ngo = await getNgoOwner(donation.organisationId);
 	if (!ngo) return;
 	await sendEmail({

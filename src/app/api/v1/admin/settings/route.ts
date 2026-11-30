@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import {prisma} from "../../../../../../prisma/prisma";
 import {requireAdmin} from "@/services/userService";
 import {getPlatformSettings, savePlatformSettings} from "@/services/settingsService";
 import {logAudit} from "@/services/auditService";
@@ -10,7 +11,8 @@ export async function GET() {
 		const {error, response} = await requireAdmin("settings");
 		if (error) return response;
 
-		return NextResponse.json({success: true, settings: await getPlatformSettings()}, {status: 200});
+		const [settings, organisations] = await Promise.all([getPlatformSettings(), prisma.organisation.findMany({where: {approvedAt: {not: null}}, orderBy: {name: "asc"}, select: {id: true, name: true}})]);
+		return NextResponse.json({success: true, settings, organisations}, {status: 200});
 	} catch (error) {
 		return NextResponse.json({error: getErrorMessage(error)}, {status: 500});
 	}

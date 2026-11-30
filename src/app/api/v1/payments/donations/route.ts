@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
 		if (!request.isClosed) {
 			return NextResponse.json({error: "You can donate once your request is fulfilled"}, {status: 400});
 		}
-		if (!ngos.some((ngo) => ngo.id === organisationId && ngo.canReceive)) {
+		const recipient = ngos.find((ngo) => ngo.id === organisationId && ngo.canReceive);
+		if (!recipient) {
 			return NextResponse.json({error: "This NGO can't receive online donations yet"}, {status: 400});
 		}
 
@@ -43,7 +44,8 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json({error: `Please enter an amount between ₹${settings.minDonationRupees} and ₹${settings.maxDonationRupees.toLocaleString("en-IN")}`}, {status: 400});
 		}
 
-		const amounts = calculateDonation({amountRupees, processingFeePercent: selectedGateway.processingFeePercent, platformFeePercent: settings.platformFeePercent});
+		// Donations to NearBlood itself stay in full with the platform (no NGO share to pay out)
+		const amounts = calculateDonation({amountRupees, processingFeePercent: selectedGateway.processingFeePercent, platformFeePercent: recipient.isPlatform ? 100 : settings.platformFeePercent});
 		const receiptNumber = await generateReceiptNumber();
 
 		const donation = await prisma.donation.create({

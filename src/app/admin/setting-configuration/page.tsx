@@ -3,7 +3,7 @@
 import React, {useEffect, useState} from "react";
 import axios from "axios";
 import {useFormik} from "formik";
-import {Alert, Button, Card, Input, InputNumber, Spin, Switch, Tabs, message} from "antd";
+import {Alert, Button, Card, Input, InputNumber, Select, Spin, Switch, Tabs, message} from "antd";
 import PaymentGatewaySettings from "@/components/Admin/Integrations/PaymentGatewaySettings";
 import EmailSettings from "@/components/Admin/Integrations/EmailSettings";
 import WhatsappSettings from "@/components/Admin/Integrations/WhatsappSettings";
@@ -27,6 +27,7 @@ function Field({label, hint, error, children}: {label: string; hint?: string; er
 
 const GeneralSettings = () => {
 	const [loading, setLoading] = useState(true);
+	const [organisations, setOrganisations] = useState<{id: string; name: string | null}[]>([]);
 
 	const formik = useFormik<TPlatformSettings>({
 		initialValues: {} as TPlatformSettings,
@@ -45,7 +46,10 @@ const GeneralSettings = () => {
 	useEffect(() => {
 		axios
 			.get("/api/v1/admin/settings")
-			.then(({data}) => formik.resetForm({values: data.settings}))
+			.then(({data}) => {
+				formik.resetForm({values: data.settings});
+				setOrganisations(data.organisations ?? []);
+			})
 			.catch((error) => message.error(getErrorMessage(error)))
 			.finally(() => setLoading(false));
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,6 +108,20 @@ const GeneralSettings = () => {
 							<Field label="Maximum donation" error={errors.maxDonationRupees}>
 								<InputNumber className="!w-full" min={1} value={values.maxDonationRupees} onChange={(value) => setFieldValue("maxDonationRupees", value ?? 1)} addonBefore="₹" />
 							</Field>
+							<div className="md:col-span-2">
+								<Field
+									label="NearBlood donations go to"
+									hint="When an NGO on a request can't receive money yet (bank account not verified), the requester can donate to NearBlood instead. Those donations stay in full with this organisation: no NGO share, no payout."
+									error={errors.platformOrganisationId}
+								>
+									<Select
+										className="!w-full"
+										value={values.platformOrganisationId ?? ""}
+										onChange={(value) => setFieldValue("platformOrganisationId", value)}
+										options={[{value: "", label: "Off - only NGOs with a verified bank account"}, ...organisations.map((organisation) => ({value: organisation.id, label: organisation.name ?? organisation.id}))]}
+									/>
+								</Field>
+							</div>
 						</div>
 					</Card>
 

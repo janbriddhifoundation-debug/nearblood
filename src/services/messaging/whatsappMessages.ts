@@ -86,7 +86,7 @@ export function waDonationReceipt(donationId: string) {
 export function waDonationReceivedNgo(donationId: string) {
 	return safely(async () => {
 		const donation = await prisma.donation.findUnique({where: {id: donationId}, select: {id: true, organisationId: true, requestId: true, ngoAmountPaise: true}});
-		if (!donation) return;
+		if (!donation || !donation.ngoAmountPaise) return; // 0 = donation to NearBlood itself, no NGO share
 		const ngo = await getNgoWhatsapp(donation.organisationId);
 		await sendWhatsapp({to: ngo.phoneIfOptedIn, event: "donationReceivedNgo", params: [ngo.name, rupees(donation.ngoAmountPaise), donation.requestId], buttonUrlSuffix: "ngo/donations", relatedType: "Donation", relatedId: donation.id});
 	});
