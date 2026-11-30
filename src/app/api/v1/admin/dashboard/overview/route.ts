@@ -4,6 +4,7 @@ import {prisma} from "../../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {hasAdminPermission} from "@/utils/adminPermissions";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import {DEMO_REQUEST_MARKER} from "@/data/Reviewer";
 
 type TRequestCounts = {open: bigint; ongoing: bigint; awaitingClose: bigint; closed: bigint};
 
@@ -35,7 +36,8 @@ export async function GET() {
 								COUNT(*) FILTER (WHERE ra.activity = 'DONATION_PROOF_SUBMITTED') AS "awaitingClose",
 								COUNT(*) FILTER (WHERE ra.activity = 'REQUEST_CLOSED') AS closed
 							FROM "Request" r
-							LEFT JOIN (SELECT DISTINCT ON ("requestId") "requestId", activity FROM "RequestActivity" ORDER BY "requestId", "createdAt" DESC) ra ON ra."requestId" = r.id`
+							LEFT JOIN (SELECT DISTINCT ON ("requestId") "requestId", activity FROM "RequestActivity" ORDER BY "requestId", "createdAt" DESC) ra ON ra."requestId" = r.id
+							WHERE r.notes IS DISTINCT FROM ${DEMO_REQUEST_MARKER}`
 						.then(([row]) => ({open: Number(row?.open ?? 0), ongoing: Number(row?.ongoing ?? 0), awaitingClose: Number(row?.awaitingClose ?? 0), closed: Number(row?.closed ?? 0)}))
 				: null,
 			can("donors") || can("users")

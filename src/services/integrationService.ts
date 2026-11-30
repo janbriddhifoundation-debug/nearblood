@@ -1,9 +1,9 @@
 import {Prisma} from "@prisma/client";
 import {prisma} from "../../prisma/prisma";
 import {decryptJson, encryptJson} from "@/utils/encryption";
-import {INTEGRATIONS, TCcavenueConfig, TEmailConfig, TIntegrationKey, TRazorpayConfig, TWhatsappConfig} from "@/validationSchema/integrationSchema";
+import {INTEGRATIONS, TCcavenueConfig, TEmailConfig, TIntegrationKey, TRazorpayConfig, TReviewerConfig, TWhatsappConfig} from "@/validationSchema/integrationSchema";
 
-type TConfigByKey = {razorpay: TRazorpayConfig; ccavenue: TCcavenueConfig; email: TEmailConfig; whatsapp: TWhatsappConfig};
+type TConfigByKey = {razorpay: TRazorpayConfig; ccavenue: TCcavenueConfig; email: TEmailConfig; whatsapp: TWhatsappConfig; reviewer: TReviewerConfig};
 
 // Server-only: config plus decrypted secrets. Missing rows fall back to defaults (disabled).
 export async function getIntegration<K extends TIntegrationKey>(key: K): Promise<{config: TConfigByKey[K]; secrets: Record<string, string>}> {

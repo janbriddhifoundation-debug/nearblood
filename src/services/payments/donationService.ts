@@ -8,6 +8,7 @@ import {getCcavenue} from "@/services/payments/ccavenueService";
 import {notifyOrganisation, notifyUsers} from "@/services/notificationService";
 import {logAudit} from "@/services/auditService";
 import {sendDonationMessages} from "@/services/messaging/donationMessages";
+import {DEMO_REQUEST_MARKER} from "@/data/Reviewer";
 
 export const GATEWAY_LABELS: Record<PaymentGateway, string> = {RAZORPAY: "Razorpay", CCAVENUE: "CCAvenue"};
 
@@ -50,18 +51,18 @@ export async function getAvailableGateways() {
 	return gateways;
 }
 
-// NGOs on this request that can receive money: current terms accepted and bank account verified
+// NGOs on this request that can receive money: current terms accepted and bank account verified.
+// A reviewer's demo request (see services/reviewerService.ts) offers every approved NGO instead.
 export async function getDonatableNgos(requestId: string) {
-	const [requestDonors, settings] = await Promise.all([
-		prisma.requestDonors.findMany({
-			where: {requestId},
-			select: {Organisation: {select: {id: true, name: true, address: true, termsVersion: true, BankAccount: {select: {status: true}}}}},
-		}),
-		getPlatformSettings(),
-	]);
+	const ngoSelect = {id: true, name: true, address: true, termsVersion: true, BankAccount: {select: {status: true}}} as const;
+	const [request, settings] = await Promise.all([prisma.request.findUnique({where: {id: requestId}, select: {notes: true}}), getPlatformSettings()]);
+	const organisations =
+		request?.notes === DEMO_REQUEST_MARKER
+			? await prisma.organisation.findMany({where: {approvedAt: {not: null}}, orderBy: {name: "asc"}, select: ngoSelect})
+			: (await prisma.requestDonors.findMany({where: {requestId}, select: {Organisation: {select: ngoSelect}}})).map((row) => row.Organisation);
 
 	const byId = new Map<string, {id: string; name: string | null; address: string | null; canReceive: boolean}>();
-	for (const {Organisation} of requestDonors) {
+	for (const Organisation of organisations) {
 		if (!Organisation || byId.has(Organisation.id)) continue;
 		byId.set(Organisation.id, {
 			id: Organisation.id,

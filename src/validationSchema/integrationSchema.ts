@@ -62,6 +62,13 @@ export const whatsappConfigSchema = z.object({
 });
 export const whatsappSecretsSchema = z.object({accessToken: z.string().trim().optional(), appSecret: z.string().trim().optional(), webhookVerifyToken: z.string().trim().optional()});
 
+// Sign-in for payment-gateway reviewers (Razorpay/CCAvenue ask for a test login). Only this one email can use it.
+export const reviewerConfigSchema = z.object({
+	enabled: z.boolean(),
+	email: z.union([z.string().trim().toLowerCase().email("Enter a valid email"), z.literal("")]),
+});
+export const reviewerSecretsSchema = z.object({password: z.string().min(10, "Use at least 10 characters").optional()});
+
 export const INTEGRATIONS = {
 	razorpay: {
 		config: razorpayConfigSchema,
@@ -78,6 +85,11 @@ export const INTEGRATIONS = {
 		secrets: emailSecretsSchema,
 		defaults: {enabled: false, host: "", port: 587, secure: false, username: "", fromName: "NearBlood", fromEmail: "noreply@nearblood.com", replyTo: ""},
 	},
+	reviewer: {
+		config: reviewerConfigSchema,
+		secrets: reviewerSecretsSchema,
+		defaults: {enabled: false, email: ""},
+	},
 	whatsapp: {
 		config: whatsappConfigSchema,
 		secrets: whatsappSecretsSchema,
@@ -90,6 +102,7 @@ export type TRazorpayConfig = z.infer<typeof razorpayConfigSchema>;
 export type TCcavenueConfig = z.infer<typeof ccavenueConfigSchema>;
 export type TEmailConfig = z.infer<typeof emailConfigSchema>;
 export type TWhatsappConfig = z.infer<typeof whatsappConfigSchema>;
+export type TReviewerConfig = z.infer<typeof reviewerConfigSchema>;
 
 export function isIntegrationKey(key: string): key is TIntegrationKey {
 	return key in INTEGRATIONS;

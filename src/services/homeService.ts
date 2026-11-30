@@ -3,6 +3,7 @@ import {unstable_cache} from "next/cache";
 import {prisma} from "../../prisma/prisma";
 import {getPublicSettings} from "@/services/settingsService";
 import {getNgoLogoUrl, getSiteImageUrl} from "@/data/Brand";
+import {DEMO_REQUEST_MARKER} from "@/data/Reviewer";
 
 // Everything the public home page shows. Only public-safe fields: NGO names/logos/areas, camp details,
 // donors as "First L." with blood group, no contacts or photos.
@@ -53,7 +54,7 @@ const fetchHomeData = async () => {
 	const [ngoCount, donorCount, fulfilledRows, certificateCount, areaRows, settings] = await Promise.all([
 		prisma.organisation.count({where: {approvedAt: {not: null}}}),
 		prisma.donor.count({where: {status: "APPROVED"}}),
-		prisma.$queryRaw<{count: bigint}[]>`SELECT COUNT(DISTINCT "requestId") AS count FROM "RequestActivity" WHERE activity = 'REQUEST_CLOSED'`,
+		prisma.$queryRaw<{count: bigint}[]>`SELECT COUNT(DISTINCT ra."requestId") AS count FROM "RequestActivity" ra JOIN "Request" r ON r.id = ra."requestId" WHERE ra.activity = 'REQUEST_CLOSED' AND r.notes IS DISTINCT FROM ${DEMO_REQUEST_MARKER}`,
 		prisma.donationCertificate.count({where: {revokedAt: null}}),
 		prisma.$queryRaw<{count: bigint}[]>`SELECT COUNT(DISTINCT lower(trim(split_part(g."locationName", ',', 1)))) AS count FROM "OrganisationRegion" g JOIN "Organisation" o ON o.id = g."organisationId" WHERE o."approvedAt" IS NOT NULL`,
 		getPublicSettings(),

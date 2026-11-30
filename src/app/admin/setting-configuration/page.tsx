@@ -7,6 +7,7 @@ import {Alert, Button, Card, Input, InputNumber, Spin, Switch, Tabs, message} fr
 import PaymentGatewaySettings from "@/components/Admin/Integrations/PaymentGatewaySettings";
 import EmailSettings from "@/components/Admin/Integrations/EmailSettings";
 import WhatsappSettings from "@/components/Admin/Integrations/WhatsappSettings";
+import ReviewerAccessSettings from "@/components/Admin/Integrations/ReviewerAccessSettings";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {zodFormikValidate} from "@/utils/zodFormikValidate";
@@ -156,6 +157,7 @@ const Page = () => {
 					{key: "payments", label: "Payment gateways", children: <PaymentGatewaySettings />},
 					{key: "email", label: "Email", children: <EmailSettings />},
 					{key: "whatsapp", label: "WhatsApp", children: <WhatsappSettings />},
+					{key: "reviewer", label: "Reviewer access", children: <ReviewerAccessSettings />},
 				]}
 			/>
 		</div>

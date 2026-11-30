@@ -1,12 +1,43 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import Credentials from "next-auth/providers/credentials";
 // Note: Avoid importing Prisma here because NextAuth callbacks run in the Edge
 // runtime on some deployments (like Vercel Edge) where Prisma (Node) is not
 // supported. Role fetching should happen via an HTTP call or in a Node-only
 // handler.
 
+// Same server, called directly (see deploy/docker-compose.yml INTERNAL_APP_URL)
+const internalBaseUrl = () => (process.env.INTERNAL_APP_URL || `http://127.0.0.1:${process.env.PORT || 3002}`).replace(/\/$/, "");
+
 export const {handlers, signIn, signOut, auth} = NextAuth({
-	providers: [Google],
+	providers: [
+		Google,
+		// Email + password only for the payment-gateway reviewer set in Admin -> Settings -> Reviewer access (/reviewer-login)
+		Credentials({
+			id: "reviewer",
+			name: "Reviewer",
+			credentials: {email: {label: "Email", type: "email"}, password: {label: "Password", type: "password"}},
+			async authorize(credentials) {
+				const email = typeof credentials?.email === "string" ? credentials.email : "";
+				const password = typeof credentials?.password === "string" ? credentials.password : "";
+				if (!email || !password) return null;
+				try {
+					const response = await fetch(`${internalBaseUrl()}/api/auth/reviewer-verify`, {
+						method: "POST",
+						headers: {"content-type": "application/json", "x-internal-secret": process.env.AUTH_SECRET ?? ""},
+						body: JSON.stringify({email, password}),
+						cache: "no-store",
+					});
+					if (!response.ok) return null;
+					const {user} = await response.json();
+					return user ? {id: user.id, email: user.email, name: user.name} : null;
+				} catch (error) {
+					console.error("Reviewer sign-in failed:", error);
+					return null;
+				}
+			},
+		}),
+	],
 	callbacks: {
 		async jwt({token, user}) {
 			// Store basic user info
@@ -27,8 +58,7 @@ export const {handlers, signIn, signOut, auth} = NextAuth({
 				if (token.role) {
 					session.user.role = token.role as string;
 				} else {
-					// Talk to this same server directly. INTERNAL_APP_URL can override (set in deploy/docker-compose.yml).
-					const baseUrl = process.env.INTERNAL_APP_URL || `http://127.0.0.1:${process.env.PORT || 3002}`;
+					const baseUrl = internalBaseUrl();
 					try {
 						const fetchUrl = `${baseUrl.replace(/\/$/, "")}/api/auth/get-user?email=${encodeURIComponent(token.email)}`;
 						// get-user is server-to-server only; it checks this header
