@@ -60,8 +60,10 @@ export default async function AboutPage() {
 							{label: "Registered donors", value: stats.donors},
 							{label: "Requests fulfilled", value: stats.requestsFulfilled},
 							{label: "Certificates issued", value: stats.certificates},
-						].map((item) => (
-							<div key={item.label} className="rounded-2xl bg-gray-50 border border-gray-100 p-6">
+						]
+							.filter((item) => item.value > 0)
+							.map((item, index, shown) => (
+							<div key={item.label} className={`rounded-2xl bg-gray-50 border border-gray-100 p-6 ${shown.length % 2 === 1 && index === shown.length - 1 ? "col-span-2" : ""}`}>
 								<div className="text-4xl font-bold font-display text-ink">{item.value}</div>
 								<div className="text-gray-500 mt-1">{item.label}</div>
 							</div>

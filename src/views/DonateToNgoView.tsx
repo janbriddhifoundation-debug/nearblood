@@ -152,6 +152,8 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 	}
 
 	const donatableNgos = options.ngos.filter((ngo) => ngo.canReceive);
+	// No gateway switched on yet, or no NGO with a verified bank account: show a plain thank-you instead of a payment form
+	const canDonate = donatableNgos.length > 0 && options.gateways.length > 0;
 
 	return (
 		<div className="min-h-full bg-gray-50 py-8 px-4">
@@ -161,7 +163,7 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 						<HeartFilled className="text-3xl !text-red-600" />
 					</div>
 					<h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">{options.request.isClosed ? "Your blood request is fulfilled" : "Thank the NGO"}</h1>
-					<p className="text-gray-600 mt-2 max-w-lg mx-auto">Volunteers at these NGOs found donors for you. A donation of any amount helps them reach the next patient faster.</p>
+					<p className="text-gray-600 mt-2 max-w-lg mx-auto">{canDonate || !options.request.isClosed ? "Volunteers at these NGOs found donors for you. A donation of any amount helps them reach the next patient faster." : "Thank you for using NearBlood. We wish the patient a speedy recovery."}</p>
 				</div>
 
 				<Show IF={!options.request.isClosed}>
@@ -185,7 +187,20 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 					/>
 				</Show>
 
-				<Show IF={options.request.isClosed}>
+				<Show IF={options.request.isClosed && !canDonate}>
+					<Card className="!rounded-xl !shadow-sm text-center">
+						<div className="font-semibold text-gray-900">{options.ngos.length > 1 ? "These NGOs helped you" : "This NGO helped you"}</div>
+						<div className="mt-2 text-gray-600">{options.ngos.map((ngo) => ngo.name).filter(Boolean).join(", ")}</div>
+						<p className="mt-4 text-sm text-gray-500">Online donations to NGOs are coming soon. We&apos;ll let you know when you can thank them here.</p>
+						<Link href="/user/dashboard">
+							<Button type="primary" className="!mt-2">
+								Go to my dashboard
+							</Button>
+						</Link>
+					</Card>
+				</Show>
+
+				<Show IF={options.request.isClosed && canDonate}>
 					<Card className="!rounded-xl !shadow-sm">
 						{/* NGO */}
 						<div className="mb-6">
