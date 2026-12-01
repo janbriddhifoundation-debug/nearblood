@@ -13,6 +13,8 @@ import Show from "@/components/Show";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
 import DonorPhotoUpload from "@/components/Donor/DonorPhotoUpload";
 import NgoPicker from "@/components/Donor/NgoPicker";
+import NgoLogo from "@/components/Home/NgoLogo";
+import {forgetJoinNgo, readJoinNgo} from "@/utils/joinNgo";
 import {BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
@@ -44,6 +46,9 @@ type TOnboardingState = {
 	claimable: {name: string | null; bloodGroup: string | null; organisationName: string | null} | null;
 };
 
+// NGO that invited this person through its "join as a donor" link
+type TInvitedNgo = {id: string; name: string; logoUrl: string | null; areas: string[]};
+
 const DETAIL_FIELDS: (keyof TFormValues)[] = ["name", "gender", "phone", "dob", "bloodGroup", "address", "locationName", "latitude", "longitude"];
 
 const DonorRegistrationView = () => {
@@ -52,6 +57,8 @@ const DonorRegistrationView = () => {
 	const [loading, setLoading] = useState(true);
 	const [claiming, setClaiming] = useState(false);
 	const [onboarding, setOnboarding] = useState<TOnboardingState>({donor: null, claimable: null});
+	const [invitedNgo, setInvitedNgo] = useState<TInvitedNgo | null>(null);
+	const [choosingOtherNgo, setChoosingOtherNgo] = useState(false);
 
 	const formik = useFormik<TFormValues>({
 		initialValues: {
@@ -73,6 +80,7 @@ const DonorRegistrationView = () => {
 		onSubmit: async (values) => {
 			try {
 				await axios.post("/api/v1/donor/registration", values);
+				forgetJoinNgo();
 				message.success("Registration submitted to the NGO");
 				// Full reload so the session picks up the new donor profile
 				window.location.href = "/donor/awaiting-approval";
@@ -97,6 +105,16 @@ const DonorRegistrationView = () => {
 	useEffect(() => {
 		void fetchOnboarding();
 	}, [fetchOnboarding]);
+
+	// Came from an NGO's invite link (?ngo=<id>, or remembered across sign-in): preselect that NGO
+	useEffect(() => {
+		const invitedId = new URLSearchParams(window.location.search).get("ngo") || readJoinNgo();
+		if (!invitedId) return;
+		axios
+			.get(`/api/v1/public/ngos/${invitedId}`)
+			.then(({data}) => setInvitedNgo(data?.ngo ?? null))
+			.catch(() => forgetJoinNgo());
+	}, []);
 
 	useEffect(() => {
 		if (session?.user?.name && !formik.values.name) {
@@ -127,7 +145,11 @@ const DonorRegistrationView = () => {
 			false,
 		);
 
-		if (stepErrors.length === 0) setStep(1);
+		if (stepErrors.length === 0) {
+			// Choosing an area clears the NGO, so set the invited one again here
+			if (invitedNgo && !choosingOtherNgo) void formik.setFieldValue("organisationId", invitedNgo.id);
+			setStep(1);
+		}
 	};
 
 	const getError = (field: keyof TFormValues) => (formik.touched[field] && formik.errors[field] ? <div className="text-red-500 text-xs py-1">{formik.errors[field]}</div> : null);
@@ -150,7 +172,11 @@ const DonorRegistrationView = () => {
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 					<Card className="lg:col-span-2 !rounded-xl !shadow-lg">
 						<h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">Become a blood donor</h1>
-						<p className="text-gray-600 mt-1 mb-6">Register once, choose an NGO near you, and they will reach out when someone nearby needs your blood group.</p>
+						<p className="text-gray-600 mt-1 mb-6">
+							{invitedNgo && !choosingOtherNgo
+								? `You're joining ${invitedNgo.name}. Add your details and they will reach out when someone nearby needs your blood group.`
+								: "Register once, choose an NGO near you, and they will reach out when someone nearby needs your blood group."}
+						</p>
 
 						{/* NGO already added this person - link instead of creating a duplicate */}
 						<Show IF={!!onboarding.claimable}>
@@ -184,7 +210,7 @@ const DonorRegistrationView = () => {
 								/>
 							</Show>
 
-							<Steps current={step} className="!mb-8" items={[{title: "Your details"}, {title: "Choose an NGO"}]} />
+							<Steps current={step} className="!mb-8" items={[{title: "Your details"}, {title: invitedNgo && !choosingOtherNgo ? "Confirm your NGO" : "Choose an NGO"}]} />
 
 							<form onSubmit={formik.handleSubmit}>
 								<Show IF={step === 0}>
@@ -290,7 +316,7 @@ const DonorRegistrationView = () => {
 
 									<div className="mt-8 flex justify-end">
 										<Button type="primary" size="large" icon={<ArrowRightOutlined />} iconPosition="end" onClick={handleNext}>
-											Next: choose an NGO
+											{invitedNgo && !choosingOtherNgo ? "Next" : "Next: choose an NGO"}
 										</Button>
 									</div>
 								</Show>
@@ -302,14 +328,37 @@ const DonorRegistrationView = () => {
 										Send me donation requests and updates on WhatsApp (reply STOP anytime to stop)
 									</Checkbox>
 
-									<NgoPicker
-										latitude={formik.values.latitude}
-										longitude={formik.values.longitude}
-										city={formik.values.city}
-										area={formik.values.locationName}
-										value={formik.values.organisationId}
-										onChange={(id) => formik.setFieldValue("organisationId", id)}
-									/>
+									<Show IF={!!invitedNgo && !choosingOtherNgo}>
+										<div className="rounded-xl border-2 border-red-500 bg-red-50 p-4 flex items-center gap-4">
+											<NgoLogo name={invitedNgo?.name ?? null} logoUrl={invitedNgo?.logoUrl ?? null} size={56} />
+											<div className="min-w-0 flex-1">
+												<div className="text-xs font-semibold uppercase tracking-wider text-red-600">Invited you</div>
+												<div className="font-semibold text-gray-900 break-words">{invitedNgo?.name}</div>
+												{!!invitedNgo?.areas.length && <div className="text-sm text-gray-500 truncate">{invitedNgo.areas.join(" · ")}</div>}
+											</div>
+										</div>
+										<Button
+											type="link"
+											className="!px-0 !mt-2"
+											onClick={() => {
+												setChoosingOtherNgo(true);
+												void formik.setFieldValue("organisationId", "");
+											}}
+										>
+											Choose a different NGO instead
+										</Button>
+									</Show>
+
+									<Show IF={!invitedNgo || choosingOtherNgo}>
+										<NgoPicker
+											latitude={formik.values.latitude}
+											longitude={formik.values.longitude}
+											city={formik.values.city}
+											area={formik.values.locationName}
+											value={formik.values.organisationId}
+											onChange={(id) => formik.setFieldValue("organisationId", id)}
+										/>
+									</Show>
 									{getError("organisationId")}
 
 									<div className="mt-8 flex flex-col-reverse sm:flex-row justify-between gap-3">

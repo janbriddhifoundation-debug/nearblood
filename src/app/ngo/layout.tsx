@@ -20,6 +20,7 @@ import {
 	SettingOutlined,
 	CustomerServiceOutlined,
 	AuditOutlined,
+	ReadOutlined,
 } from "@ant-design/icons";
 
 export default function NgoLayout({children}: {children: React.ReactNode}) {
@@ -35,6 +36,11 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 			key: "/ngo/dashboard",
 			icon: <DashboardOutlined />,
 			label: "Dashboard",
+		},
+		{
+			key: "/ngo/guide",
+			icon: <ReadOutlined />,
+			label: "Guide",
 		},
 		{
 			key: "/ngo/requests",

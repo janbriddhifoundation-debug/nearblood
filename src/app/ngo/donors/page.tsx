@@ -8,6 +8,7 @@ import {PlusOutlined} from "@ant-design/icons";
 import NgoDonorsTable, {NgoDonorRecord} from "@/components/NgoDonorsTable";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
+import InviteDonorsCard from "@/components/Ngo/InviteDonorsCard";
 
 type TDonorStatus = NgoDonorRecord["status"];
 
@@ -52,6 +53,8 @@ const Page = () => {
 	return (
 		<div className="dashboard-page">
 			<PageHeader title="Donors" description={<>Manage your donors and review people who signed up to donate through your organisation.</>} />
+
+			<InviteDonorsCard />
 
 			<Tabs
 				activeKey={status}
