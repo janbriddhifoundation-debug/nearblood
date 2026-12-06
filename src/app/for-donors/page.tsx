@@ -6,16 +6,16 @@ import {DONOR_BENEFITS} from "@/components/Public/Benefits";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: "Become a blood donor",
+	title: "Become a Blood Donor",
 	description: "Register as a blood donor with a verified NGO near you. Get called only when your blood group is needed nearby, and receive a verifiable certificate for every donation.",
 	alternates: {canonical: "/for-donors"},
 };
 
 const STEPS = [
 	{title: "Sign in with Google", text: "Use your personal Google account. The same account can also request blood if you ever need it."},
-	{title: "Add your details", text: "Blood group, date of birth, phone number and the area you live in."},
-	{title: "Choose a nearby NGO", text: "Pick a verified NGO working near you. If there isn't one yet, tell an NGO you know about NearBlood."},
-	{title: "Get approved and help", text: "Your NGO approves you, then contacts you when someone nearby needs your blood group."},
+	{title: "Add Your Details", text: "Blood group, date of birth, phone number and the area you live in."},
+	{title: "Choose a Nearby NGO", text: "Pick a verified NGO working near you. If there isn't one yet, tell an NGO you know about NearBlood."},
+	{title: "Get Approved and Help", text: "Your NGO approves you, then contacts you when someone nearby needs your blood group."},
 ];
 
 const QUESTIONS = [
@@ -30,10 +30,10 @@ export default function ForDonorsPage() {
 		<PublicShell>
 			<JoinLanding
 				target="donor"
-				eyebrow="For donors"
+				eyebrow="For Donors"
 				title="Your blood can save a life near you"
 				description="Join a verified NGO in your area. They'll reach out only when someone nearby needs your blood group, and every donation earns a certificate anyone can verify."
-				cta="Register as a donor"
+				cta="Register as a Donor"
 				highlights={["Free and voluntary", "Your contact details stay private"]}
 				benefitsTitle="Why donate through NearBlood"
 				benefits={DONOR_BENEFITS}

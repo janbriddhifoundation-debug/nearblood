@@ -39,7 +39,7 @@ const DashboardShell: React.FC<DashboardShellProps> = ({areaLabel, items, userNa
 	const pathname = usePathname();
 	const [drawerOpen, setDrawerOpen] = useState(false);
 
-	const menuItems = useMemo<TMenuItem[]>(() => [...items, {type: "divider"}, {key: LOGOUT_KEY, icon: <LogoutOutlined />, label: "Log out", danger: true}], [items]);
+	const menuItems = useMemo<TMenuItem[]>(() => [...items, {type: "divider"}, {key: LOGOUT_KEY, icon: <LogoutOutlined />, label: "Log Out", danger: true}], [items]);
 	const selectedKey = findSelectedKey(items, pathname);
 
 	const handleMenuClick = ({key}: {key: string}) => {
@@ -53,7 +53,7 @@ const DashboardShell: React.FC<DashboardShellProps> = ({areaLabel, items, userNa
 
 	const brand = (
 		<div className="px-5 pt-5 pb-4">
-			<Link href="/" aria-label="NearBlood home">
+			<Link href="/" aria-label="NearBlood Home">
 				<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] h-auto" priority />
 			</Link>
 			<div className="mt-3 inline-flex max-w-full items-center rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
@@ -61,13 +61,13 @@ const DashboardShell: React.FC<DashboardShellProps> = ({areaLabel, items, userNa
 			</div>
 		</div>
 	);
-	const menu = <Menu mode="inline" className="!border-none !bg-transparent px-2" selectedKeys={selectedKey ? [selectedKey] : []} items={menuItems} onClick={handleMenuClick} />;
+	const menu = <Menu mode="inline" className="nb-side-menu !border-none !bg-transparent px-2 pb-4" selectedKeys={selectedKey ? [selectedKey] : []} items={menuItems} onClick={handleMenuClick} />;
 
 	const accountItems: MenuProps["items"] = [
 		{key: "name", label: <div className="font-medium text-ink max-w-[200px] truncate">{userName}</div>, disabled: true},
 		{type: "divider"},
-		{key: "/", icon: <HomeOutlined />, label: "NearBlood home page"},
-		{key: LOGOUT_KEY, icon: <LogoutOutlined />, label: "Log out", danger: true},
+		{key: "/", icon: <HomeOutlined />, label: "NearBlood Home Page"},
+		{key: LOGOUT_KEY, icon: <LogoutOutlined />, label: "Log Out", danger: true},
 	];
 
 	return (
@@ -85,15 +85,15 @@ const DashboardShell: React.FC<DashboardShellProps> = ({areaLabel, items, userNa
 			<Layout>
 				<Header className="!sticky top-0 z-20 !h-16 !leading-none !bg-white/95 backdrop-blur !px-4 sm:!px-6 flex items-center justify-between gap-3 border-b border-gray-200">
 					<div className="flex items-center gap-2 min-w-0">
-						<Button type="text" className="lg:!hidden" aria-label="Open menu" icon={<MenuOutlined className="text-lg" />} onClick={() => setDrawerOpen(true)} />
-						<Link href="/" className="lg:hidden" aria-label="NearBlood home">
+						<Button type="text" className="lg:!hidden" aria-label="Open Menu" icon={<MenuOutlined className="text-lg" />} onClick={() => setDrawerOpen(true)} />
+						<Link href="/" className="lg:hidden" aria-label="NearBlood Home">
 							<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[112px] h-auto" />
 						</Link>
 					</div>
 					<div className="flex items-center gap-2 sm:gap-4">
 						<NotificationBell />
 						<Dropdown trigger={["click"]} placement="bottomRight" menu={{items: accountItems, onClick: handleMenuClick}}>
-							<button type="button" className="flex items-center gap-2 rounded-full p-0.5 pr-1 sm:pr-3 hover:bg-gray-100 transition-colors cursor-pointer" aria-label="Account menu">
+							<button type="button" className="flex items-center gap-2 rounded-full p-0.5 pr-1 sm:pr-3 hover:bg-gray-100 transition-colors cursor-pointer" aria-label="Account Menu">
 								<Avatar size={36} icon={<UserOutlined />} src={userImage || undefined} alt={userName ?? "Account"} />
 								<span className="hidden sm:inline max-w-[160px] truncate text-sm font-medium text-ink">{userName}</span>
 							</button>

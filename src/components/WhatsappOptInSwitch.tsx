@@ -39,7 +39,7 @@ const WhatsappOptInSwitch = ({description}: {description: string}) => {
 					<div className="font-medium">WhatsApp updates</div>
 					<div className="text-sm text-gray-500">{description}</div>
 				</div>
-				<Switch checked={!!optIn} loading={optIn === null || saving} onChange={change} aria-label="WhatsApp updates" />
+				<Switch checked={!!optIn} loading={optIn === null || saving} onChange={change} aria-label="WhatsApp Updates" />
 			</div>
 		</Card>
 	);

@@ -34,9 +34,9 @@ type TBankAccount = {
 type TTerms = {currentVersion: string; platformFeePercent: number; isCurrent: boolean; acceptedAt: string | null};
 
 const STATUS_TAGS = {
-	PENDING: {label: "Waiting for verification", color: "gold"},
+	PENDING: {label: "Waiting for Verification", color: "gold"},
 	VERIFIED: {label: "Verified", color: "green"},
-	REJECTED: {label: "Needs changes", color: "red"},
+	REJECTED: {label: "Needs Changes", color: "red"},
 } as const;
 
 const EMPTY_FORM: TNgoBankAccount = {accountHolderName: "", accountNumber: "", confirmAccountNumber: "", ifsc: "", bankName: "", branchName: "", upiId: "", pan: "", reg80GNumber: "", reg80GValidTill: null, cancelledChequeFilekey: ""};
@@ -150,14 +150,14 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 							<CheckCircleOutlined /> Accepted version {terms.currentVersion} on {terms.acceptedAt ? dayjs(terms.acceptedAt).format("DD MMM YYYY") : "-"}
 						</span>
 						<Button size="small" onClick={() => setTermsOpen(true)}>
-							Read terms
+							Read Terms
 						</Button>
 					</div>
 				) : (
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<span className="text-gray-700">{terms?.acceptedAt ? "The terms have been updated. Please review and accept the new version." : "Please read and accept the NGO partner terms to receive donations."}</span>
 						<Button type="primary" onClick={() => setTermsOpen(true)}>
-							Review & accept
+							Review & Accept
 						</Button>
 					</div>
 				)}
@@ -188,8 +188,8 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 
 				{account && !editing ? (
 					<Descriptions column={{xs: 1, md: 2}} size="small">
-						<Descriptions.Item label="Account holder">{account.accountHolderName}</Descriptions.Item>
-						<Descriptions.Item label="Account number">•••• {account.accountNumberLast4}</Descriptions.Item>
+						<Descriptions.Item label="Account Holder">{account.accountHolderName}</Descriptions.Item>
+						<Descriptions.Item label="Account Number">•••• {account.accountNumberLast4}</Descriptions.Item>
 						<Descriptions.Item label="IFSC">{account.ifsc}</Descriptions.Item>
 						<Descriptions.Item label="Bank">
 							{account.bankName}
@@ -198,7 +198,7 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 						<Descriptions.Item label="PAN">{account.pan}</Descriptions.Item>
 						<Descriptions.Item label="UPI ID">{account.upiId ?? "-"}</Descriptions.Item>
 						<Descriptions.Item label="80G registration">{account.reg80GNumber ? `${account.reg80GNumber}${account.reg80GValidTill ? ` (valid till ${dayjs(account.reg80GValidTill).format("DD MMM YYYY")})` : ""}` : "-"}</Descriptions.Item>
-						<Descriptions.Item label="Cancelled cheque">
+						<Descriptions.Item label="Cancelled Cheque">
 							<a href={account.chequeUrl} target="_blank" rel="noopener noreferrer" className="!text-red-600">
 								View
 							</a>
@@ -266,7 +266,7 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 							<div className="md:col-span-2">
 								<label className="block font-medium mb-1 text-gray-600">Cancelled cheque or bank letter</label>
 								<Upload {...chequeUploadProps}>
-									<Button icon={<UploadOutlined />}>Choose file</Button>
+									<Button icon={<UploadOutlined />}>Choose File</Button>
 								</Upload>
 								<div className="text-xs text-gray-500 mt-1">A cancelled cheque or a bank letter showing the account name and number. {uploadHint("document")}.</div>
 								{getError("cancelledChequeFilekey")}
@@ -276,7 +276,7 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 									<Button onClick={() => setEditing(false)}>Cancel</Button>
 								</Show>
 								<Button type="primary" htmlType="submit" loading={formik.isSubmitting} disabled={!terms?.isCurrent}>
-									Submit for verification
+									Submit for Verification
 								</Button>
 							</div>
 						</fieldset>
@@ -285,7 +285,7 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 			</Card>
 
 			<Modal
-				title="NGO partner terms"
+				title="NGO Partner Terms"
 				open={termsOpen}
 				onCancel={() => setTermsOpen(false)}
 				width={720}
@@ -294,7 +294,7 @@ const NgoBankDetails = ({onStatusChange}: {onStatusChange?: () => void}) => {
 						<Button onClick={() => setTermsOpen(false)}>Close</Button>
 					) : (
 						<Button type="primary" loading={accepting} onClick={acceptTerms}>
-							I agree on behalf of my organisation
+							I Agree on Behalf of My Organisation
 						</Button>
 					)
 				}>

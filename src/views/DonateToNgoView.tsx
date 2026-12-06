@@ -195,7 +195,7 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 						<p className="mt-4 text-sm text-gray-500">Online donations to NGOs are coming soon. We&apos;ll let you know when you can thank them here.</p>
 						<Link href="/user/dashboard">
 							<Button type="primary" className="!mt-2">
-								Go to my dashboard
+								Go to My Dashboard
 							</Button>
 						</Link>
 					</Card>

@@ -28,7 +28,7 @@ const NgosSection: React.FC<NgosSectionProps> = ({leaderboard, nearby, locating,
 	return (
 		<section id="ngos" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<SectionHeading eyebrow="NGOs" title="Verified NGOs working near you" description="Every NGO on NearBlood is checked by our team before it can see requests or manage donors." />
+				<SectionHeading eyebrow="NGOs" title="Verified NGOs Working Near You" description="Every NGO on NearBlood is checked by our team before it can see requests or manage donors." />
 
 				<div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 					{/* Near you */}
@@ -87,8 +87,8 @@ const NgosSection: React.FC<NgosSectionProps> = ({leaderboard, nearby, locating,
 								value={period}
 								onChange={(value) => setPeriod(value as "thisMonth" | "allTime")}
 								options={[
-									{label: "This month", value: "thisMonth"},
-									{label: "All time", value: "allTime"},
+									{label: "This Month", value: "thisMonth"},
+									{label: "All Time", value: "allTime"},
 								]}
 							/>
 						</div>

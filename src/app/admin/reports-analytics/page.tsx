@@ -5,12 +5,13 @@ import axios from "axios";
 import dayjs from "dayjs";
 import type {Dayjs} from "dayjs";
 import {Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts";
-import {Button, Card, DatePicker, Spin, Table, message} from "antd";
+import {Button, Card, DatePicker, Spin, message} from "antd";
 import {BankOutlined, CalendarOutlined, CheckCircleOutlined, DownloadOutlined, FileTextOutlined, HeartOutlined, TeamOutlined} from "@ant-design/icons";
 import StatCard from "@/components/StatCard";
 import ChartCard, {CHART_AXIS_PROPS, CHART_COLORS} from "@/components/ChartCard";
 import {BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 const {RangePicker} = DatePicker;
 
@@ -26,9 +27,9 @@ type TReport = {
 };
 
 const STAGES = [
-	{key: "REQUEST_SENT", label: "Waiting for donors"},
-	{key: "DONORS_ASSIGNED", label: "Donors assigned"},
-	{key: "DONATION_PROOF_SUBMITTED", label: "Proof submitted"},
+	{key: "REQUEST_SENT", label: "Waiting for Donors"},
+	{key: "DONORS_ASSIGNED", label: "Donors Assigned"},
+	{key: "DONATION_PROOF_SUBMITTED", label: "Proof Submitted"},
 	{key: "REQUEST_CLOSED", label: "Closed"},
 ];
 
@@ -104,15 +105,15 @@ const Page = () => {
 
 			<Spin spinning={loading}>
 				<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-					<StatCard icon={<FileTextOutlined />} title="Blood requests" value={totals?.requests ?? 0} hint={`${totals?.requestsClosed ?? 0} closed`} />
-					<StatCard icon={<HeartOutlined />} title="Certified donations" value={totals?.donations ?? 0} />
-					<StatCard icon={<TeamOutlined />} title="New donors" value={totals?.newDonors ?? 0} />
-					<StatCard icon={<CalendarOutlined />} title="Camps held" value={totals?.camps ?? 0} hint={`${totals?.campDonors ?? 0} donors · ${totals?.campUnits ?? 0} units`} />
+					<StatCard icon={<FileTextOutlined />} title="Blood Requests" value={totals?.requests ?? 0} hint={`${totals?.requestsClosed ?? 0} closed`} />
+					<StatCard icon={<HeartOutlined />} title="Certified Donations" value={totals?.donations ?? 0} />
+					<StatCard icon={<TeamOutlined />} title="New Donors" value={totals?.newDonors ?? 0} />
+					<StatCard icon={<CalendarOutlined />} title="Camps Held" value={totals?.camps ?? 0} hint={`${totals?.campDonors ?? 0} donors · ${totals?.campUnits ?? 0} units`} />
 				</div>
 
 				<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 					<ChartCard
-						title="Blood requests per month"
+						title="Blood Requests per Month"
 						data={monthly}
 						rowKey="month"
 						columns={[
@@ -131,7 +132,7 @@ const Page = () => {
 					</ChartCard>
 
 					<ChartCard
-						title="Certified donations per month"
+						title="Certified Donations per Month"
 						subtitle="Revoked certificates are not counted"
 						data={monthly}
 						rowKey="month"
@@ -151,13 +152,13 @@ const Page = () => {
 					</ChartCard>
 
 					<ChartCard
-						title="New donors per month"
+						title="New Donors per Month"
 						subtitle="By how they joined"
 						data={monthly}
 						rowKey="month"
 						columns={[
 							{title: "Month", dataIndex: "label"},
-							{title: "Self sign-up", dataIndex: "selfSignups", align: "right"},
+							{title: "Self Sign-Up", dataIndex: "selfSignups", align: "right"},
 							{title: "Added by NGO", dataIndex: "ngoAdded", align: "right"},
 						]}>
 						<ResponsiveContainer width="100%" height="100%">
@@ -175,11 +176,11 @@ const Page = () => {
 					</ChartCard>
 
 					<ChartCard
-						title="Requests by blood group"
+						title="Requests by Blood Group"
 						data={bloodGroups}
 						rowKey="bloodGroup"
 						columns={[
-							{title: "Blood group", dataIndex: "bloodGroup"},
+							{title: "Blood Group", dataIndex: "bloodGroup"},
 							{title: "Requests", dataIndex: "count", align: "right"},
 						]}>
 						<ResponsiveContainer width="100%" height="100%">
@@ -197,7 +198,7 @@ const Page = () => {
 				<div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 					<div className="lg:col-span-2">
 						<ChartCard
-							title="Where requests stand"
+							title="Where Requests Stand"
 							subtitle="Current stage of requests raised in this period"
 							height={240}
 							data={stages}
@@ -226,7 +227,7 @@ const Page = () => {
 							</span>
 						}
 						extra={<span className="text-xs text-gray-500">{totals?.newNgos ?? 0} NGOs approved in this period</span>}>
-						<Table
+						<ResponsiveTable
 							rowKey="id"
 							size="small"
 							pagination={false}
@@ -234,9 +235,9 @@ const Page = () => {
 							locale={{emptyText: "No NGO served a request in this period"}}
 							columns={[
 								{title: "NGO", dataIndex: "name"},
-								{title: "Requests served", dataIndex: "requestsServed", align: "right", width: 140},
+								{title: "Requests Served", dataIndex: "requestsServed", align: "right", width: 140},
 								{
-									title: "Certified donations",
+									title: "Certified Donations",
 									dataIndex: "donations",
 									align: "right",
 									width: 160,
@@ -247,7 +248,7 @@ const Page = () => {
 										</span>
 									),
 								},
-								{title: "Active donors", dataIndex: "activeDonors", align: "right", width: 120},
+								{title: "Active Donors", dataIndex: "activeDonors", align: "right", width: 120},
 							]}
 						/>
 					</Card>

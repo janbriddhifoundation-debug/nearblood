@@ -3,13 +3,14 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Avatar, Button, Dropdown, Input, Modal, Select, Table, Tag, message} from "antd";
+import {Avatar, Button, Dropdown, Input, Modal, Select, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import type {MenuProps} from "antd";
 import {MoreOutlined} from "@ant-design/icons";
 import {DONOR_STATUS_LABELS} from "@/data/Donor";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 interface UserRecord {
 	id: string;
@@ -30,7 +31,7 @@ const ROLE_LABELS: Record<string, {label: string; color: string}> = {
 	ngo: {label: "NGO", color: "blue"},
 	user: {label: "Requester", color: "orange"},
 	donor: {label: "Donor", color: "red"},
-	none: {label: "No role yet", color: "default"},
+	none: {label: "No Role Yet", color: "default"},
 };
 
 type TUserAction = {status?: "active" | "suspended"; role?: "user" | "donor" | null};
@@ -91,15 +92,15 @@ const Page = () => {
 		const items: MenuProps["items"] = [];
 
 		if (record.status === "suspended") {
-			items.push({key: "activate", label: "Reactivate account", onClick: () => setPendingAction({user: record, action: {status: "active"}, title: `Reactivate ${record.email}?`})});
+			items.push({key: "activate", label: "Reactivate Account", onClick: () => setPendingAction({user: record, action: {status: "active"}, title: `Reactivate ${record.email}?`})});
 		} else {
-			items.push({key: "suspend", danger: true, label: "Suspend account", onClick: () => setPendingAction({user: record, action: {status: "suspended"}, title: `Suspend ${record.email}? They won't be able to use NearBlood.`})});
+			items.push({key: "suspend", danger: true, label: "Suspend Account", onClick: () => setPendingAction({user: record, action: {status: "suspended"}, title: `Suspend ${record.email}? They won't be able to use NearBlood.`})});
 		}
 
 		if (isPersonal && record.organisation === null) {
-			if (record.role !== "user") items.push({key: "to-user", label: "Make requester", onClick: () => setPendingAction({user: record, action: {role: "user"}, title: `Make ${record.email} a requester?`})});
-			if (record.role !== "donor") items.push({key: "to-donor", label: "Make donor", onClick: () => setPendingAction({user: record, action: {role: "donor"}, title: `Make ${record.email} a donor? They'll be asked to complete donor sign-up.`})});
-			if (record.role && !record.donor) items.push({key: "reset", label: "Clear role (choose again)", onClick: () => setPendingAction({user: record, action: {role: null}, title: `Clear ${record.email}'s role? They'll pick a role on next sign-in.`})});
+			if (record.role !== "user") items.push({key: "to-user", label: "Make Requester", onClick: () => setPendingAction({user: record, action: {role: "user"}, title: `Make ${record.email} a requester?`})});
+			if (record.role !== "donor") items.push({key: "to-donor", label: "Make Donor", onClick: () => setPendingAction({user: record, action: {role: "donor"}, title: `Make ${record.email} a donor? They'll be asked to complete donor sign-up.`})});
+			if (record.role && !record.donor) items.push({key: "reset", label: "Clear Role (Choose Again)", onClick: () => setPendingAction({user: record, action: {role: null}, title: `Clear ${record.email}'s role? They'll pick a role on next sign-in.`})});
 		}
 
 		return items;
@@ -130,7 +131,7 @@ const Page = () => {
 			},
 		},
 		{
-			title: "Linked to",
+			title: "Linked To",
 			key: "linked",
 			width: 230,
 			render: (_, record) => (
@@ -153,7 +154,7 @@ const Page = () => {
 					<span className="text-xs text-gray-400">Staff</span>
 				) : (
 					<Dropdown menu={{items: getActions(record)}} trigger={["click"]}>
-						<Button type="text" icon={<MoreOutlined />} aria-label="Account actions" />
+						<Button type="text" icon={<MoreOutlined />} aria-label="Account Actions" />
 					</Dropdown>
 				),
 		},
@@ -186,7 +187,7 @@ const Page = () => {
 				/>
 			</div>
 
-			<Table
+			<ResponsiveTable
 				rowKey="id"
 				columns={columns}
 				dataSource={users}

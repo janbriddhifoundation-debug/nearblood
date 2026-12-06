@@ -4,12 +4,13 @@ import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import type {Dayjs} from "dayjs";
-import {Button, DatePicker, Input, Modal, Select, Table, Tag, Tooltip, message} from "antd";
+import {Button, DatePicker, Input, Modal, Select, Tag, Tooltip, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {BankOutlined, ClockCircleOutlined, HeartOutlined, RollbackOutlined, WalletOutlined} from "@ant-design/icons";
 import StatCard from "@/components/StatCard";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TStatus = "PENDING" | "SUCCESS" | "FAILED" | "REFUNDED";
 
@@ -118,7 +119,7 @@ const DonationsPanel = () => {
 		{title: "Paid", dataIndex: "totalPaise", width: 105, render: rupees},
 		{title: "Donation", dataIndex: "amountPaise", width: 105, render: rupees},
 		{title: "Platform", dataIndex: "platformFeePaise", width: 100, render: rupees},
-		{title: "NGO share", dataIndex: "ngoAmountPaise", width: 105, render: rupees},
+		{title: "NGO Share", dataIndex: "ngoAmountPaise", width: 105, render: rupees},
 		{
 			title: "Gateway",
 			key: "gateway",
@@ -159,7 +160,7 @@ const DonationsPanel = () => {
 		<div>
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 				<StatCard icon={<HeartOutlined />} title="Collected" value={rupees(totals?.collectedPaise ?? 0)} hint={`${totals?.donationCount ?? 0} donations · ${rupees(totals?.processingChargesPaise ?? 0)} processing charges`} />
-				<StatCard icon={<WalletOutlined />} title="Platform earnings" value={rupees(totals?.platformFeePaise ?? 0)} hint={totals?.gatewayFeesPaise ? `Gateway fees recorded: ${rupees(totals.gatewayFeesPaise)}` : undefined} />
+				<StatCard icon={<WalletOutlined />} title="Platform Earnings" value={rupees(totals?.platformFeePaise ?? 0)} hint={totals?.gatewayFeesPaise ? `Gateway fees recorded: ${rupees(totals.gatewayFeesPaise)}` : undefined} />
 				<StatCard icon={<BankOutlined />} title="Paid to NGOs" value={rupees(totals?.paidOutPaise ?? 0)} />
 				<StatCard icon={<ClockCircleOutlined />} title="Owed to NGOs" value={rupees(totals?.duePaise ?? 0)} hint={totals?.refundedCount ? `${totals.refundedCount} refunded` : undefined} />
 			</div>
@@ -186,7 +187,7 @@ const DonationsPanel = () => {
 				/>
 			</div>
 
-			<Table rowKey="id" columns={columns} dataSource={donations} loading={loading} scroll={{x: 1350}} locale={{emptyText: "No donations yet"}} pagination={{current: page, pageSize: 10, total, onChange: setPage, showTotal: (count) => `Total ${count}`}} />
+			<ResponsiveTable rowKey="id" columns={columns} dataSource={donations} loading={loading} scroll={{x: 1350}} locale={{emptyText: "No donations yet"}} pagination={{current: page, pageSize: 10, total, onChange: setPage, showTotal: (count) => `Total ${count}`}} />
 
 			<Modal
 				title={`Refund ${refunding ? rupees(refunding.totalPaise) : ""} to ${refunding?.payerEmail ?? "the payer"}?`}

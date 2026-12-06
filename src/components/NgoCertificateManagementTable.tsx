@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Button, Space, Table, Tag } from "antd";
+import { Button, Space, Tag } from "antd";
 import dayjs from "dayjs";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 export type CertificateManagementRecord = {
   id: string;
@@ -47,7 +48,7 @@ function NgoCertificateManagementTable({
   onViewCertificateClick,
 }: Props) {
   return (
-    <Table
+    <ResponsiveTable
       rowKey="id"
       loading={loading}
       dataSource={requests}

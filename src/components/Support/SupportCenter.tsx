@@ -13,7 +13,7 @@ type TTicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 
 const STATUS_TAGS: Record<TTicketStatus, {label: string; color: string}> = {
 	OPEN: {label: "Open", color: "gold"},
-	IN_PROGRESS: {label: "In progress", color: "processing"},
+	IN_PROGRESS: {label: "In Progress", color: "processing"},
 	RESOLVED: {label: "Resolved", color: "success"},
 	CLOSED: {label: "Closed", color: "default"},
 };
@@ -146,7 +146,7 @@ const SupportCenter: React.FC<SupportCenterProps> = ({mode}) => {
 					<span className="font-semibold">{isAdmin ? "All tickets" : "Your tickets"}</span>
 					<Show IF={!isAdmin}>
 						<Button type="primary" size="small" icon={<PlusOutlined />} onClick={() => setNewTicketOpen(true)}>
-							New ticket
+							New Ticket
 						</Button>
 					</Show>
 				</div>
@@ -218,8 +218,8 @@ const SupportCenter: React.FC<SupportCenterProps> = ({mode}) => {
 								<Select size="small" className="w-[150px]" value={ticket?.status} onChange={handleStatusChange} options={(Object.keys(STATUS_TAGS) as TTicketStatus[]).map((status) => ({label: STATUS_TAGS[status].label, value: status}))} />
 							</Show>
 							<Show IF={!isAdmin && !!ticket && ticket.status !== "CLOSED"}>
-								<Popconfirm title="Close this ticket?" description="You can raise a new one any time." onConfirm={() => handleStatusChange("CLOSED")}>
-									<Button size="small">Close ticket</Button>
+								<Popconfirm title="Close This Ticket?" description="You can raise a new one any time." onConfirm={() => handleStatusChange("CLOSED")}>
+									<Button size="small">Close Ticket</Button>
 								</Popconfirm>
 							</Show>
 							<Show IF={!isAdmin && ticket?.status === "CLOSED"}>
@@ -263,7 +263,7 @@ const SupportCenter: React.FC<SupportCenterProps> = ({mode}) => {
 									}
 								}}
 							/>
-							<Button type="primary" icon={<SendOutlined />} loading={sending} disabled={!reply.trim()} onClick={handleSendReply} aria-label="Send reply" />
+							<Button type="primary" icon={<SendOutlined />} loading={sending} disabled={!reply.trim()} onClick={handleSendReply} aria-label="Send Reply" />
 						</div>
 					</Show>
 				</Spin>

@@ -4,6 +4,7 @@ import {notFound} from "next/navigation";
 import dayjs from "dayjs";
 import {CheckCircleFilled, EnvironmentOutlined, GlobalOutlined} from "@ant-design/icons";
 import PublicShell from "@/components/Public/PublicShell";
+import JoinLink, {JoinOnly} from "@/components/Public/JoinLink";
 import NgoLogo from "@/components/Home/NgoLogo";
 import CampsSection from "@/components/Home/CampsSection";
 import AreasMap from "@/components/Public/AreasMap";
@@ -28,7 +29,7 @@ async function loadNgo(id: string) {
 export async function generateMetadata({params}: PageProps): Promise<Metadata> {
 	const {id} = await params;
 	const ngo = await loadNgo(id);
-	if (!ngo) return {title: "NGO not found", robots: {index: false}};
+	if (!ngo) return {title: "NGO Not Found", robots: {index: false}};
 	const title = `${ngo.name}: blood donation NGO`;
 	const description = `${ngo.name} is a verified blood donation NGO on NearBlood${ngo.areas.length ? ` working in ${ngo.areas.slice(0, 3).join(", ")}` : ""}. See its donors, camps and how to donate blood with them.`;
 	return {
@@ -46,10 +47,10 @@ export default async function NgoProfilePage({params}: PageProps) {
 	if (!ngo) notFound();
 
 	const stats = [
-		{label: "Active donors", value: ngo.stats.activeDonors},
-		{label: "Requests served", value: ngo.stats.requestsServed},
-		{label: "Certified donations", value: ngo.stats.donations},
-		{label: "Camps held", value: ngo.stats.campsHeld},
+		{label: "Active Donors", value: ngo.stats.activeDonors},
+		{label: "Requests Served", value: ngo.stats.requestsServed},
+		{label: "Certified Donations", value: ngo.stats.donations},
+		{label: "Camps Held", value: ngo.stats.campsHeld},
 	];
 	const maxBloodGroup = Math.max(1, ...Object.values(ngo.bloodGroups));
 	const websiteUrl = ngo.website ? (ngo.website.startsWith("http") ? ngo.website : `https://${ngo.website}`) : null;
@@ -71,7 +72,16 @@ export default async function NgoProfilePage({params}: PageProps) {
 
 	return (
 		<PublicShell>
-			<JsonLd data={[ngoJsonLd, breadcrumbJsonLd([{name: "Home", path: "/"}, {name: "NGOs", path: "/ngos"}, {name: ngo.name ?? "NGO", path: `/ngos/${id}`}])]} />
+			<JsonLd
+				data={[
+					ngoJsonLd,
+					breadcrumbJsonLd([
+						{name: "Home", path: "/"},
+						{name: "NGOs", path: "/ngos"},
+						{name: ngo.name ?? "NGO", path: `/ngos/${id}`},
+					]),
+				]}
+			/>
 			{/* Header */}
 			<section className="bg-gray-50 border-b border-gray-100">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
@@ -92,11 +102,18 @@ export default async function NgoProfilePage({params}: PageProps) {
 							</div>
 						</div>
 						<div className="sm:ml-auto flex flex-wrap gap-3">
-							<Link href="/for-donors" className="inline-flex items-center rounded-lg !bg-brand px-5 py-3 font-semibold !text-white hover:!bg-brand-dark transition-colors">
-								Donate blood with us
-							</Link>
+							<JoinLink
+								target="donor"
+								href={`/join/${ngo.id}`}
+								label="Donate Blood with Us"
+								className="inline-flex items-center rounded-lg !bg-brand px-5 py-3 font-semibold !text-white hover:!bg-brand-dark transition-colors"
+							/>
 							{websiteUrl && (
-								<a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-gray-200 !bg-white px-5 py-3 font-semibold !text-ink hover:border-gray-300">
+								<a
+									href={websiteUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="inline-flex items-center gap-2 rounded-lg border border-gray-200 !bg-white px-5 py-3 font-semibold !text-ink hover:border-gray-300">
 									<GlobalOutlined /> Website
 								</a>
 							)}
@@ -143,7 +160,7 @@ export default async function NgoProfilePage({params}: PageProps) {
 					</div>
 
 					<div className="rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-6">
-						<h2 className="text-lg font-semibold text-ink mb-4">Donors by blood group</h2>
+						<h2 className="text-lg font-semibold text-ink mb-4">Donors by Blood Group</h2>
 						<ul className="space-y-2.5">
 							{BLOOD_GROUPS.map((group) => {
 								const count = ngo.bloodGroups[group] ?? 0;
@@ -165,16 +182,21 @@ export default async function NgoProfilePage({params}: PageProps) {
 
 			{ngo.upcomingCamps.length > 0 && <CampsSection camps={ngo.upcomingCamps} isNearby={false} />}
 
-			{/* Call to action */}
-			<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-				<div className="rounded-3xl bg-ink px-6 py-10 sm:px-12 text-center">
-					<h2 className="text-2xl sm:text-3xl font-bold text-white">Live near {ngo.areas[0] ?? ngo.name}?</h2>
-					<p className="mt-3 text-gray-300 max-w-xl mx-auto">Register as a donor and choose {ngo.name}. They&apos;ll reach out when someone nearby needs your blood group.</p>
-					<Link href="/for-donors" className="mt-6 inline-flex items-center rounded-lg !bg-brand px-6 py-3 font-semibold !text-white hover:!bg-brand-dark transition-colors">
-						Become a donor
-					</Link>
-				</div>
-			</section>
+			{/* Call to action (only for people who can still join as a donor) */}
+			<JoinOnly target="donor">
+				<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+					<div className="rounded-3xl bg-ink px-6 py-10 sm:px-12 text-center">
+						<h2 className="text-2xl sm:text-3xl font-bold text-white">Live near {ngo.areas[0] ?? ngo.name}?</h2>
+						<p className="mt-3 text-gray-300 max-w-xl mx-auto">Register as a donor and choose {ngo.name}. They&apos;ll reach out when someone nearby needs your blood group.</p>
+						<JoinLink
+							target="donor"
+							href={`/join/${ngo.id}`}
+							label="Become a Donor"
+							className="mt-6 inline-flex items-center rounded-lg !bg-brand px-6 py-3 font-semibold !text-white hover:!bg-brand-dark transition-colors"
+						/>
+					</div>
+				</section>
+			</JoinOnly>
 		</PublicShell>
 	);
 }

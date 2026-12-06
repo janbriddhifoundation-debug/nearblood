@@ -32,7 +32,7 @@ export default function ReviewerLoginPage() {
 					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[170px] h-auto" priority />
 				</Link>
 				<Card className="!rounded-2xl !border-gray-200">
-					<h1 className="text-xl font-semibold text-ink m-0">Reviewer sign-in</h1>
+					<h1 className="text-xl font-semibold text-ink m-0">Reviewer Sign-In</h1>
 					<p className="text-sm text-gray-500 mt-1 mb-6">For payment partners reviewing NearBlood. Everyone else, please sign in with Google from the home page.</p>
 					{error && <Alert type="error" showIcon message={error} className="!mb-4" />}
 					<Form layout="vertical" onFinish={submit} requiredMark={false}>
@@ -43,7 +43,7 @@ export default function ReviewerLoginPage() {
 							<Input.Password prefix={<LockOutlined className="text-gray-400" />} autoComplete="current-password" size="large" />
 						</Form.Item>
 						<Button type="primary" htmlType="submit" size="large" block loading={loading}>
-							Sign in
+							Sign In
 						</Button>
 					</Form>
 					<p className="text-xs text-gray-500 mt-6 mb-0">After signing in, open the demo request on the dashboard and choose <strong>Thank the NGO</strong> to reach the payment checkout.</p>

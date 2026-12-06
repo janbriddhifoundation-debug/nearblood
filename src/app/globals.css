@@ -84,6 +84,90 @@ h3 {
 .dashboard-page .ant-table-wrapper {
 	max-width: 100%;
 }
+.nb-table .ant-table-thead > tr > th {
+	white-space: nowrap;
+}
+
+/* Phones: components/ResponsiveTable.tsx shows each row as a card of "label  value" lines */
+@media (max-width: 767px) {
+	.nb-table-stacked .ant-table,
+	.nb-table-stacked .ant-table-container {
+		background: transparent !important;
+		border: 0 !important;
+	}
+	.nb-table-stacked .ant-table-thead,
+	.nb-table-stacked colgroup,
+	.nb-table-stacked .ant-table-measure-row {
+		display: none !important;
+	}
+	.nb-table-stacked table {
+		width: 100% !important;
+		min-width: 0 !important;
+		table-layout: auto !important;
+	}
+	.nb-table-stacked .ant-table-content,
+	.nb-table-stacked .ant-table-body {
+		overflow: visible !important;
+	}
+	.nb-table-stacked .ant-table-tbody > tr:not(.ant-table-placeholder) {
+		display: block;
+		margin-bottom: 12px;
+		padding: 6px 0;
+		background: #fff;
+		border: 1px solid #e5e7eb;
+		border-radius: 12px;
+	}
+	.nb-table-stacked .ant-table-tbody > tr > td {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 0;
+		padding: 7px 14px !important;
+		border: 0 !important;
+		text-align: right !important;
+		white-space: normal !important;
+		overflow-wrap: anywhere;
+		background: transparent !important;
+		position: static !important;
+	}
+	.nb-table-stacked .ant-table-tbody > tr > td::before {
+		content: attr(data-label);
+		flex: none;
+		max-width: 45%;
+		color: #6b7280;
+		font-size: 13px;
+		text-align: left;
+	}
+	.nb-table-stacked .ant-table-tbody > tr > td[data-label=""]::before {
+		display: none;
+	}
+	.nb-table-stacked .ant-table-tbody > tr > td > * {
+		min-width: 0;
+		max-width: 100%;
+	}
+	.nb-table-stacked .ant-table-tbody > tr > td.nb-cell-action {
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		margin-top: 4px;
+		padding-top: 10px !important;
+		border-top: 1px solid #f3f4f6 !important;
+	}
+	.nb-table-stacked .ant-table-tbody > tr.ant-table-placeholder > td {
+		display: table-cell;
+		text-align: center !important;
+	}
+	.nb-table-stacked .ant-table-tbody > tr > td .whitespace-nowrap {
+		white-space: normal;
+	}
+	.nb-table-stacked .ant-table-tbody > tr > td .truncate {
+		white-space: normal;
+		overflow: visible;
+	}
+	.nb-table-stacked .ant-table-pagination {
+		justify-content: center;
+	}
+}
 
 /* Map pins (components/Home/PresenceMap.tsx) */
 .nb-map {
@@ -137,4 +221,14 @@ h3 {
 	.nb-map-you__pulse {
 		animation: none;
 	}
+}
+
+/* Dashboard sidebar (components/DashboardShell.tsx): compact rows so every item, Log Out included, fits a 768px-high laptop screen */
+.nb-side-menu.ant-menu-inline > .ant-menu-item {
+	height: 40px;
+	line-height: 40px;
+	margin-block: 2px;
+}
+.nb-side-menu.ant-menu-inline > .ant-menu-item-divider {
+	margin-block: 6px;
 }

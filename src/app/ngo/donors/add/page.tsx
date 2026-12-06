@@ -92,7 +92,7 @@ const Page: React.FC = () => {
 	return (
 		<div className="dashboard-page">
 			<div className="px-8 py-6 bg-white rounded-lg shadow">
-				<h2 className="text-2xl font-bold">Add a new Donor</h2>
+				<h2 className="text-2xl font-bold">Add a New Donor</h2>
 				<p>Register new donors with NearBlood and strengthen your impact.</p>
 
 				<form onSubmit={formik.handleSubmit} className="space-y-6">

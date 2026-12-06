@@ -58,10 +58,10 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Blood requests" description={<>This page contains blood requests from your nearest locations. If you have donors available for the requested blood group, assign him & contact the requester!{" "}</>} />
+			<PageHeader title="Blood Requests" description="Blood requests from hospitals in the areas your NGO covers. If you have a donor with the needed blood group, assign them and contact the requester." />
 
 			<div className="flex flex-wrap gap-2 mb-6 items-center">
-				<Input placeholder="Search patient" value={searchValue} onChange={(e) => setSearchValue(e.target.value)} allowClear className="!w-[250px]" />
+				<Input placeholder="Search by patient name" value={searchValue} onChange={(e) => setSearchValue(e.target.value)} allowClear className="!w-full sm:!w-[280px]" />
 			</div>
 
 			<NgoRequestsTable

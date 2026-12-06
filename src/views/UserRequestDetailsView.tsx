@@ -1,9 +1,10 @@
 "use client";
 
 import Show from "@/components/Show";
+import UrgencyTag from "@/components/UrgencyTag";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
 import {LeftOutlined, UserOutlined, HeartOutlined} from "@ant-design/icons";
-import {Alert, Avatar, Badge, Button, Card, Divider, Image, Tag} from "antd";
+import {Alert, Avatar, Badge, Button, Card, Divider, Image} from "antd";
 import axios from "axios";
 import dayjs from "dayjs";
 import {useRouter} from "next/navigation";
@@ -109,7 +110,7 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 			</div>
 
 			<div className="mt-4">
-				<Box label="Urgency Level" value={<Tag color={requestData.urgency === "high" ? "red" : "orange"}>{requestData.urgency}</Tag>} />
+				<Box label="Urgency Level" value={<UrgencyTag urgency={requestData.urgency} />} />
 			</div>
 
 			<div className="mt-4">

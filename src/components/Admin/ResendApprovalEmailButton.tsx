@@ -27,8 +27,8 @@ const ResendApprovalEmailButton = ({ngoId}: {ngoId: string}) => {
 		<Button
 			icon={<MailOutlined />}
 			loading={sending}
-			onClick={() => modal.confirm({title: "Send the approval email again?", content: "The NGO's account email gets the \"Your organisation is approved\" message with a link to their dashboard.", okText: "Send email", onOk: resend})}>
-			Resend approval email
+			onClick={() => modal.confirm({title: "Send the Approval Email Again?", content: "The NGO's account email gets the \"Your organisation is approved\" message with a link to their dashboard.", okText: "Send Email", onOk: resend})}>
+			Resend Approval Email
 		</Button>
 	);
 };

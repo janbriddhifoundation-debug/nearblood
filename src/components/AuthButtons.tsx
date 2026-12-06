@@ -46,7 +46,7 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 
 			<Show IF={!session && status !== "loading"}>
 				<Button icon={<GoogleOutlined />} onClick={() => signIn("google")} type="primary" className={stacked ? "w-full !h-11" : ""}>
-					Sign in
+					Sign In
 				</Button>
 			</Show>
 
@@ -66,7 +66,7 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 							</Button>
 						</Link>
 						<Button icon={<LogoutOutlined />} onClick={() => signOut()} className="w-full">
-							Log out
+							Log Out
 						</Button>
 					</div>
 				) : (
@@ -84,11 +84,11 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 									{key: "who", label: <div className="max-w-[220px]"><div className="font-medium text-ink truncate">{session?.user?.name}</div><div className="text-xs text-gray-500 truncate">{session?.user?.email}</div></div>, disabled: true},
 									{type: "divider"},
 									{key: "dashboard", icon: <DashboardOutlined />, label: "Dashboard", disabled: !session?.user?.role},
-									{key: "logout", icon: <LogoutOutlined />, label: "Log out", danger: true},
+									{key: "logout", icon: <LogoutOutlined />, label: "Log Out", danger: true},
 								],
 								onClick: ({key}) => (key === "logout" ? signOut() : key === "dashboard" ? router.push(dashboardPath) : undefined),
 							}}>
-							<button type="button" className="flex items-center gap-1.5 rounded-full p-0.5 pr-2 hover:bg-gray-100 transition-colors cursor-pointer" aria-label="Account menu">
+							<button type="button" className="flex items-center gap-1.5 rounded-full p-0.5 pr-2 hover:bg-gray-100 transition-colors cursor-pointer" aria-label="Account Menu">
 								<Avatar size={34} src={session?.user?.image || undefined} icon={<UserOutlined />} />
 								<DownOutlined className="text-[10px] text-gray-500" />
 							</button>

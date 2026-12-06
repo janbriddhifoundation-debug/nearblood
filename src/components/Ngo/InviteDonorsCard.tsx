@@ -73,13 +73,13 @@ const InviteDonorsCard = () => {
 					<Input readOnly value={inviteUrl} onFocus={(e) => e.target.select()} className="!mb-3" />
 					<div className="flex flex-wrap gap-2">
 						<Button type="primary" icon={<CopyOutlined />} onClick={() => copy(inviteUrl, "Link copied")}>
-							Copy link
+							Copy Link
 						</Button>
 						<Button icon={<WhatsAppOutlined />} href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">
 							Share on WhatsApp
 						</Button>
 						<Button icon={<CopyOutlined />} onClick={() => copy(shareText, "Message copied")}>
-							Copy message
+							Copy Message
 						</Button>
 						{canShareNatively && (
 							<Button icon={<ShareAltOutlined />} onClick={shareNative}>
@@ -93,7 +93,7 @@ const InviteDonorsCard = () => {
 						<QRCodeCanvas value={inviteUrl} size={132} level="M" marginSize={1} />
 					</div>
 					<Button size="small" type="link" icon={<DownloadOutlined />} onClick={downloadQr}>
-						Download QR for posters
+						Download QR for Posters
 					</Button>
 				</div>
 			</div>

@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 const STEPS = [
 	{title: "Sign in with Google", text: "Use your organisation's Google account and choose “NGO” as your role."},
-	{title: "Tell us about your NGO", text: "Add your registration details, the areas you cover and a contact person."},
-	{title: "Get verified", text: "Our team checks your documents and emails you when you're approved."},
-	{title: "Start helping", text: "Add your donors, publish camps and respond to requests from your area."},
+	{title: "Tell Us About Your NGO", text: "Add your registration details, the areas you cover and a contact person."},
+	{title: "Get Verified", text: "Our team checks your documents and emails you when you're approved."},
+	{title: "Start Helping", text: "Add your donors, publish camps and respond to requests from your area."},
 ];
 
 const QUESTIONS = [
@@ -33,7 +33,7 @@ export default function ForNgosPage() {
 				eyebrow="For NGOs"
 				title="Run your blood donation work in one place"
 				description="NearBlood sends you the requests from your area, keeps your donor list organised, and gives every donation a certificate people can trust."
-				cta="Register your NGO"
+				cta="Register Your NGO"
 				highlights={["Free to join", "Every NGO verified by our team"]}
 				benefitsTitle="Everything your team needs"
 				benefits={NGO_BENEFITS}

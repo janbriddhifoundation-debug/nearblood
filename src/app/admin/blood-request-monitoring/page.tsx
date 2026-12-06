@@ -4,12 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { Button, Input, Select, Space, Table, Tag } from "antd";
+import { Button, Input, Select, Space, Tag } from "antd";
 
 import { SearchOutlined } from "@ant-design/icons";
 
 import axios from "axios";
 import PageHeader from "@/components/PageHeader";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 
 type BloodRequest = {
@@ -166,7 +167,7 @@ export default function BloodRequestMonitoringPage() {
     },
 
     {
-      title: "View more",
+      title: "Action",
       key: "viewMore",
 
       render: (_: unknown, record: BloodRequest) => (
@@ -187,7 +188,7 @@ export default function BloodRequestMonitoringPage() {
 
   return (
     <div className="dashboard-page">
-      <PageHeader title="Blood requests" description="Every blood request on the platform and where it stands: waiting for donors, donors assigned, or closed." />
+      <PageHeader title="Blood Requests" description="Every blood request on the platform and where it stands: waiting for donors, donors assigned, or closed." />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-3">
@@ -233,7 +234,7 @@ export default function BloodRequestMonitoringPage() {
         </div>
       </div>
 
-      <Table
+      <ResponsiveTable
         rowKey="id"
         scroll={{ x: 900 }}
         className="rounded-xl border border-gray-200 overflow-hidden"

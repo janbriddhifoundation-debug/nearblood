@@ -70,17 +70,17 @@ const Page = () => {
 		);
 	}
 
-	if (!receipt) return <Result status="404" title="Donation not found" />;
+	if (!receipt) return <Result status="404" title="Donation Not Found" />;
 
 	if (receipt.status === "FAILED") {
 		return (
 			<Result
 				status="error"
-				title="Payment not completed"
+				title="Payment Not Completed"
 				subTitle={`${receipt.failureReason ?? "The payment didn't go through."} No money was taken; if your bank shows a debit, it's reversed automatically within 5-7 working days.`}
 				extra={
 					<Link href={`/user/request/${receipt.requestId}/donate`}>
-						<Button type="primary">Try again</Button>
+						<Button type="primary">Try Again</Button>
 					</Link>
 				}
 			/>
@@ -91,11 +91,11 @@ const Page = () => {
 		return (
 			<Result
 				status="info"
-				title="Confirming your payment"
+				title="Confirming Your Payment"
 				subTitle="This usually takes a few seconds. If money was taken, this page will show your receipt once the bank confirms."
 				extra={
 					<Button icon={<ReloadOutlined />} onClick={load}>
-						Check again
+						Check Again
 					</Button>
 				}
 			/>
@@ -121,14 +121,14 @@ const Page = () => {
 					)}
 
 					<ReceiptRow label="Date" value={receipt.paidAt ? dayjs(receipt.paidAt).format("DD MMM YYYY, hh:mm A") : "-"} />
-					<ReceiptRow label="Donated to" value={receipt.organisation.name} />
-					<ReceiptRow label="For blood request" value={receipt.requestId} />
+					<ReceiptRow label="Donated To" value={receipt.organisation.name} />
+					<ReceiptRow label="For Blood Request" value={receipt.requestId} />
 					<ReceiptRow label="Donation" value={rupees(receipt.amountPaise)} />
-					<ReceiptRow label="Payment processing charge" value={rupees(receipt.processingFeePaise)} />
+					<ReceiptRow label="Payment Processing Charge" value={rupees(receipt.processingFeePaise)} />
 					<ReceiptRow label={<span className="font-semibold text-gray-900">Total paid</span>} value={<span className="font-semibold">{rupees(receipt.totalPaise)}</span>} />
-					<ReceiptRow label="Paid via" value={receipt.gatewayLabel} />
-					<ReceiptRow label="Payment reference" value={<span className="font-mono text-xs">{receipt.gatewayPaymentId ?? "-"}</span>} />
-					{receipt.message && <ReceiptRow label="Your message" value={`"${receipt.message}"`} />}
+					<ReceiptRow label="Paid Via" value={receipt.gatewayLabel} />
+					<ReceiptRow label="Payment Reference" value={<span className="font-mono text-xs">{receipt.gatewayPaymentId ?? "-"}</span>} />
+					{receipt.message && <ReceiptRow label="Your Message" value={`"${receipt.message}"`} />}
 
 					<p className="text-xs text-gray-500 mt-4">
 						This is a payment receipt from NearBlood, not a tax receipt.
@@ -141,7 +141,7 @@ const Page = () => {
 						Print / save as PDF
 					</Button>
 					<Link href="/user/donations">
-						<Button>All donations</Button>
+						<Button>All Donations</Button>
 					</Link>
 				</div>
 			</div>

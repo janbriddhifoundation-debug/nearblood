@@ -8,7 +8,7 @@ import {HOME_FAQS} from "@/data/Faqs";
 const FaqSection = () => (
 	<section id="faq" className="py-14 sm:py-20 scroll-mt-16">
 		<div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-			<SectionHeading eyebrow="FAQ" title="Questions people ask us" />
+			<SectionHeading eyebrow="FAQ" title="Questions People Ask Us" />
 			<Collapse
 				accordion
 				size="large"

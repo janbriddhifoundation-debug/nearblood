@@ -169,7 +169,7 @@ const NgoUploadProofView = () => {
         </h1>
 
         <h3 className="text-black/45">
-          Upload donation proof for the assigned request
+          Upload Donation Proof for the Assigned Request
         </h3>
       </div>
 

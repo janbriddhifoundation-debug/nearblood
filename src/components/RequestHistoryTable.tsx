@@ -1,9 +1,10 @@
 "use client";
 import React from "react";
-import {Button, Table, Tag} from "antd";
+import {Button, Tag} from "antd";
 import {useRouter} from "next/navigation";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
 import {CaretRightOutlined} from "@ant-design/icons";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 interface RequestHistoryTableProps {
 	requests: IBloodRequest[];
@@ -142,7 +143,7 @@ const RequestHistoryTable: React.FC<RequestHistoryTableProps> = ({requests, load
 			{/* desktop view */}
 			<div className="hidden lg:block w-full overflow-x-auto rounded-lg shadow-sm border border-gray-200">
 				<div className="min-w-[700px] lg:min-w-full">
-					<Table rowKey="id" columns={columns} dataSource={requests} loading={loading} bordered pagination={requests.length > 10 ? {pageSize: 10} : false} className="text-sm lg:text-base" />
+					<ResponsiveTable rowKey="id" columns={columns} dataSource={requests} loading={loading} bordered pagination={requests.length > 10 ? {pageSize: 10} : false} className="text-sm lg:text-base" />
 				</div>
 			</div>
 

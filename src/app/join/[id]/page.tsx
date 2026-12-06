@@ -24,7 +24,7 @@ async function loadNgo(id: string) {
 export async function generateMetadata({params}: PageProps): Promise<Metadata> {
 	const {id} = await params;
 	const ngo = await loadNgo(id);
-	if (!ngo) return {title: "NGO not found", robots: {index: false}};
+	if (!ngo) return {title: "NGO Not Found", robots: {index: false}};
 	const title = `Become a blood donor with ${ngo.name}`;
 	const description = `${ngo.name} invites you to join as a blood donor on NearBlood. They contact you only when someone nearby needs your blood group.`;
 	// Invite links are shared, not searched for: the NGO profile is the page search engines should show
@@ -33,8 +33,8 @@ export async function generateMetadata({params}: PageProps): Promise<Metadata> {
 
 const STEPS = [
 	{title: "Sign in with Google", text: "Choose \"Donor\" when we ask what you'd like to do."},
-	{title: "Add your details", text: "Blood group, phone and your area. It takes about two minutes."},
-	{title: "Get approved", text: "The NGO checks your details and adds you to its donor list."},
+	{title: "Add Your Details", text: "Blood group, phone and your area. It takes about two minutes."},
+	{title: "Get Approved", text: "The NGO checks your details and adds you to its donor list."},
 ];
 
 export default async function JoinNgoPage({params}: PageProps) {
@@ -90,7 +90,7 @@ export default async function JoinNgoPage({params}: PageProps) {
 					</div>
 
 					<div className="lg:sticky lg:top-24">
-						<BenefitPanel title="What you get as a donor" benefits={DONOR_BENEFITS.slice(0, 5)} footer="Donation is always voluntary. You can pause or leave at any time." />
+						<BenefitPanel title="What You Get as a Donor" benefits={DONOR_BENEFITS.slice(0, 5)} footer="Donation is always voluntary. You can pause or leave at any time." />
 					</div>
 				</div>
 			</section>

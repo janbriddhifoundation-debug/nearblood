@@ -171,7 +171,7 @@ const DonorRegistrationView = () => {
 
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 					<Card className="lg:col-span-2 !rounded-xl !shadow-lg">
-						<h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">Become a blood donor</h1>
+						<h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">Become a Blood Donor</h1>
 						<p className="text-gray-600 mt-1 mb-6">
 							{invitedNgo && !choosingOtherNgo
 								? `You're joining ${invitedNgo.name}. Add your details and they will reach out when someone nearby needs your blood group.`
@@ -192,7 +192,7 @@ const DonorRegistrationView = () => {
 											certificates. If this isn&apos;t you, please contact that NGO.
 										</p>
 										<Button type="primary" icon={<LinkOutlined />} loading={claiming} onClick={handleClaim}>
-											Link my donor profile
+											Link My Donor Profile
 										</Button>
 									</div>
 								}
@@ -210,7 +210,7 @@ const DonorRegistrationView = () => {
 								/>
 							</Show>
 
-							<Steps current={step} className="!mb-8" items={[{title: "Your details"}, {title: invitedNgo && !choosingOtherNgo ? "Confirm your NGO" : "Choose an NGO"}]} />
+							<Steps current={step} className="!mb-8" items={[{title: "Your Details"}, {title: invitedNgo && !choosingOtherNgo ? "Confirm your NGO" : "Choose an NGO"}]} />
 
 							<form onSubmit={formik.handleSubmit}>
 								<Show IF={step === 0}>
@@ -345,7 +345,7 @@ const DonorRegistrationView = () => {
 												void formik.setFieldValue("organisationId", "");
 											}}
 										>
-											Choose a different NGO instead
+											Choose a Different NGO Instead
 										</Button>
 									</Show>
 
@@ -374,7 +374,7 @@ const DonorRegistrationView = () => {
 						</Show>
 					</Card>
 					<div className="lg:sticky lg:top-6">
-						<BenefitPanel title="What you get as a donor" benefits={DONOR_BENEFITS.slice(0, 6)} footer="Donation is always voluntary. You can pause or leave at any time." />
+						<BenefitPanel title="What You Get as a Donor" benefits={DONOR_BENEFITS.slice(0, 6)} footer="Donation is always voluntary. You can pause or leave at any time." />
 					</div>
 				</div>
 			</div>

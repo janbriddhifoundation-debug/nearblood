@@ -20,14 +20,14 @@ const SECTIONS: TSection[] = [
 	{
 		id: "start",
 		icon: <RocketOutlined />,
-		title: "Getting started",
+		title: "Getting Started",
 		intro: "A few minutes of setup makes everything else work better.",
 		steps: [
 			<>Open <strong>Profile &amp; settings</strong>, upload your logo and check your contact details and <strong>service regions</strong>. Blood requests and nearby donors are matched to these regions; to change them, raise a ticket from Support &amp; helpdesk.</>,
 			<>Add your <strong>bank account</strong> under Donations &amp; payouts if you want to receive donations (see &ldquo;Receiving funds&rdquo; below).</>,
 			<>Add the donors you already work with, and share your invite link so new donors can join you.</>,
 		],
-		link: {href: "/ngo/profile-settings", label: "Open Profile & settings"},
+		link: {href: "/ngo/profile-settings", label: "Open Profile & Settings"},
 	},
 	{
 		id: "donors",
@@ -45,25 +45,25 @@ const SECTIONS: TSection[] = [
 	{
 		id: "requests",
 		icon: <FileTextOutlined />,
-		title: "Blood requests",
+		title: "Blood Requests",
 		intro: "Requests from hospitals in the areas you cover come straight to you.",
 		steps: [
 			<>Open <strong>Blood requests</strong> to see requests near you with the blood group, units, hospital and date needed.</>,
 			<>If you have suitable donors, <strong>assign</strong> them to the request and contact the requester. Donors with a NearBlood login are notified too.</>,
 			<>Act quickly: patients usually need blood within hours.</>,
 		],
-		link: {href: "/ngo/requests", label: "Go to Blood requests"},
+		link: {href: "/ngo/requests", label: "Go to Blood Requests"},
 	},
 	{
 		id: "verification",
 		icon: <AuditOutlined />,
-		title: "Donation proof and verification",
+		title: "Donation Proof and Verification",
 		intro: "Proof closes the request and earns your donors their certificates.",
 		steps: [
 			<>After the donation, the family uploads proof (for example the blood bank slip). You can also upload it yourself from <strong>Donation verification</strong>.</>,
 			<>Our team checks the proof. Once it is approved, the request is closed and your donors&apos; certificates are issued.</>,
 		],
-		link: {href: "/ngo/donation-verification", label: "Go to Donation verification"},
+		link: {href: "/ngo/donation-verification", label: "Go to Donation Verification"},
 	},
 	{
 		id: "certificates",
@@ -79,14 +79,14 @@ const SECTIONS: TSection[] = [
 	{
 		id: "camps",
 		icon: <CalendarOutlined />,
-		title: "Blood donation camps",
+		title: "Blood Donation Camps",
 		intro: "Publish camps and let nearby donors RSVP.",
 		steps: [
 			<>Create a camp with the date, time, venue and how many donors you need.</>,
 			<>Donors near the venue see it on NearBlood and RSVP in one tap. They get a reminder the day before.</>,
 			<>After the camp, record the units collected so they count in your impact numbers.</>,
 		],
-		link: {href: "/ngo/blood-donation-events", label: "Go to Blood donation events"},
+		link: {href: "/ngo/blood-donation-events", label: "Go to Blood Donation Events"},
 	},
 	{
 		id: "communication",
@@ -99,7 +99,7 @@ const SECTIONS: TSection[] = [
 	{
 		id: "reports",
 		icon: <BarChartOutlined />,
-		title: "Reports, analytics and impact",
+		title: "Reports, Analytics and Impact",
 		intro: "Numbers for your team, your donors and your annual report.",
 		steps: [
 			<><strong>Reports &amp; analytics</strong> shows donor assignments with filters, and you can export the data.</>,
@@ -110,10 +110,10 @@ const SECTIONS: TSection[] = [
 ];
 
 const FUNDS_STEPS = [
-	{title: "You help fulfil a request", text: "Your donors give blood for a patient through a request on NearBlood."},
-	{title: "We ask the family to thank you", text: "Once the request is closed, we invite the family to make a thank-you donation to your NGO, on your behalf."},
-	{title: "The donation is added to your account", text: "When they pay, the amount is added to your NGO's balance under Donations & payouts. We keep a small platform fee to run NearBlood."},
-	{title: "We pay it to your bank", text: "Your balance is transferred to your verified bank account. Every payout is listed with its bank reference."},
+	{title: "You Help Fulfil a Request", text: "Your donors give blood for a patient through a request on NearBlood."},
+	{title: "We Ask the Family to Thank You", text: "Once the request is closed, we invite the family to make a thank-you donation to your NGO, on your behalf."},
+	{title: "The Donation Is Added to Your Account", text: "When they pay, the amount is added to your NGO's balance under Donations & payouts. We keep a small platform fee to run NearBlood."},
+	{title: "We Pay It to Your Bank", text: "Your balance is transferred to your verified bank account. Every payout is listed with its bank reference."},
 ];
 
 export default function NgoGuidePage() {
@@ -122,8 +122,8 @@ export default function NgoGuidePage() {
 			<PageHeader title="Guide" description={<>Everything your NGO can do on NearBlood, and how to use it.</>} />
 
 			{/* Jump links */}
-			<nav aria-label="Guide sections" className="flex flex-wrap gap-2 mb-8">
-				{[...SECTIONS.slice(0, 2), {id: "funds", title: "Receiving funds"}, ...SECTIONS.slice(2), {id: "help", title: "Getting help"}].map((section) => (
+			<nav aria-label="Guide Sections" className="flex flex-wrap gap-2 mb-8">
+				{[...SECTIONS.slice(0, 2), {id: "funds", title: "Receiving Funds"}, ...SECTIONS.slice(2), {id: "help", title: "Getting Help"}].map((section) => (
 					<a key={section.id} href={`#${section.id}`} className="text-sm px-3 py-1.5 rounded-full border border-gray-200 !bg-white !text-gray-700 hover:!border-red-300 hover:!text-brand">
 						{section.title}
 					</a>
@@ -142,7 +142,7 @@ export default function NgoGuidePage() {
 							<WalletOutlined />
 						</span>
 						<div>
-							<h2 className="text-xl font-semibold text-gray-900 !m-0">Receiving funds</h2>
+							<h2 className="text-xl font-semibold text-gray-900 !m-0">Receiving Funds</h2>
 							<p className="text-sm text-gray-600 !m-0">How your NGO receives donations through NearBlood.</p>
 						</div>
 					</div>
@@ -167,7 +167,7 @@ export default function NgoGuidePage() {
 							<li>You&apos;re notified for every donation, and each one is listed with the request it came from.</li>
 						</ul>
 						<Link href="/ngo/donations" className="inline-block mt-3 text-sm font-medium">
-							Go to Donations &amp; payouts →
+							Go to Donations &amp; Payouts →
 						</Link>
 					</div>
 				</section>
@@ -181,13 +181,13 @@ export default function NgoGuidePage() {
 						<span className="h-11 w-11 rounded-xl bg-red-50 !text-brand flex items-center justify-center text-lg">
 							<CustomerServiceOutlined />
 						</span>
-						<h2 className="text-xl font-semibold text-gray-900 !m-0">Getting help</h2>
+						<h2 className="text-xl font-semibold text-gray-900 !m-0">Getting Help</h2>
 					</div>
 					<p className="mt-4 text-gray-600">
 						Stuck or found a problem? Raise a ticket from <strong>Support &amp; helpdesk</strong> and our team will reply there. NearBlood is free for NGOs.
 					</p>
 					<Link href="/ngo/support-helpdesk" className="text-sm font-medium">
-						Go to Support &amp; helpdesk →
+						Go to Support &amp; Helpdesk →
 					</Link>
 				</section>
 			</div>

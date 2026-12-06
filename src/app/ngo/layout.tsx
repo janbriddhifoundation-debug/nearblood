@@ -45,7 +45,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/ngo/requests",
 			icon: <FileTextOutlined />,
-			label: "Blood requests",
+			label: "Blood Requests",
 		},
 		{
 			key: "/ngo/donors",
@@ -55,7 +55,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/ngo/donation-verification",
 			icon: <AuditOutlined />,
-			label: "Donation verification",
+			label: "Donation Verification",
 		},
 		{
 			key: "/ngo/certificate-management",
@@ -65,17 +65,17 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/ngo/blood-donation-events",
 			icon: <CalendarOutlined />,
-			label: "Blood donation events",
+			label: "Blood Donation Events",
 		},
 		{
 			key: "/ngo/reports-analytics",
 			icon: <BarChartOutlined />,
-			label: "Reports & analytics",
+			label: "Reports & Analytics",
 		},
 		{
 			key: "/ngo/donations",
 			icon: <WalletOutlined />,
-			label: "Donations & payouts",
+			label: "Donations & Payouts",
 		},
 		{
 			key: "/ngo/impact-dashboard",
@@ -90,12 +90,12 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/ngo/profile-settings",
 			icon: <SettingOutlined />,
-			label: "Profile & settings",
+			label: "Profile & Settings",
 		},
 		{
 			key: "/ngo/support-helpdesk",
 			icon: <CustomerServiceOutlined />,
-			label: "Support & helpdesk",
+			label: "Support & Helpdesk",
 		},
 	];
 

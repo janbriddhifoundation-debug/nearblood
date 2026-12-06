@@ -34,11 +34,11 @@ const EmailSettings = () => {
 				message="Sending from noreply@nearblood.com"
 				description="Use any SMTP service (Amazon SES, Zoho Mail, Resend, Brevo). Add the SPF and DKIM records it gives you to nearblood.com's DNS, otherwise emails land in spam."
 			/>
-			<Card className="!rounded-xl" title={<span className="flex items-center gap-2">Email (SMTP) {config?.enabled ? <Tag color="green">On</Tag> : <Tag>Off</Tag>}</span>} extra={config && <Switch checked={config.enabled} onChange={(enabled) => updateConfig({enabled})} aria-label="Enable email" />}>
+			<Card className="!rounded-xl" title={<span className="flex items-center gap-2">Email (SMTP) {config?.enabled ? <Tag color="green">On</Tag> : <Tag>Off</Tag>}</span>} extra={config && <Switch checked={config.enabled} onChange={(enabled) => updateConfig({enabled})} aria-label="Enable Email" />}>
 				<Spin spinning={loading}>
 					{config && (
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-							<SettingField label="SMTP host">
+							<SettingField label="SMTP Host">
 								<Input value={config.host} onChange={(e) => updateConfig({host: e.target.value})} placeholder="email-smtp.ap-south-1.amazonaws.com" />
 							</SettingField>
 							<SettingField label="Port" hint="587 (STARTTLS) or 465 (SSL)">
@@ -51,24 +51,24 @@ const EmailSettings = () => {
 								<Input value={config.username} onChange={(e) => updateConfig({username: e.target.value})} autoComplete="off" />
 							</SettingField>
 							<SecretField label="Password" isSet={!!secretsSet.password} value={newSecrets.password ?? ""} onChange={(value) => setSecret("password", value)} />
-							<SettingField label="From name">
+							<SettingField label="From Name">
 								<Input value={config.fromName} onChange={(e) => updateConfig({fromName: e.target.value})} />
 							</SettingField>
-							<SettingField label="From email">
+							<SettingField label="From Email">
 								<Input value={config.fromEmail} onChange={(e) => updateConfig({fromEmail: e.target.value})} />
 							</SettingField>
-							<SettingField label="Reply-to (optional)" hint="Where replies go, e.g. your support inbox">
+							<SettingField label="Reply-To (Optional)" hint="Where replies go, e.g. your support inbox">
 								<Input value={config.replyTo} onChange={(e) => updateConfig({replyTo: e.target.value})} placeholder="support@nearblood.com" />
 							</SettingField>
 							<div className="md:col-span-2 flex flex-wrap justify-between gap-3 pt-2 border-t border-gray-100">
 								<Space.Compact>
 									<Input value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="Send a test to..." className="!w-[260px]" />
 									<Button icon={<SendOutlined />} loading={testing} disabled={!testTo} onClick={sendTest}>
-										Send test
+										Send Test
 									</Button>
 								</Space.Compact>
 								<Button type="primary" loading={saving} onClick={save}>
-									Save email settings
+									Save Email Settings
 								</Button>
 							</div>
 						</div>

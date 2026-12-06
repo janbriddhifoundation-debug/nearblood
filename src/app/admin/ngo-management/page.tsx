@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Table, Button, Tag, Input, Select, Empty, Tooltip } from "antd";
+import { Button, Tag, Input, Select, Empty, Tooltip } from "antd";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
@@ -9,6 +9,7 @@ import dayjs from "dayjs";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { IOrganisation } from "@/types/organisationTypes";
 import PageHeader from "@/components/PageHeader";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -187,7 +188,7 @@ const Page: React.FC = () => {
       align: "center",
       fixed: "right",
       render: (_: unknown, record: IOrganisation) => (
-        <Tooltip title="Open details, documents and approval">
+        <Tooltip title="Open Details, Documents and Approval">
           <Button
             size="small"
             icon={<InfoCircleOutlined />}
@@ -240,7 +241,7 @@ const Page: React.FC = () => {
         </div>
       </div>
 
-      <Table
+      <ResponsiveTable
         rowKey="key"
         columns={columns}
         scroll={{ x: 960 }}

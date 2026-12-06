@@ -6,6 +6,54 @@ import {useRouter} from "next/navigation";
 import {message} from "antd";
 import {getDashboardPath, isPersonalRole} from "@/utils/roleRoutes";
 
+export type TJoinTarget = "donor" | "ngo" | "user";
+
+// What a join CTA should say for the signed-in person. hidden = the action doesn't apply to this account;
+// isDefault = nothing account-specific to say, so callers may keep their own signed-out wording.
+export type TJoinCta = {label: string; text?: string; hidden: boolean; isDefault?: boolean};
+
+const SIGNED_OUT: Record<TJoinTarget, TJoinCta> = {
+	donor: {label: "Register as a Donor", text: "Join a verified NGO near you. They call only when your group is needed.", hidden: false, isDefault: true},
+	ngo: {label: "Register Your NGO", text: "Get requests from your area, manage donors and run camps.", hidden: false, isDefault: true},
+	user: {label: "Request Blood", text: "For a patient in hospital. Verified NGOs near the hospital find donors.", hidden: false, isDefault: true},
+};
+
+// Role-aware labels for the public "Register as a donor" / "Register your NGO" CTAs
+export function useJoinCta() {
+	const {data: session, status} = useSession();
+	const user = session?.user;
+
+	return useCallback(
+		(target: TJoinTarget): TJoinCta => {
+			const base = SIGNED_OUT[target];
+			if (status !== "authenticated" || !user?.role) return base;
+			const role = user.role;
+
+			if (target === "user") return isPersonalRole(role) ? base : {...base, hidden: true};
+
+			if (target === "donor") {
+				if (!isPersonalRole(role)) return {...base, hidden: true};
+				switch (user.donorStatus) {
+					case "APPROVED":
+						return {label: "Go to Donor Dashboard", text: "See requests, your donations and certificates.", hidden: false};
+					case "PENDING":
+						return {label: "View Donor Application", text: "Your NGO is reviewing your details. Check the status here.", hidden: false};
+					case "REJECTED":
+						return {label: "Apply Again as a Donor", text: "Update your details or choose another NGO.", hidden: false};
+					default:
+						return {label: "Complete Donor Registration", text: "Finish your donor profile and choose an NGO near you.", hidden: false};
+				}
+			}
+
+			if (role !== "ngo") return {...base, hidden: true};
+			if (user.isApprovedNgo) return {label: "Go to NGO Dashboard", text: "Requests, donors, camps and certificates in one place.", hidden: false};
+			// organisationId is only set after approval, so a pending NGO looks the same as one still registering
+			return {label: "Check NGO Application", text: "Finish your registration or see its approval status.", hidden: false};
+		},
+		[status, user?.role, user?.donorStatus, user?.isApprovedNgo],
+	);
+}
+
 // Public CTAs ("Become a donor", "Register NGO"): signs in if needed (preselecting the role),
 // then sends the person to the right place for the account they already have.
 export function useJoinAs() {
@@ -13,7 +61,7 @@ export function useJoinAs() {
 	const router = useRouter();
 
 	return useCallback(
-		(target: "donor" | "ngo" | "user") => {
+		(target: TJoinTarget) => {
 			if (status !== "authenticated") {
 				signIn("google", {callbackUrl: `/?intent=${target}`});
 				return;

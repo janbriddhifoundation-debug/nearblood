@@ -5,10 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import {MailOutlined, PhoneOutlined} from "@ant-design/icons";
 import {BRAND_ASSETS} from "@/data/Brand";
-import {useJoinAs} from "@/hooks/useJoinAs";
+import {useJoinAs, useJoinCta} from "@/hooks/useJoinAs";
 
 const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; supportPhone: string}) => {
 	const joinAs = useJoinAs();
+	const joinCta = useJoinCta();
+	const donorCta = joinCta("donor");
+	const ngoCta = joinCta("ngo");
 	const year = new Date().getFullYear();
 
 	const linkClass = "text-sm !text-gray-400 hover:!text-white transition-colors text-left";
@@ -20,21 +23,28 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 					<div className="lg:col-span-1">
 						<Image src={BRAND_ASSETS.logoOnDark} alt="NearBlood" width={411} height={100} className="w-[160px] h-auto" />
 						<p className="mt-4 text-sm leading-relaxed">Connecting patients with verified NGOs and blood donors near them. Every drop traceable, every donor recognised.</p>
+						<p className="mt-4 text-sm text-gray-300">
+							An Initiative of <span className="font-semibold text-white">Jan Briddhi Foundation</span>
+						</p>
 					</div>
 
 					<div>
-						<div className="font-semibold text-white mb-4">Get involved</div>
+						<div className="font-semibold text-white mb-4">Get Involved</div>
 						<ul className="space-y-3">
-							<li>
-								<button type="button" className={linkClass} onClick={() => joinAs("donor")}>
-									Register as a donor
-								</button>
-							</li>
-							<li>
-								<button type="button" className={linkClass} onClick={() => joinAs("ngo")}>
-									Register your NGO
-								</button>
-							</li>
+							{!donorCta.hidden && (
+								<li>
+									<button type="button" className={`${linkClass} cursor-pointer`} onClick={() => joinAs("donor")}>
+										{donorCta.label}
+									</button>
+								</li>
+							)}
+							{!ngoCta.hidden && (
+								<li>
+									<button type="button" className={`${linkClass} cursor-pointer`} onClick={() => joinAs("ngo")}>
+										{ngoCta.label}
+									</button>
+								</li>
+							)}
 							<li>
 								<Link href="/ngos" className={linkClass}>
 									Find an NGO
@@ -58,12 +68,12 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 							</li>
 							<li>
 								<Link href="/for-donors" className={linkClass}>
-									For donors
+									For Donors
 								</Link>
 							</li>
 							<li>
 								<Link href="/#verify" className={linkClass}>
-									Verify a certificate
+									Verify a Certificate
 								</Link>
 							</li>
 							<li>
@@ -91,25 +101,25 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 									</a>
 								</li>
 							)}
-							<li className="text-gray-500">Signed-in users can raise a ticket from Help &amp; support.</li>
+							<li className="text-gray-500">Signed-in users can raise a ticket from Help &amp; Support.</li>
 						</ul>
 					</div>
 				</div>
 
 				<div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 text-xs text-gray-500">
-					<span>© {year} NearBlood. All rights reserved.</span>
+					<span>© {year} NearBlood. All Rights Reserved.</span>
 					<span className="flex flex-wrap gap-x-5 gap-y-1">
 						<Link href="/privacy" className="!text-gray-500 hover:!text-white">
-							Privacy policy
+							Privacy Policy
 						</Link>
 						<Link href="/terms" className="!text-gray-500 hover:!text-white">
-							Terms of use
+							Terms of Use
 						</Link>
 						<Link href="/refund-policy" className="!text-gray-500 hover:!text-white">
-							Refund policy
+							Refund Policy
 						</Link>
 						<Link href="/contact" className="!text-gray-500 hover:!text-white">
-							Contact us
+							Contact Us
 						</Link>
 					</span>
 				</div>

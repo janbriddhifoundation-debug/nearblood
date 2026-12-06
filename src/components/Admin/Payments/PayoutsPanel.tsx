@@ -3,10 +3,11 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Alert, Button, Card, DatePicker, Descriptions, Input, Modal, Table, Tag, message} from "antd";
+import {Alert, Button, Card, DatePicker, Descriptions, Input, Modal, Tag, message} from "antd";
 import {SendOutlined} from "@ant-design/icons";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TBalance = {
 	organisationId: string;
@@ -86,7 +87,7 @@ const PayoutsPanel = () => {
 	return (
 		<div className="space-y-6">
 			<Card className="!rounded-xl" title="Owed to NGOs">
-				<Table
+				<ResponsiveTable
 					rowKey="organisationId"
 					loading={loading}
 					dataSource={balances}
@@ -97,12 +98,12 @@ const PayoutsPanel = () => {
 						{title: "NGO", key: "ngo", render: (_, row) => row.organisation?.name ?? row.organisationId},
 						{title: "Owed", dataIndex: "duePaise", width: 140, render: (value: number) => <span className="font-semibold">{rupees(value)}</span>},
 						{title: "Donations", dataIndex: "donationCount", width: 100},
-						{title: "Oldest unpaid", dataIndex: "oldestPaidAt", width: 140, render: (value: string | null) => (value ? dayjs(value).format("DD MMM YYYY") : "-")},
+						{title: "Oldest Unpaid", dataIndex: "oldestPaidAt", width: 140, render: (value: string | null) => (value ? dayjs(value).format("DD MMM YYYY") : "-")},
 						{
 							title: "Bank",
 							key: "bank",
 							width: 160,
-							render: (_, row) => (row.organisation?.BankAccount?.status === "VERIFIED" ? <Tag color="green">Verified ••••{row.organisation.BankAccount.accountNumberLast4}</Tag> : <Tag color="gold">Not verified</Tag>),
+							render: (_, row) => (row.organisation?.BankAccount?.status === "VERIFIED" ? <Tag color="green">Verified ••••{row.organisation.BankAccount.accountNumberLast4}</Tag> : <Tag color="gold">Not Verified</Tag>),
 						},
 						{
 							title: "",
@@ -110,7 +111,7 @@ const PayoutsPanel = () => {
 							width: 150,
 							render: (_, row) => (
 								<Button size="small" type="primary" icon={<SendOutlined />} disabled={row.organisation?.BankAccount?.status !== "VERIFIED"} onClick={() => openPayout(row)}>
-									Record payout
+									Record Payout
 								</Button>
 							),
 						},
@@ -118,8 +119,8 @@ const PayoutsPanel = () => {
 				/>
 			</Card>
 
-			<Card className="!rounded-xl" title="Payout history">
-				<Table
+			<Card className="!rounded-xl" title="Payout History">
+				<ResponsiveTable
 					rowKey="id"
 					loading={loading}
 					dataSource={payouts}
@@ -127,7 +128,7 @@ const PayoutsPanel = () => {
 					scroll={{x: 800}}
 					locale={{emptyText: "No payouts yet"}}
 					columns={[
-						{title: "Paid on", dataIndex: "paidOn", width: 120, render: (value: string) => dayjs(value).format("DD MMM YYYY")},
+						{title: "Paid On", dataIndex: "paidOn", width: 120, render: (value: string) => dayjs(value).format("DD MMM YYYY")},
 						{title: "NGO", key: "ngo", render: (_, row) => row.Organisation.name},
 						{title: "Amount", dataIndex: "amountPaise", width: 130, render: rupees},
 						{title: "UTR", dataIndex: "utr", width: 180},
@@ -137,13 +138,13 @@ const PayoutsPanel = () => {
 				/>
 			</Card>
 
-			<Modal title={`Pay ${paying ? rupees(paying.duePaise) : ""} to ${paying?.organisation?.name ?? ""}`} open={!!paying} okText="Record payout" confirmLoading={saving} okButtonProps={{disabled: form.utr.trim().length < 6}} onOk={recordPayout} onCancel={() => setPaying(null)}>
+			<Modal title={`Pay ${paying ? rupees(paying.duePaise) : ""} to ${paying?.organisation?.name ?? ""}`} open={!!paying} okText="Record Payout" confirmLoading={saving} okButtonProps={{disabled: form.utr.trim().length < 6}} onOk={recordPayout} onCancel={() => setPaying(null)}>
 				<div className="space-y-4">
 					<Alert type="info" showIcon message="1. Send the money from NearBlood's bank account (NEFT/IMPS/RTGS). 2. Enter the bank's transfer reference (UTR) here." />
 					{bank && (
 						<Descriptions column={1} size="small" bordered>
-							<Descriptions.Item label="Account holder">{bank.accountHolderName}</Descriptions.Item>
-							<Descriptions.Item label="Account number">
+							<Descriptions.Item label="Account Holder">{bank.accountHolderName}</Descriptions.Item>
+							<Descriptions.Item label="Account Number">
 								<span className="font-mono">{accountNumber ?? "Loading..."}</span>
 							</Descriptions.Item>
 							<Descriptions.Item label="IFSC">{bank.ifsc}</Descriptions.Item>

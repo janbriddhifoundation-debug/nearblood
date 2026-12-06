@@ -2,6 +2,7 @@ import {Avatar, Divider, Modal} from "antd";
 import React from "react";
 import dayjs from "dayjs";
 import Show from "./Show";
+import UrgencyTag from "./UrgencyTag";
 import {UserOutlined} from "@ant-design/icons";
 
 type Donor = {
@@ -38,12 +39,6 @@ type RequestDetailsModalProps = {
 };
 
 const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({data, isModalOpen, handleCancel}) => {
-	const urgencyColor = {
-		high: "text-red-500",
-		medium: "text-yellow-400",
-		low: "text-green-500",
-	};
-
 	return (
 		<Modal title={`${data?.id}`} footer={null} closable open={isModalOpen} onCancel={handleCancel} width={800}>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-8 !pt-10 mb-10">
@@ -70,7 +65,9 @@ const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({data, isModalO
 					</div>
 					<div>
 						<span className="text-gray-500">Urgency:</span>
-						<span className={`ml-2 font-semibold text-gray-400 ${urgencyColor[(data?.urgency as keyof typeof urgencyColor) ?? 'low']}`}>{data?.urgency}</span>
+						<span className="ml-2">
+							<UrgencyTag urgency={data?.urgency} />
+						</span>
 					</div>
 					<div>
 						<span className="text-gray-500">Relation:</span>

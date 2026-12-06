@@ -249,13 +249,13 @@ const Page: React.FC = () => {
 							<Row gutter={[16, 12]}>
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Registration certificate"
+										label="Registration Certificate"
 										extra={`Registration certificate of your NGO, trust, society or club. ${uploadHint("document")}.`}
 										help={getError("regCertFilename") ? (formik.errors.regCertFilename as string) : undefined}
 										validateStatus={getError("regCertFilename") ? "error" : undefined}>
 										<Upload {...regCertificateUploadProps} className="!w-full">
 											<Button className="w-full" icon={<UploadOutlined />}>
-												Choose file
+												Choose File
 											</Button>
 										</Upload>
 									</Form.Item>
@@ -316,12 +316,12 @@ const Page: React.FC = () => {
 							<Row gutter={[16, 12]}>
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Contact person's government ID"
+										label="Contact Person's Government ID"
 										extra={`Aadhaar, PAN, Voter ID, Passport or Driving Licence. ${uploadHint("document")}.`}
 										help={getError("govtIdFilename") ? (formik.errors.govtIdFilename as string) : undefined}
 										validateStatus={getError("govtIdFilename") ? "error" : undefined}>
 										<Upload {...govtIdUploadProps}>
-											<Button icon={<UploadOutlined />}>Choose file</Button>
+											<Button icon={<UploadOutlined />}>Choose File</Button>
 										</Upload>
 									</Form.Item>
 								</Col>
@@ -363,7 +363,7 @@ const Page: React.FC = () => {
 						</Form>
 					</Card>
 					<div className="lg:sticky lg:top-6">
-						<BenefitPanel title="Why NGOs use NearBlood" benefits={NGO_BENEFITS.slice(0, 6)} footer="Free to register. Your documents are only used to verify your NGO." />
+						<BenefitPanel title="Why NGOs Use NearBlood" benefits={NGO_BENEFITS.slice(0, 6)} footer="Free to register. Your documents are only used to verify your NGO." />
 					</div>
 				</div>
 
@@ -373,7 +373,7 @@ const Page: React.FC = () => {
 				</div>
 
 				<Modal
-					title="NGO partner terms"
+					title="NGO Partner Terms"
 					open={termsOpen}
 					onCancel={() => setTermsOpen(false)}
 					width={720}
@@ -384,7 +384,7 @@ const Page: React.FC = () => {
 								formik.setFieldValue("termsAccepted", true);
 								setTermsOpen(false);
 							}}>
-							I agree
+							I Agree
 						</Button>
 					}>
 					{terms && <NgoTermsContent platformFeePercent={terms.platformFeePercent} version={terms.currentVersion} />}

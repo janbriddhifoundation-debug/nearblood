@@ -3,31 +3,35 @@
 import React from "react";
 import {ArrowRightOutlined, BankOutlined, HeartOutlined, MedicineBoxOutlined} from "@ant-design/icons";
 import SectionHeading from "./SectionHeading";
-import {useJoinAs} from "@/hooks/useJoinAs";
+import {useJoinAs, useJoinCta} from "@/hooks/useJoinAs";
 
 const HowItWorksSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 	const joinAs = useJoinAs();
+	const joinCta = useJoinCta();
+	const requester = joinCta("user");
+	const donor = joinCta("donor");
+	const ngo = joinCta("ngo");
 
 	const journeys = [
 		{
 			icon: <MedicineBoxOutlined />,
-			title: "Need blood",
+			title: "Need Blood",
 			steps: ["Raise a request with the blood group, hospital and date", "Verified NGOs near the hospital find matching donors", "Upload proof after the donation and thank the NGO"],
-			cta: requestsEnabled ? "Request blood" : "Opening soon",
+			cta: requester.hidden ? null : requestsEnabled ? "Request Blood" : "Opening Soon",
 			onClick: () => requestsEnabled && joinAs("user"),
 		},
 		{
 			icon: <HeartOutlined />,
-			title: "Want to donate",
+			title: "Want to Donate",
 			steps: ["Sign up and choose an NGO working in your area", "Get a call or WhatsApp when your blood group is needed", "Donate, then get a certificate anyone can verify"],
-			cta: "Register as a donor",
+			cta: donor.hidden ? null : donor.label,
 			onClick: () => joinAs("donor"),
 		},
 		{
 			icon: <BankOutlined />,
 			title: "Run an NGO",
 			steps: ["Register your organisation and the areas you cover", "See requests near you and assign your donors", "Run camps, issue certificates and receive donations"],
-			cta: "Register NGO",
+			cta: ngo.hidden ? null : ngo.label,
 			onClick: () => joinAs("ngo"),
 		},
 	];
@@ -35,7 +39,7 @@ const HowItWorksSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 	return (
 		<section id="how-it-works" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<SectionHeading eyebrow="How it works" title="One platform for patients, donors and NGOs" description="Blood requests reach the NGOs closest to the hospital, and they call on donors who have chosen to help." />
+				<SectionHeading eyebrow="How It Works" title="One Platform for Patients, Donors and NGOs" description="Blood requests reach the NGOs closest to the hospital, and they call on donors who have chosen to help." />
 
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 					{journeys.map((journey) => (
@@ -50,9 +54,11 @@ const HowItWorksSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 									</li>
 								))}
 							</ol>
-							<button type="button" onClick={journey.onClick} className="inline-flex items-center gap-2 font-semibold text-brand hover:text-brand-dark self-start">
-								{journey.cta} <ArrowRightOutlined />
-							</button>
+							{journey.cta && (
+								<button type="button" onClick={journey.onClick} className="inline-flex items-center gap-2 font-semibold text-brand hover:text-brand-dark self-start cursor-pointer">
+									{journey.cta} <ArrowRightOutlined />
+								</button>
+							)}
 						</div>
 					))}
 				</div>

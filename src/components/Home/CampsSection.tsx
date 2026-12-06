@@ -10,6 +10,7 @@ import {CalendarOutlined, CheckOutlined, EnvironmentOutlined, StarFilled} from "
 import SectionHeading from "./SectionHeading";
 import NgoLogo from "./NgoLogo";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import {useJoinCta} from "@/hooks/useJoinAs";
 import {isPersonalRole} from "@/utils/roleRoutes";
 
 export type THomeCamp = {
@@ -75,12 +76,14 @@ function useCampRsvp() {
 
 const CampsSection = ({camps, isNearby}: {camps: THomeCamp[]; isNearby: boolean}) => {
 	const {rsvp, savingId, registered} = useCampRsvp();
+	// NGO and admin accounts can't RSVP, so they just see the camp details
+	const canRsvp = !useJoinCta()("donor").hidden;
 
 	return (
 		<section id="camps" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading
-					eyebrow="Blood donation camps"
+					eyebrow="Blood Donation Camps"
 					title={isNearby ? "Upcoming camps near you" : "Upcoming blood donation camps"}
 					description="Organised by verified NGOs. RSVP so the organisers know how many donors to expect."
 				/>
@@ -141,12 +144,28 @@ const CampsSection = ({camps, isNearby}: {camps: THomeCamp[]; isNearby: boolean}
 											<div className="text-xs text-gray-500 mb-1">
 												{camp.registeredDonors} registered{camp.donorsRequired ? ` of ${camp.donorsRequired} needed` : ""}
 											</div>
-											{camp.donorsRequired ? <Progress percent={Math.min(100, Math.round((camp.registeredDonors / camp.donorsRequired) * 100))} showInfo={false} size="small" strokeColor="#E11D2E" /> : null}
+											{camp.donorsRequired ? (
+												<Progress
+													percent={Math.min(100, Math.round((camp.registeredDonors / camp.donorsRequired) * 100))}
+													showInfo={false}
+													size="small"
+													strokeColor="#E11D2E"
+												/>
+											) : null}
 										</div>
 
-										<Button type={isRegistered ? "default" : "primary"} block className="!mt-4 !h-10 !font-semibold" icon={isRegistered ? <CheckOutlined /> : undefined} loading={savingId === camp.id} disabled={isRegistered} onClick={() => rsvp(camp)}>
-											{isRegistered ? "You're going" : "RSVP"}
-										</Button>
+										{canRsvp && (
+											<Button
+												type={isRegistered ? "default" : "primary"}
+												block
+												className="!mt-4 !h-10 !font-semibold"
+												icon={isRegistered ? <CheckOutlined /> : undefined}
+												loading={savingId === camp.id}
+												disabled={isRegistered}
+												onClick={() => rsvp(camp)}>
+												{isRegistered ? "You're Going" : "RSVP"}
+											</Button>
+										)}
 									</div>
 								</article>
 							);

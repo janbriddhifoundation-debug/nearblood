@@ -4,8 +4,9 @@ import React, {useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import Link from "next/link";
-import {Card, Table, Tag, message} from "antd";
+import {Card, Tag, message} from "antd";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TDonationRow = {
 	id: string;
@@ -19,7 +20,7 @@ type TDonationRow = {
 	Organisation: {name: string | null};
 };
 
-const STATUS_TAGS = {SUCCESS: {label: "Paid", color: "green"}, REFUNDED: {label: "Refunded", color: "gold"}, FAILED: {label: "Not completed", color: "default"}} as const;
+const STATUS_TAGS = {SUCCESS: {label: "Paid", color: "green"}, REFUNDED: {label: "Refunded", color: "gold"}, FAILED: {label: "Not Completed", color: "default"}} as const;
 
 const Page = () => {
 	const [loading, setLoading] = useState(true);
@@ -39,7 +40,7 @@ const Page = () => {
 			<div className="text-sm text-gray-600 mb-8">Thank-you donations you made to NGOs that fulfilled your requests.</div>
 
 			<Card className="!rounded-xl">
-				<Table
+				<ResponsiveTable
 					rowKey="id"
 					loading={loading}
 					dataSource={donations}

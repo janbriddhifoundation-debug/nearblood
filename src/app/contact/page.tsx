@@ -6,7 +6,7 @@ import PageHero from "@/components/Public/PageHero";
 import {OPERATOR} from "@/data/Operator";
 
 export const metadata: Metadata = {
-	title: "Contact us",
+	title: "Contact Us",
 	description: `Contact the NearBlood team at ${OPERATOR.name}: email, phone and address for support, partnerships and payment questions.`,
 	alternates: {canonical: "/contact"},
 };
@@ -20,7 +20,7 @@ const CHANNELS = [
 export default function ContactPage() {
 	return (
 		<PublicShell>
-			<PageHero eyebrow="Contact" title="We're here to help" description={`NearBlood is an initiative of ${OPERATOR.name}, ${OPERATOR.description}. Write or call us about requests, donations, payments or partnerships.`} />
+			<PageHero eyebrow="Contact" title="We're Here to Help" description={`NearBlood is an initiative of ${OPERATOR.name}, ${OPERATOR.description}. Write or call us about requests, donations, payments or partnerships.`} />
 
 			<section className="py-14 sm:py-20">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -48,7 +48,7 @@ export default function ContactPage() {
 						<p className="mt-2 text-gray-600">Raise a ticket from <strong>Help &amp; support</strong> in your dashboard. You can follow the replies there, and we&apos;ll notify you when we answer.</p>
 					</div>
 					<div className="rounded-2xl bg-gray-50 border border-gray-100 p-6">
-						<h2 className="text-lg font-semibold text-ink">Payments and refunds</h2>
+						<h2 className="text-lg font-semibold text-ink">Payments and Refunds</h2>
 						<p className="mt-2 text-gray-600">
 							For a donation you made on NearBlood, email us with the payment ID from your receipt. See our{" "}
 							<Link href="/refund-policy" className="font-medium">

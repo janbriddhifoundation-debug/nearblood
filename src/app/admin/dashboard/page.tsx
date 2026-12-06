@@ -65,10 +65,10 @@ export default function AdminDashboardPage() {
 	const firstName = user?.name?.split(" ")[0];
 	const queueItems: TQueueItem[] = data
 		? ([
-				data.ngos && {key: "ngos", icon: <TeamOutlined />, label: "NGOs waiting for approval", count: data.ngos.pending, href: "/admin/ngo-management?status=pending"},
-				data.queue.bankAccounts !== null && {key: "bank", icon: <BankOutlined />, label: "NGO bank accounts to verify", count: data.queue.bankAccounts, href: "/admin/payments"},
-				data.queue.proofs !== null && {key: "proofs", icon: <FileSearchOutlined />, label: "Donation proofs to review", count: data.queue.proofs, href: "/admin/proof-verification"},
-				data.queue.tickets !== null && {key: "tickets", icon: <CustomerServiceOutlined />, label: "Open support tickets", count: data.queue.tickets, href: "/admin/support-grievance"},
+				data.ngos && {key: "ngos", icon: <TeamOutlined />, label: "NGOs Waiting for Approval", count: data.ngos.pending, href: "/admin/ngo-management?status=pending"},
+				data.queue.bankAccounts !== null && {key: "bank", icon: <BankOutlined />, label: "NGO Bank Accounts to Verify", count: data.queue.bankAccounts, href: "/admin/payments"},
+				data.queue.proofs !== null && {key: "proofs", icon: <FileSearchOutlined />, label: "Donation Proofs to Review", count: data.queue.proofs, href: "/admin/proof-verification"},
+				data.queue.tickets !== null && {key: "tickets", icon: <CustomerServiceOutlined />, label: "Open Support Tickets", count: data.queue.tickets, href: "/admin/support-grievance"},
 			] as (TQueueItem | false | null)[]).filter((item): item is TQueueItem => !!item)
 		: [];
 	const waiting = queueItems.reduce((sum, item) => sum + item.count, 0);
@@ -94,12 +94,12 @@ export default function AdminDashboardPage() {
 								<StatCard icon={<TeamOutlined />} title="Verified NGOs" value={data.ngos?.approved ?? 0} hint={`${data.ngos?.pending ?? 0} waiting for approval`} href="/admin/ngo-management" />
 							</Show>
 							<Show IF={!!data.people}>
-								<StatCard icon={<HeartOutlined />} title="Active donors" value={data.people?.donors ?? 0} hint={`${data.people?.pendingDonors ?? 0} waiting for their NGO · ${data.people?.users ?? 0} accounts`} href="/admin/donor-donation-oversight" />
+								<StatCard icon={<HeartOutlined />} title="Active Donors" value={data.people?.donors ?? 0} hint={`${data.people?.pendingDonors ?? 0} waiting for their NGO · ${data.people?.users ?? 0} accounts`} href="/admin/donor-donation-oversight" />
 							</Show>
 							<Show IF={!!data.requests}>
 								<StatCard
 									icon={<FileSearchOutlined />}
-									title="Open blood requests"
+									title="Open Blood Requests"
 									value={(data.requests?.open ?? 0) + (data.requests?.ongoing ?? 0)}
 									hint={`${data.requests?.closed ?? 0} fulfilled so far`}
 									href="/admin/blood-request-monitoring"
@@ -109,7 +109,7 @@ export default function AdminDashboardPage() {
 								<StatCard icon={<WalletOutlined />} title="Donations to NGOs" value={rupees(data.money?.totalPaise ?? 0)} hint={`${rupees(data.money?.monthPaise ?? 0)} this month · ${data.money?.count ?? 0} payments`} href="/admin/payments" />
 							</Show>
 							<Show IF={!data.money && !!data.people}>
-								<StatCard icon={<SafetyCertificateOutlined />} title="Certificates issued" value={data.people?.certificates ?? 0} href="/admin/certificates-branding" />
+								<StatCard icon={<SafetyCertificateOutlined />} title="Certificates Issued" value={data.people?.certificates ?? 0} href="/admin/certificates-branding" />
 							</Show>
 						</div>
 
@@ -117,7 +117,7 @@ export default function AdminDashboardPage() {
 							{/* What's waiting */}
 							<section className="lg:col-span-2 rounded-xl border border-gray-200 bg-white">
 								<div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
-									<h2 className="text-base font-semibold text-ink m-0">Needs your attention</h2>
+									<h2 className="text-base font-semibold text-ink m-0">Needs Your Attention</h2>
 									<span className="text-sm text-gray-500">{waiting ? `${waiting} item${waiting === 1 ? "" : "s"}` : "All clear"}</span>
 								</div>
 
@@ -158,11 +158,11 @@ export default function AdminDashboardPage() {
 							<div className="space-y-6">
 								<Show IF={!!data.requests}>
 									<section className="rounded-xl border border-gray-200 bg-white p-5">
-										<h2 className="text-base font-semibold text-ink m-0 mb-4">Blood requests</h2>
+										<h2 className="text-base font-semibold text-ink m-0 mb-4">Blood Requests</h2>
 										{[
-											{label: "Waiting for donors", value: data.requests?.open ?? 0},
-											{label: "Donors assigned", value: data.requests?.ongoing ?? 0},
-											{label: "Proof uploaded", value: data.requests?.awaitingClose ?? 0},
+											{label: "Waiting for Donors", value: data.requests?.open ?? 0},
+											{label: "Donors Assigned", value: data.requests?.ongoing ?? 0},
+											{label: "Proof Uploaded", value: data.requests?.awaitingClose ?? 0},
 											{label: "Closed", value: data.requests?.closed ?? 0},
 										].map((row) => (
 											<div key={row.label} className="flex items-center justify-between py-2 text-sm border-b last:border-0 border-gray-100">
@@ -201,7 +201,7 @@ export default function AdminDashboardPage() {
 										<HistoryOutlined /> Recent activity
 									</h2>
 									<Link href="/admin/logs" className="text-sm">
-										View all
+										View All
 									</Link>
 								</div>
 								{data.activity?.length ? (

@@ -1,9 +1,9 @@
 "use client";
 
+import PageHeader from "@/components/PageHeader";
 import React, {useState} from "react";
 import styled from "styled-components";
-import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Typography, Checkbox} from "antd";
-import {Droplets} from "@/components/Icons";
+import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Checkbox} from "antd";
 import ApprovalWaitingModal from "@/components/ApprovalWaitingModal";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
 import axios from "axios";
@@ -12,7 +12,6 @@ import {useRouter} from "next/navigation";
 
 const {Option} = Select;
 const {TextArea} = Input;
-const {Title} = Typography;
 
 const StyledForm = styled(Form)`
 	.ant-form-item-explain-error {
@@ -72,31 +71,13 @@ const UserRequestView = () => {
 
 	return (
 		<>
-			<div style={{background: "#fff", padding: 24}}>
-				<div className="mb-12">
-					<h1 className="text-[#383435] flex items-center text-xl font-semibold">
-						<Droplets className="w-8 h-8 mr-2 -ml-2 -mb-1" stroke="red" />
-						<span>
-							You need <span className="text-red-600 ml-1">blood</span> urgently?
-						</span>
-					</h1>
-					<h3 className="text-black/45 ml-[34px]">We are with you!</h3>
-				</div>
-
-				<Title level={4}>Patient Information</Title>
-				<hr
-					style={{
-						height: "1px",
-						backgroundColor: "#d9d9d9",
-						border: "none",
-						marginBottom: "24px",
-						marginTop: "8px",
-					}}
-				/>
+			<PageHeader title="Request Blood" description="Tell us about the patient and the hospital. Verified NGOs near the hospital will find matching donors and contact you." />
+			<div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 lg:p-8">
+				<h2 className="text-lg font-semibold text-ink mb-5 pb-3 border-b border-gray-200">Patient & Hospital Details</h2>
 
 				<StyledForm form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
 					<Row gutter={16}>
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="patientName"
 								label={
@@ -109,7 +90,7 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="age"
 								label={
@@ -125,7 +106,7 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="gender"
 								label={
@@ -144,27 +125,27 @@ const UserRequestView = () => {
 					</Row>
 
 					<Row gutter={16}>
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item name="patientAddress" label="Patient Address">
-								<Input placeholder="Address" />
+								<Input placeholder="Patient's home address" />
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item name="relWRequester" label="Relation with Requester">
 								<Input placeholder="e.g. Father, Friend, Self" />
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
-							<Form.Item name="hospitalRegNo" label="Patient Registration No.">
-								<Input placeholder="Patient Reg no" />
+						<Col xs={24} sm={12} lg={8}>
+							<Form.Item name="hospitalRegNo" label="Hospital Registration No.">
+								<Input placeholder="If the hospital gave one" />
 							</Form.Item>
 						</Col>
 					</Row>
 
-					<Row gutter={16} style={{marginTop: "24px"}}>
-						<Col span={8}>
+					<Row gutter={16}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="bloodGroup"
 								label={
@@ -186,7 +167,7 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="units"
 								label={
@@ -205,7 +186,7 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="urgency"
 								label={
@@ -224,7 +205,7 @@ const UserRequestView = () => {
 					</Row>
 
 					<Row gutter={16}>
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="reason"
 								label={
@@ -241,7 +222,7 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="hospital"
 								label={
@@ -254,7 +235,7 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="locationName"
 								label={
@@ -287,7 +268,7 @@ const UserRequestView = () => {
 					</Row>
 
 					<Row gutter={16}>
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="requirementDate"
 								label={
@@ -300,7 +281,7 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="requirementTime"
 								label={
@@ -313,21 +294,21 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 
-						<Col span={8}>
+						<Col xs={24} sm={12} lg={8}>
 							<Form.Item
 								name="contact"
 								label={
 									<span>
-										Contact number<span style={{color: "red", marginLeft: 4}}>*</span>
+										Contact Number<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
 								rules={[{required: true}]}>
-								<Input placeholder="Contact number" />
+								<Input placeholder="10-digit mobile number" />
 							</Form.Item>
 						</Col>
 					</Row>
 
-					<Form.Item name="notes" label="Notes (optional)">
+					<Form.Item name="notes" label="Notes (Optional)">
 						<TextArea rows={4} placeholder="Write anything we need to know" />
 					</Form.Item>
 
@@ -335,8 +316,8 @@ const UserRequestView = () => {
 						<Checkbox>Send updates about this request to the contact number on WhatsApp (reply STOP anytime to stop)</Checkbox>
 					</Form.Item>
 
-					<Form.Item style={{textAlign: "right"}}>
-						<Button disabled={submitting} loading={submitting} type="primary" htmlType="submit">
+					<Form.Item className="!mb-0 text-right">
+						<Button disabled={submitting} loading={submitting} type="primary" htmlType="submit" size="large" className="w-full sm:w-auto !font-semibold">
 							Send My Request
 						</Button>
 					</Form.Item>

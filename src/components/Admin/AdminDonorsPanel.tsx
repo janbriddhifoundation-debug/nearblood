@@ -3,12 +3,13 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Avatar, Input, Select, Table, Tag, Tooltip, message} from "antd";
+import {Avatar, Input, Select, Tag, Tooltip, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {LinkOutlined} from "@ant-design/icons";
 import {BLOOD_GROUPS} from "@/data/Others";
 import {DONOR_STATUS_LABELS} from "@/data/Donor";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 export interface AdminDonorRecord {
 	id: string;
@@ -80,7 +81,7 @@ const AdminDonorsPanel: React.FC<AdminDonorsPanelProps> = ({organisations}) => {
 						<div className="font-medium truncate">
 							{record.name}{" "}
 							{record.hasAccount && (
-								<Tooltip title="Has a NearBlood login">
+								<Tooltip title="Has a NearBlood Login">
 									<LinkOutlined className="!text-blue-500" />
 								</Tooltip>
 							)}
@@ -99,9 +100,9 @@ const AdminDonorsPanel: React.FC<AdminDonorsPanelProps> = ({organisations}) => {
 			width: 110,
 			render: (status: AdminDonorRecord["status"]) => <Tag color={DONOR_STATUS_LABELS[status].color}>{DONOR_STATUS_LABELS[status].label}</Tag>,
 		},
-		{title: "Joined via", dataIndex: "source", width: 110, render: (source: AdminDonorRecord["source"]) => (source === "SELF" ? <Tag color="blue">Self sign-up</Tag> : <Tag>Added by NGO</Tag>)},
+		{title: "Joined Via", dataIndex: "source", width: 110, render: (source: AdminDonorRecord["source"]) => (source === "SELF" ? <Tag color="blue">Self Sign-Up</Tag> : <Tag>Added by NGO</Tag>)},
 		{title: "Donations", dataIndex: "donationCount", width: 100, align: "center"},
-		{title: "Last donated", dataIndex: "lastDonatedAt", width: 120, render: (value: string | null) => (value ? dayjs(value).format("DD MMM YYYY") : "-")},
+		{title: "Last Donated", dataIndex: "lastDonatedAt", width: 120, render: (value: string | null) => (value ? dayjs(value).format("DD MMM YYYY") : "-")},
 		{title: "Available", dataIndex: "isAvailable", width: 100, render: (value: boolean) => (value ? <Tag color="green">Yes</Tag> : <Tag>Paused</Tag>)},
 	];
 
@@ -122,7 +123,7 @@ const AdminDonorsPanel: React.FC<AdminDonorsPanelProps> = ({organisations}) => {
 					className="w-[150px]"
 					onChange={(value) => updateFilter("source", value)}
 					options={[
-						{value: "SELF", label: "Self sign-up"},
+						{value: "SELF", label: "Self Sign-Up"},
 						{value: "NGO", label: "Added by NGO"},
 					]}
 				/>
@@ -138,7 +139,7 @@ const AdminDonorsPanel: React.FC<AdminDonorsPanelProps> = ({organisations}) => {
 				/>
 			</div>
 
-			<Table
+			<ResponsiveTable
 				rowKey="id"
 				columns={columns}
 				dataSource={donors}

@@ -3,10 +3,11 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Button, Card, Empty, Popconfirm, Progress, Spin, Table, Tag, message} from "antd";
+import {Button, Card, Empty, Popconfirm, Progress, Spin, Tag, message} from "antd";
 import {CheckCircleOutlined, EnvironmentOutlined, TeamOutlined} from "@ant-design/icons";
 import Show from "@/components/Show";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TCamp = {
 	id: string;
@@ -37,7 +38,7 @@ type THistory = {
 const HISTORY_STATUS: Record<THistory["status"], {label: string; color: string}> = {
 	ATTENDED: {label: "Donated", color: "success"},
 	NO_SHOW: {label: "Missed", color: "default"},
-	REGISTERED: {label: "Not marked yet", color: "gold"},
+	REGISTERED: {label: "Not Marked Yet", color: "gold"},
 };
 
 const Page = () => {
@@ -119,7 +120,7 @@ const Page = () => {
 										<div className="text-sm text-gray-600">{camp.organisationName}</div>
 										<div className="flex flex-wrap gap-1 mt-2">
 											{camp.isMyNgo && <Tag color="red">Your NGO</Tag>}
-											{camp.status === "ONGOING" && <Tag color="green">Happening now</Tag>}
+											{camp.status === "ONGOING" && <Tag color="green">Happening Now</Tag>}
 										</div>
 									</div>
 								</div>
@@ -152,7 +153,7 @@ const Page = () => {
 											<span className="flex items-center gap-1 text-green-600 font-medium">
 												<CheckCircleOutlined /> You&apos;re registered
 											</span>
-											<Popconfirm title="Cancel your registration?" onConfirm={() => handleRegistration(camp, false)}>
+											<Popconfirm title="Cancel Your Registration?" onConfirm={() => handleRegistration(camp, false)}>
 												<Button size="small" loading={savingId === camp.id}>
 													Cancel
 												</Button>
@@ -160,7 +161,7 @@ const Page = () => {
 										</div>
 									) : (
 										<Button type="primary" block loading={savingId === camp.id} onClick={() => handleRegistration(camp, true)}>
-											Register to donate
+											Register to Donate
 										</Button>
 									)}
 								</div>
@@ -169,8 +170,8 @@ const Page = () => {
 					})}
 				</div>
 
-				<Card className="!rounded-xl" title="Camps you joined">
-					<Table
+				<Card className="!rounded-xl" title="Camps You Joined">
+					<ResponsiveTable
 						rowKey="id"
 						dataSource={history}
 						pagination={false}

@@ -83,7 +83,7 @@ const Page = () => {
 			<PageHeader title="Communication" description={<>Send a message to your approved donors - for an urgent need, an upcoming camp or a thank-you. It appears under the bell in their donor dashboard.</>} />
 
 			<div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-				<Card className="lg:col-span-2 !rounded-xl" title="New message">
+				<Card className="lg:col-span-2 !rounded-xl" title="New Message">
 					<form onSubmit={formik.handleSubmit} className="space-y-4">
 						<div>
 							<label className="block font-medium mb-1 text-gray-600">Send to blood groups</label>
@@ -91,7 +91,7 @@ const Page = () => {
 						</div>
 
 						<Checkbox checked={availableOnly} onChange={(e) => formik.setFieldValue("availableOnly", e.target.checked)}>
-							Only donors who are available (not paused)
+							Only Donors Who Are Available (Not Paused)
 						</Checkbox>
 
 						<Show IF={!!audience}>
@@ -117,13 +117,13 @@ const Page = () => {
 
 						<div className="flex justify-end">
 							<Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={formik.isSubmitting} disabled={!audience?.reachable}>
-								Send message
+								Send Message
 							</Button>
 						</div>
 					</form>
 				</Card>
 
-				<Card className="lg:col-span-3 !rounded-xl" title="Sent messages">
+				<Card className="lg:col-span-3 !rounded-xl" title="Sent Messages">
 					<Spin spinning={loading}>
 						<Show IF={!loading && broadcasts.length === 0}>
 							<Empty description="You haven't sent any messages yet" />
@@ -141,8 +141,8 @@ const Page = () => {
 										</div>
 										<p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{broadcast.message}</p>
 										<div className="flex flex-wrap items-center gap-1 mt-2">
-											{broadcast.bloodGroups.length ? broadcast.bloodGroups.map((group) => <Tag key={group}>{group}</Tag>) : <Tag>All groups</Tag>}
-											{broadcast.availableOnly && <Tag>Available only</Tag>}
+											{broadcast.bloodGroups.length ? broadcast.bloodGroups.map((group) => <Tag key={group}>{group}</Tag>) : <Tag>All Groups</Tag>}
+											{broadcast.availableOnly && <Tag>Available Only</Tag>}
 											<span className="text-xs text-gray-500 ml-1">Sent to {broadcast.recipientCount} donor(s)</span>
 										</div>
 									</div>

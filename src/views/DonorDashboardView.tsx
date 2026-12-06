@@ -83,7 +83,7 @@ const DonorDashboardView = () => {
 
 				<Card size="small" className="!rounded-xl">
 					<div className="flex items-center gap-3">
-						<Switch checked={donor.isAvailable} loading={savingAvailability} onChange={handleAvailabilityChange} aria-label="Available to donate" />
+						<Switch checked={donor.isAvailable} loading={savingAvailability} onChange={handleAvailabilityChange} aria-label="Available to Donate" />
 						<div>
 							<div className="font-medium">{donor.isAvailable ? "Available to donate" : "Paused"}</div>
 							<div className="text-xs text-gray-500">{donor.isAvailable ? "Your NGO can contact you for requests" : "Your NGO won't contact you for now"}</div>
@@ -94,25 +94,25 @@ const DonorDashboardView = () => {
 
 			{/* Stats */}
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-				<StatCard icon={<HeartOutlined />} title="Total donations" value={stats.totalDonations} hint={stats.totalDonations > 0 ? `Up to ${stats.totalDonations * 3} lives helped` : "Your first donation will show here"} />
-				<StatCard icon={<CalendarOutlined />} title="Last donation" value={stats.lastDonatedAt ? dayjs(stats.lastDonatedAt).format("DD MMM YYYY") : "—"} />
+				<StatCard icon={<HeartOutlined />} title="Total Donations" value={stats.totalDonations} hint={stats.totalDonations > 0 ? `Up to ${stats.totalDonations * 3} lives helped` : "Your first donation will show here"} />
+				<StatCard icon={<CalendarOutlined />} title="Last Donation" value={stats.lastDonatedAt ? dayjs(stats.lastDonatedAt).format("DD MMM YYYY") : "—"} />
 				<StatCard
 					icon={stats.isEligibleNow ? <CheckCircleOutlined /> : <ClockCircleOutlined />}
-					title="Next eligible"
+					title="Next Eligible"
 					value={stats.isEligibleNow ? "Now" : dayjs(stats.nextEligibleAt).format("DD MMM YYYY")}
 					hint={stats.isEligibleNow ? "You can donate if you feel well" : `${dayjs(stats.nextEligibleAt).diff(dayjs(), "day")} days to go`}
 				/>
-				<StatCard icon={<TeamOutlined />} title="Times called" value={stats.timesAssigned} hint="Requests your NGO assigned you to" />
+				<StatCard icon={<TeamOutlined />} title="Times Called" value={stats.timesAssigned} hint="Requests your NGO assigned you to" />
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 				{/* Recent donations */}
 				<Card
 					className="lg:col-span-2 !rounded-xl"
-					title="Recent donations"
+					title="Recent Donations"
 					extra={
 						<Link href="/donor/donations" className="!text-red-600">
-							View all
+							View All
 						</Link>
 					}>
 					<DonorDonationsTable data={donations.slice(0, 5)} loading={false} compact />
@@ -153,7 +153,7 @@ const DonorDashboardView = () => {
 
 					<Link href="/user/dashboard">
 						<Button block icon={<HeartOutlined />} className="!mt-6">
-							Need blood? Raise a request
+							Need Blood? Raise a Request
 						</Button>
 					</Link>
 				</Card>

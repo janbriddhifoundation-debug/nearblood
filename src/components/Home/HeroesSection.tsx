@@ -6,7 +6,7 @@ import {Empty, Tooltip} from "antd";
 import {CrownFilled, FireFilled, HeartFilled, StarFilled, TrophyFilled} from "@ant-design/icons";
 import SectionHeading from "./SectionHeading";
 import NgoLogo from "./NgoLogo";
-import {useJoinAs} from "@/hooks/useJoinAs";
+import {useJoinAs, useJoinCta} from "@/hooks/useJoinAs";
 
 type THeroDonor = {id: string; displayName: string; bloodGroup: string | null; ngoName: string | null; donations: number; badge: string};
 type THeroNgo = {id: string; name: string; logoUrl: string | null; badge: string; detail: string};
@@ -20,13 +20,14 @@ const DONOR_BADGES: Record<string, {icon: React.ReactNode; className: string; hi
 
 const HeroesSection = ({donors, ngos}: {donors: THeroDonor[]; ngos: THeroNgo[]}) => {
 	const joinAs = useJoinAs();
+	const donorCta = useJoinCta()("donor");
 
 	return (
 		<section id="heroes" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<SectionHeading
 					eyebrow="Wall of Heroes"
-					title="People and NGOs saving lives this season"
+					title="People and NGOs Saving Lives This Season"
 					description="Recent donors with a verified donation certificate, and the NGOs leading the way."
 				/>
 
@@ -84,14 +85,16 @@ const HeroesSection = ({donors, ngos}: {donors: THeroDonor[]; ngos: THeroNgo[]})
 					</div>
 				)}
 
-				<div className="mt-10 text-center">
-					<button
-						type="button"
-						onClick={() => joinAs("donor")}
-						className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark transition-colors">
-						<HeartFilled /> Become the next hero
-					</button>
-				</div>
+				{!donorCta.hidden && (
+					<div className="mt-10 text-center">
+						<button
+							type="button"
+							onClick={() => joinAs("donor")}
+							className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark transition-colors">
+							<HeartFilled /> {donorCta.isDefault ? "Become the Next Hero" : donorCta.label}
+						</button>
+					</div>
+				)}
 			</div>
 		</section>
 	);

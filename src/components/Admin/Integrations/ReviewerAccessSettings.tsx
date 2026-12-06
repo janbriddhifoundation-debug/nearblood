@@ -25,11 +25,11 @@ const ReviewerAccessSettings = () => {
 					</>
 				}
 			/>
-			<Card className="!rounded-xl" title={<span className="flex items-center gap-2">Reviewer access {config?.enabled ? <Tag color="green">On</Tag> : <Tag>Off</Tag>}</span>} extra={config && <Switch checked={config.enabled} onChange={(enabled) => updateConfig({enabled})} aria-label="Enable reviewer access" />}>
+			<Card className="!rounded-xl" title={<span className="flex items-center gap-2">Reviewer access {config?.enabled ? <Tag color="green">On</Tag> : <Tag>Off</Tag>}</span>} extra={config && <Switch checked={config.enabled} onChange={(enabled) => updateConfig({enabled})} aria-label="Enable Reviewer Access" />}>
 				<Spin spinning={loading}>
 					{config && (
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-							<SettingField label="Reviewer email" hint="Use an address that isn't anyone's real NearBlood account, e.g. razorpay.review@nearblood.com">
+							<SettingField label="Reviewer Email" hint="Use an address that isn't anyone's real NearBlood account, e.g. razorpay.review@nearblood.com">
 								<Input value={config.email} onChange={(e) => updateConfig({email: e.target.value})} placeholder="razorpay.review@nearblood.com" autoComplete="off" />
 							</SettingField>
 							<SecretField label="Password" isSet={!!secretsSet.password} value={newSecrets.password ?? ""} onChange={(value) => setSecret("password", value)} />
@@ -42,7 +42,7 @@ const ReviewerAccessSettings = () => {
 							</div>
 							<div className="md:col-span-2 flex justify-end pt-2 border-t border-gray-100">
 								<Button type="primary" loading={saving} onClick={save}>
-									Save reviewer access
+									Save Reviewer Access
 								</Button>
 							</div>
 						</div>

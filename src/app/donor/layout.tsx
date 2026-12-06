@@ -11,13 +11,13 @@ const ONBOARDING_PATHS = ["/donor/registration", "/donor/awaiting-approval"];
 
 const MENU_ITEMS: NonNullable<MenuProps["items"]> = [
 	{key: "/donor/dashboard", icon: <DashboardOutlined />, label: "Dashboard"},
-	{key: "/donor/donations", icon: <HistoryOutlined />, label: "My donations"},
+	{key: "/donor/donations", icon: <HistoryOutlined />, label: "My Donations"},
 	{key: "/donor/certificates", icon: <SafetyCertificateOutlined />, label: "Certificates"},
-	{key: "/donor/camps", icon: <CalendarOutlined />, label: "Blood camps"},
+	{key: "/donor/camps", icon: <CalendarOutlined />, label: "Blood Camps"},
 	{key: "/donor/profile", icon: <UserOutlined />, label: "Profile"},
-	{key: "/donor/support", icon: <CustomerServiceOutlined />, label: "Help & support"},
+	{key: "/donor/support", icon: <CustomerServiceOutlined />, label: "Help & Support"},
 	{type: "divider"},
-	{key: "/user/dashboard", icon: <HeartOutlined />, label: "Request blood"},
+	{key: "/user/dashboard", icon: <HeartOutlined />, label: "Request Blood"},
 ];
 
 const DonorLayout = ({children}: {children: React.ReactNode}) => {

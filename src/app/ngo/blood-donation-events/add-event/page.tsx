@@ -56,7 +56,7 @@ function Page() {
   return (
     <>
       <div className="dashboard-page">
-        <PageHeader title="Create a blood donation camp" description={<>Create and publish a new blood donation event.</>} />
+        <PageHeader title="Create a Blood Donation Camp" description={<>Create and publish a new blood donation event.</>} />
 
         <NgoEventForm mode="create" onSubmit={handleSubmit} />
       </div>

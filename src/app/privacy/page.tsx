@@ -10,7 +10,7 @@ import {OPERATOR} from "@/data/Operator";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: "Privacy policy",
+	title: "Privacy Policy",
 	description: "How NearBlood collects, uses, shares and protects personal information of patients, donors and NGOs.",
 	alternates: {canonical: "/privacy"},
 };
@@ -27,7 +27,7 @@ export default async function PrivacyPage() {
 	const sections: TLegalSection[] = [
 		{
 			id: "who-we-are",
-			title: "Who we are",
+			title: "Who We Are",
 			content: (
 				<p>
 					NearBlood (&quot;we&quot;, &quot;us&quot;) is a platform that connects people who need blood with verified NGOs and voluntary blood donors. It is an initiative of {OPERATOR.name}, {OPERATOR.address}, which is responsible for your personal data under this policy. This policy explains what personal information we handle when you use nearblood.com and our dashboards, and the choices you have. You can reach us at {contact}.
@@ -36,27 +36,27 @@ export default async function PrivacyPage() {
 		},
 		{
 			id: "what-we-collect",
-			title: "Information we collect",
+			title: "Information We Collect",
 			content: (
 				<>
-					<h3>Your account</h3>
+					<h3>Your Account</h3>
 					<p>You sign in with Google. We receive your name, email address and profile photo, and store the role you choose (requester, donor or NGO).</p>
-					<h3>If you request blood</h3>
+					<h3>If You Request Blood</h3>
 					<p>The patient&apos;s name, age and gender, the hospital and its location, the blood group and units needed, the date, a contact number, optional notes, proof of donation you upload, and any feedback you leave.</p>
-					<h3>If you register as a donor</h3>
+					<h3>If You Register as a Donor</h3>
 					<p>Your name, phone number, date of birth, gender, blood group, address and area, an optional photo, the NGO you choose, your availability, the requests and camps you take part in, and your donation certificates.</p>
-					<h3>If you register an NGO</h3>
+					<h3>If You Register an NGO</h3>
 					<p>Organisation details, registration certificate, the areas you cover, a contact person&apos;s details and government ID, your logo, and (to receive donations) bank details, PAN and 80G details. Bank account numbers are stored encrypted.</p>
 					<h3>Payments</h3>
 					<p>When you donate to an NGO we record the amount, the NGO, the request and the payment reference. Card, UPI and bank details are entered directly with our payment partners (Razorpay or CCAvenue). We never see or store them.</p>
-					<h3>Messages and technical data</h3>
+					<h3>Messages and Technical Data</h3>
 					<p>Records of the emails and WhatsApp messages we send you, your notification preferences, basic device and usage information, and error reports that help us fix problems. When you use &quot;near you&quot; on our home page, your browser&apos;s location is used for that search only and is not stored.</p>
 				</>
 			),
 		},
 		{
 			id: "how-we-use",
-			title: "How we use it",
+			title: "How We Use It",
 			content: (
 				<ul>
 					<li>To match blood requests with NGOs covering the hospital&apos;s area, and to let NGOs contact suitable donors.</li>
@@ -69,7 +69,7 @@ export default async function PrivacyPage() {
 		},
 		{
 			id: "sharing",
-			title: "Who we share it with",
+			title: "Who We Share It With",
 			content: (
 				<>
 					<ul>
@@ -89,7 +89,7 @@ export default async function PrivacyPage() {
 		},
 		{
 			id: "public",
-			title: "What is public",
+			title: "What Is Public",
 			content: (
 				<ul>
 					<li>NGO profiles: name, logo, type, areas covered and activity numbers.</li>
@@ -100,12 +100,12 @@ export default async function PrivacyPage() {
 		},
 		{
 			id: "health-data",
-			title: "Health information",
+			title: "Health Information",
 			content: <p>Blood group, donation history and the patient details in a request are sensitive. We use them only to coordinate blood donation, limit who can see them, and never show them publicly beyond what is described above.</p>,
 		},
 		{
 			id: "retention",
-			title: "How long we keep it",
+			title: "How Long We Keep It",
 			content: (
 				<p>
 					We keep account and donation records while your account is active and for as long as needed for certificates, NGO payouts, accounting and legal obligations. Payment and payout records are kept for the period required by Indian tax law. You can ask us to delete your account; we will remove or anonymise your data unless we must keep it by law.
@@ -114,12 +114,12 @@ export default async function PrivacyPage() {
 		},
 		{
 			id: "security",
-			title: "How we protect it",
+			title: "How We Protect It",
 			content: <p>Data is sent over encrypted connections. Documents and donation proofs are only visible to the people involved and our team. Payment gateway keys and bank account numbers are encrypted at rest, and sensitive admin actions are logged.</p>,
 		},
 		{
 			id: "your-rights",
-			title: "Your rights",
+			title: "Your Rights",
 			content: (
 				<>
 					<p>Under India&apos;s Digital Personal Data Protection Act, 2023 you can:</p>
@@ -141,7 +141,7 @@ export default async function PrivacyPage() {
 		},
 		{
 			id: "changes",
-			title: "Changes and contact",
+			title: "Changes and Contact",
 			content: (
 				<p>
 					We will update this page when our practices change and show the new date at the top. For important changes we will also notify you in the app. Questions or complaints: {contact}.
@@ -152,7 +152,7 @@ export default async function PrivacyPage() {
 
 	return (
 		<PublicShell>
-			<LegalPage title="Privacy policy" intro="What we collect, why, who sees it, and the choices you have." updated="29 November 2026" sections={sections} />
+			<LegalPage title="Privacy Policy" intro="What we collect, why, who sees it, and the choices you have." updated="29 November 2026" sections={sections} />
 		</PublicShell>
 	);
 }

@@ -5,11 +5,12 @@ import axios from "axios";
 import dayjs from "dayjs";
 import Link from "next/link";
 import {useFormik} from "formik";
-import {Button, Card, Input, Modal, Popconfirm, Segmented, Table, Tabs, Tag, message} from "antd";
+import {Button, Card, Input, Modal, Popconfirm, Segmented, Tabs, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 interface CertificateRecord {
 	id: string;
@@ -164,12 +165,12 @@ function CertificatesTab() {
 				/>
 			</div>
 
-			<Table rowKey="id" columns={columns} dataSource={certificates} loading={loading} scroll={{x: 1100}} pagination={{current: page, pageSize: 10, total, onChange: setPage, showTotal: (count) => `Total ${count} certificates`}} />
+			<ResponsiveTable rowKey="id" columns={columns} dataSource={certificates} loading={loading} scroll={{x: 1100}} pagination={{current: page, pageSize: 10, total, onChange: setPage, showTotal: (count) => `Total ${count} certificates`}} />
 
 			<Modal
 				title={`Revoke ${revoking?.certificateNumber}?`}
 				open={!!revoking}
-				okText="Revoke certificate"
+				okText="Revoke Certificate"
 				okButtonProps={{danger: true, disabled: revokeReason.trim().length < 5}}
 				confirmLoading={saving}
 				onOk={revoke}
@@ -209,7 +210,7 @@ function BrandingTab() {
 
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-			<Card className="!rounded-xl" title="Signature block">
+			<Card className="!rounded-xl" title="Signature Block">
 				<form onSubmit={formik.handleSubmit} className="space-y-4">
 					<div>
 						<label className="block font-medium mb-1 text-gray-600">Signatory name</label>
@@ -246,7 +247,7 @@ function BrandingTab() {
 const Page = () => {
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Certificates & branding" description={<>Every donation certificate issued by NGOs. Revoke one issued in error, and set the signature shown on all certificates.</>} />
+			<PageHeader title="Certificates & Branding" description={<>Every donation certificate issued by NGOs. Revoke one issued in error, and set the signature shown on all certificates.</>} />
 
 			<Tabs
 				items={[

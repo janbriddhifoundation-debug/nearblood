@@ -4,10 +4,11 @@ import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import type {Dayjs} from "dayjs";
-import {DatePicker, Input, Select, Table, Tag, message} from "antd";
+import {DatePicker, Input, Select, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 const {RangePicker} = DatePicker;
 
@@ -83,7 +84,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Activity log" description={<>Who did what: approvals, rejections, certificates, role and settings changes, and messages sent.</>} />
+			<PageHeader title="Activity Log" description={<>Who did what: approvals, rejections, certificates, role and settings changes, and messages sent.</>} />
 
 			<div className="flex flex-wrap gap-3 mb-6">
 				<Input.Search placeholder="Search summary, email or record ID" allowClear onSearch={(value) => updateFilters({search: value.trim() || undefined})} className="!w-[300px]" />
@@ -97,7 +98,7 @@ const Page = () => {
 				/>
 			</div>
 
-			<Table
+			<ResponsiveTable
 				rowKey="id"
 				columns={columns}
 				dataSource={logs}

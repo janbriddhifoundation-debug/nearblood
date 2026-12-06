@@ -7,12 +7,15 @@ import {Button, message} from "antd";
 import {HeartFilled} from "@ant-design/icons";
 import {isPersonalRole} from "@/utils/roleRoutes";
 import {rememberJoinNgo} from "@/utils/joinNgo";
+import {useJoinCta} from "@/hooks/useJoinAs";
 
 // "Join as a donor" on an NGO's invite page. Remembers the NGO so registration can preselect it,
 // even when the person signs in with Google and chooses a role first.
 const JoinNgoButton = ({organisationId, ngoName}: {organisationId: string; ngoName: string}) => {
 	const {data: session, status} = useSession();
 	const router = useRouter();
+	const cta = useJoinCta()("donor");
+	const hasDonorProfile = !!session?.user?.donorId;
 
 	useEffect(() => {
 		rememberJoinNgo(organisationId);
@@ -43,9 +46,14 @@ const JoinNgoButton = ({organisationId, ngoName}: {organisationId: string; ngoNa
 		router.push(`/donor/registration?ngo=${organisationId}`);
 	};
 
+	// NGO and admin accounts can't join as donors
+	if (cta.hidden) {
+		return <p className="text-sm text-gray-500">You&apos;re signed in with an NGO or admin account. Sign in with a personal Google account to join as a donor.</p>;
+	}
+
 	return (
 		<Button type="primary" size="large" icon={<HeartFilled />} onClick={handleJoin} loading={status === "loading"} className="!h-[52px] !px-8 !font-semibold">
-			Join {ngoName} as a donor
+			{hasDonorProfile ? cta.label : `Join ${ngoName} as a Donor`}
 		</Button>
 	);
 };

@@ -4,11 +4,12 @@ import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import Link from "next/link";
-import {Button, Image, Input, Modal, Segmented, Space, Table, Tag, message} from "antd";
+import {Button, Image, Input, Modal, Segmented, Space, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {CheckOutlined, CloseOutlined} from "@ant-design/icons";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TReviewStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
@@ -24,7 +25,7 @@ interface ProofRecord {
 }
 
 const REVIEW_TAGS: Record<TReviewStatus, {label: string; color: string}> = {
-	PENDING: {label: "Not reviewed", color: "gold"},
+	PENDING: {label: "Not Reviewed", color: "gold"},
 	VERIFIED: {label: "Verified", color: "success"},
 	REJECTED: {label: "Rejected", color: "error"},
 };
@@ -145,7 +146,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Proof verification" description={<>Requests close as soon as a donation proof is uploaded. Review those proofs here; rejecting one notifies the requester and the NGO.</>} />
+			<PageHeader title="Proof Verification" description={<>Requests close as soon as a donation proof is uploaded. Review those proofs here; rejecting one notifies the requester and the NGO.</>} />
 
 			<div className="flex flex-wrap gap-3 mb-6 items-center">
 				<Segmented
@@ -170,7 +171,7 @@ const Page = () => {
 				/>
 			</div>
 
-			<Table
+			<ResponsiveTable
 				rowKey="id"
 				columns={columns}
 				dataSource={proofs}
@@ -183,7 +184,7 @@ const Page = () => {
 			<Modal
 				title={`Reject proof for ${rejecting?.request.id}?`}
 				open={!!rejecting}
-				okText="Reject proof"
+				okText="Reject Proof"
 				okButtonProps={{danger: true, disabled: !rejectNote.trim()}}
 				confirmLoading={!!rejecting && savingId === rejecting.id}
 				onOk={() => rejecting && review(rejecting, "REJECTED", rejectNote)}

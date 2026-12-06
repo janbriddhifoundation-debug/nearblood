@@ -1,6 +1,7 @@
-import { Button, Table } from "antd";
+import { Button } from "antd";
 import React from "react";
 import dayjs from "dayjs";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 export type DonationVerificationRecord = {
   id: string;
@@ -128,7 +129,7 @@ const NgoDonationVerificationTable: React.FC<
 
   return (
     <div className="bg-white border rounded-md border-gray-100 max-w-full overflow-x-auto">
-      <Table
+      <ResponsiveTable
         columns={columns}
         dataSource={dataSource}
         loading={loading}

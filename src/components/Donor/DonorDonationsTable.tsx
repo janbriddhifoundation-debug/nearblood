@@ -3,14 +3,15 @@
 import React from "react";
 import Link from "next/link";
 import dayjs from "dayjs";
-import {Button, Table, Tag} from "antd";
+import {Button, Tag} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {SafetyCertificateOutlined} from "@ant-design/icons";
 import {IDonorDonation} from "@/types/donorTypes";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 const REQUEST_STATUS_TAGS: Record<string, {label: string; color: string}> = {
 	DONORS_ASSIGNED: {label: "Assigned", color: "processing"},
-	DONATION_PROOF_SUBMITTED: {label: "Proof submitted", color: "purple"},
+	DONATION_PROOF_SUBMITTED: {label: "Proof Submitted", color: "purple"},
 	REQUEST_CLOSED: {label: "Completed", color: "success"},
 };
 
@@ -42,13 +43,13 @@ const DonorDonationsTable: React.FC<DonorDonationsTableProps> = ({data, loading,
 				</div>
 			),
 		},
-		{title: "Blood group", dataIndex: "bloodGroup", width: 110},
+		{title: "Blood Group", dataIndex: "bloodGroup", width: 110},
 		{
 			title: "Status",
 			key: "status",
 			width: 140,
 			render: (_, record) => {
-				if (record.certificate?.revokedAt) return <Tag color="error">Certificate revoked</Tag>;
+				if (record.certificate?.revokedAt) return <Tag color="error">Certificate Revoked</Tag>;
 				if (record.certificate) return <Tag color="success">Donated</Tag>;
 				const tag = REQUEST_STATUS_TAGS[record.requestStatus];
 				return tag ? <Tag color={tag.color}>{tag.label}</Tag> : <Tag>{record.requestStatus}</Tag>;
@@ -75,7 +76,7 @@ const DonorDonationsTable: React.FC<DonorDonationsTableProps> = ({data, loading,
 		columns.splice(3, 0, {title: "Through", dataIndex: "organisationName", width: 180, ellipsis: true, render: (value: string | null) => value || "-"});
 	}
 
-	return <Table rowKey="id" columns={columns} dataSource={data} loading={loading} scroll={{x: compact ? 600 : 900}} pagination={compact ? false : {pageSize: 10}} locale={{emptyText: "No donations yet"}} />;
+	return <ResponsiveTable rowKey="id" columns={columns} dataSource={data} loading={loading} scroll={{x: compact ? 600 : 900}} pagination={compact ? false : {pageSize: 10}} locale={{emptyText: "No donations yet"}} />;
 };
 
 export default DonorDonationsTable;

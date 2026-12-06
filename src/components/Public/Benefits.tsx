@@ -20,25 +20,25 @@ export type TBenefit = {icon: React.ReactNode; title: string; text: string};
 
 // Shared by the public landing pages (/for-ngos, /for-donors) and the registration screens
 export const NGO_BENEFITS: TBenefit[] = [
-	{icon: <EnvironmentOutlined />, title: "Requests from your area", text: "Blood requests from hospitals inside the areas you cover come straight to your dashboard."},
-	{icon: <TeamOutlined />, title: "Your donor list, organised", text: "Add donors, see who is eligible by blood group and last donation, and approve donors who sign up under you."},
+	{icon: <EnvironmentOutlined />, title: "Requests from Your Area", text: "Blood requests from hospitals inside the areas you cover come straight to your dashboard."},
+	{icon: <TeamOutlined />, title: "Your Donor List, Organised", text: "Add donors, see who is eligible by blood group and last donation, and approve donors who sign up under you."},
 	{icon: <CalendarOutlined />, title: "Camps with RSVP", text: "Publish blood donation camps. Nearby donors see them on the home page and can RSVP."},
-	{icon: <SafetyCertificateOutlined />, title: "Certificates with your logo", text: "Every verified donation gets a QR certificate showing your logo next to NearBlood's."},
-	{icon: <BankOutlined />, title: "Receive thank-you donations", text: "Families can donate to your NGO after a request is fulfilled. We pay it out to your bank account."},
-	{icon: <GlobalOutlined />, title: "A public profile", text: "A verified profile page and a place on the NGO leaderboard help people find and trust you."},
-	{icon: <BellOutlined />, title: "Alerts that keep you moving", text: "In-app, email and WhatsApp alerts for new requests, proofs and donor sign-ups."},
+	{icon: <SafetyCertificateOutlined />, title: "Certificates with Your Logo", text: "Every verified donation gets a QR certificate showing your logo next to NearBlood's."},
+	{icon: <BankOutlined />, title: "Receive Thank-You Donations", text: "Families can donate to your NGO after a request is fulfilled. We pay it out to your bank account."},
+	{icon: <GlobalOutlined />, title: "A Public Profile", text: "A verified profile page and a place on the NGO leaderboard help people find and trust you."},
+	{icon: <BellOutlined />, title: "Alerts That Keep You Moving", text: "In-app, email and WhatsApp alerts for new requests, proofs and donor sign-ups."},
 	{icon: <LineChartOutlined />, title: "Reports", text: "See requests served, units collected and donor activity, ready for your annual report."},
 ];
 
 export const DONOR_BENEFITS: TBenefit[] = [
-	{icon: <EnvironmentOutlined />, title: "Help people near you", text: "Join a verified NGO in your area. They contact you only when someone nearby needs your blood group."},
-	{icon: <PauseCircleOutlined />, title: "You stay in control", text: "Say no to any request and pause your availability whenever you need to."},
-	{icon: <FileProtectOutlined />, title: "Certificates for every donation", text: "Download a certificate with a QR code that anyone can verify."},
-	{icon: <HistoryOutlined />, title: "Your donation history", text: "See every donation, and when you're eligible to give again."},
-	{icon: <CalendarOutlined />, title: "Camps near you", text: "Find blood donation camps in your area and RSVP in one tap."},
+	{icon: <EnvironmentOutlined />, title: "Help People Near You", text: "Join a verified NGO in your area. They contact you only when someone nearby needs your blood group."},
+	{icon: <PauseCircleOutlined />, title: "You Stay in Control", text: "Say no to any request and pause your availability whenever you need to."},
+	{icon: <FileProtectOutlined />, title: "Certificates for Every Donation", text: "Download a certificate with a QR code that anyone can verify."},
+	{icon: <HistoryOutlined />, title: "Your Donation History", text: "See every donation, and when you're eligible to give again."},
+	{icon: <CalendarOutlined />, title: "Camps Near You", text: "Find blood donation camps in your area and RSVP in one tap."},
 	{icon: <TrophyOutlined />, title: "Wall of Heroes", text: "Earn badges and a place on the Wall of Heroes. You can switch it off any time."},
-	{icon: <EyeInvisibleOutlined />, title: "Your details stay private", text: "Your phone number and address are only shared with your NGO, never shown publicly."},
-	{icon: <GiftOutlined />, title: "Free, always", text: "Donating through NearBlood is voluntary and unpaid, and the app is free to use."},
+	{icon: <EyeInvisibleOutlined />, title: "Your Details Stay Private", text: "Your phone number and address are only shared with your NGO, never shown publicly."},
+	{icon: <GiftOutlined />, title: "Free, Always", text: "Donating through NearBlood is voluntary and unpaid, and the app is free to use."},
 ];
 
 // Large card grid for landing pages

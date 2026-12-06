@@ -19,13 +19,13 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Donations & payouts" description={<>People whose blood requests you fulfil can thank you with a donation. Set up your bank account to receive them.</>} />
+			<PageHeader title="Donations & Payouts" description={<>People whose blood requests you fulfil can thank you with a donation. Set up your bank account to receive them.</>} />
 
 			<Tabs activeKey={activeTab} onChange={setActiveTab} destroyOnHidden
 				items={[
 					{key: "donations", label: "Donations", children: <NgoDonationsPanel view="donations" />},
 					{key: "payouts", label: "Payouts", children: <NgoDonationsPanel view="payouts" />},
-					{key: "bank", label: "Bank & terms", children: <NgoBankDetails />},
+					{key: "bank", label: "Bank & Terms", children: <NgoBankDetails />},
 				]} />
 		</div>
 	);

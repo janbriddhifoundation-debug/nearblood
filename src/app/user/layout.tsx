@@ -11,13 +11,13 @@ const UserLayout = ({children}: {children: React.ReactNode}) => {
 
 	const menuItems: NonNullable<MenuProps["items"]> = [
 		{key: "/user/dashboard", icon: <DashboardOutlined />, label: "Dashboard"},
-		{key: "/user/request", icon: <FileTextOutlined />, label: "Request blood"},
-		{key: "/user/upload-proof", icon: <UploadOutlined />, label: "Upload proof"},
-		{key: "/user/donations", icon: <WalletOutlined />, label: "My donations"},
-		{key: "/user/support", icon: <CustomerServiceOutlined />, label: "Help & support"},
+		{key: "/user/request", icon: <FileTextOutlined />, label: "Request Blood"},
+		{key: "/user/upload-proof", icon: <UploadOutlined />, label: "Upload Proof"},
+		{key: "/user/donations", icon: <WalletOutlined />, label: "My Donations"},
+		{key: "/user/support", icon: <CustomerServiceOutlined />, label: "Help & Support"},
 		{type: "divider"},
 		// Same account can also be a donor
-		session?.user?.donorId ? {key: "/donor/dashboard", icon: <HeartOutlined />, label: "Donor dashboard"} : {key: "/donor/registration", icon: <HeartOutlined />, label: "Become a donor"},
+		session?.user?.donorId ? {key: "/donor/dashboard", icon: <HeartOutlined />, label: "Donor Dashboard"} : {key: "/donor/registration", icon: <HeartOutlined />, label: "Become a Donor"},
 	];
 
 	return (

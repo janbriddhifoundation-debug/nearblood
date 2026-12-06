@@ -9,7 +9,7 @@ const LegalPage = ({title, intro, updated, sections}: {title: string; intro: str
 		<PageHero eyebrow="Legal" title={title} description={intro} />
 		<section className="py-12 sm:py-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-4 gap-10">
-				<nav className="hidden lg:block" aria-label="On this page">
+				<nav className="hidden lg:block" aria-label="On This Page">
 					<div className="sticky top-24">
 						<div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">On this page</div>
 						<ol className="space-y-2 text-sm">

@@ -36,9 +36,9 @@ function RazorpayCard({webhookUrl}: {webhookUrl: string}) {
 						<SettingField label="Key ID">
 							<Input value={config.keyId} onChange={(e) => updateConfig({keyId: e.target.value})} placeholder="rzp_test_..." />
 						</SettingField>
-						<SecretField label="Key secret" isSet={!!secretsSet.keySecret} value={newSecrets.keySecret ?? ""} onChange={(value) => setSecret("keySecret", value)} />
+						<SecretField label="Key Secret" isSet={!!secretsSet.keySecret} value={newSecrets.keySecret ?? ""} onChange={(value) => setSecret("keySecret", value)} />
 						<SecretField
-							label="Webhook secret"
+							label="Webhook Secret"
 							isSet={!!secretsSet.webhookSecret}
 							value={newSecrets.webhookSecret ?? ""}
 							onChange={(value) => setSecret("webhookSecret", value)}
@@ -48,7 +48,7 @@ function RazorpayCard({webhookUrl}: {webhookUrl: string}) {
 								</>
 							}
 						/>
-						<SettingField label="Processing charge added for the payer (%)" hint="Razorpay's standard fee is 2% + 18% GST = 2.36%. Shown to the payer as a payment processing charge.">
+						<SettingField label="Processing Charge Added for the Payer (%)" hint="Razorpay's standard fee is 2% + 18% GST = 2.36%. Shown to the payer as a payment processing charge.">
 							<InputNumber className="!w-full" min={0} max={10} step={0.01} value={config.processingFeePercent} onChange={(value) => updateConfig({processingFeePercent: value ?? 0})} addonAfter="%" />
 						</SettingField>
 						<div className="flex justify-end">
@@ -84,9 +84,9 @@ function CcavenueCard({responseUrl}: {responseUrl: string}) {
 						<SettingField label="Merchant ID">
 							<Input value={config.merchantId} onChange={(e) => updateConfig({merchantId: e.target.value})} />
 						</SettingField>
-						<SecretField label="Access code" isSet={!!secretsSet.accessCode} value={newSecrets.accessCode ?? ""} onChange={(value) => setSecret("accessCode", value)} />
+						<SecretField label="Access Code" isSet={!!secretsSet.accessCode} value={newSecrets.accessCode ?? ""} onChange={(value) => setSecret("accessCode", value)} />
 						<SecretField
-							label="Working key"
+							label="Working Key"
 							isSet={!!secretsSet.workingKey}
 							value={newSecrets.workingKey ?? ""}
 							onChange={(value) => setSecret("workingKey", value)}
@@ -96,7 +96,7 @@ function CcavenueCard({responseUrl}: {responseUrl: string}) {
 								</>
 							}
 						/>
-						<SettingField label="Processing charge added for the payer (%)" hint="Use the rate in your CCAvenue agreement, including GST.">
+						<SettingField label="Processing Charge Added for the Payer (%)" hint="Use the rate in your CCAvenue agreement, including GST.">
 							<InputNumber className="!w-full" min={0} max={10} step={0.01} value={config.processingFeePercent} onChange={(value) => updateConfig({processingFeePercent: value ?? 0})} addonAfter="%" />
 						</SettingField>
 						<div className="flex justify-end">

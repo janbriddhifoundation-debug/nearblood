@@ -13,7 +13,7 @@ const LocationButton = ({compact = false}: {compact?: boolean}) => {
 		autoLocate();
 	}, [autoLocate]);
 
-	const label = status === "locating" ? "Locating…" : status === "ready" ? (place ?? "Near you") : status === "denied" ? "Location off" : "Use my location";
+	const label = status === "locating" ? "Locating…" : status === "ready" ? (place ?? "Near You") : status === "denied" ? "Location Off" : "Use My Location";
 	const tip = status === "ready" ? "Showing NGOs and camps near you. Click to update." : status === "denied" || status === "error" || status === "unavailable" ? error ?? "Turn on location to see NGOs and camps near you." : "Show NGOs and camps near you";
 
 	return (

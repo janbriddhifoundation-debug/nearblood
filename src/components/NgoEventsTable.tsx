@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Button, Table, Tag } from "antd";
+import { Button, Tag } from "antd";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import dayjs from "dayjs";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 export interface NgoEventRecord {
   id: string;
@@ -71,7 +72,7 @@ const NgoEventsTable: React.FC<NgoEventsTableProps> = ({
       key: "eventDate",
       width: 140,
       render: (value: string) =>
-        value ? dayjs(value).format("DD MMM YYYY") : "-",
+        value ? <span className="whitespace-nowrap">{dayjs(value).format("DD MMM YYYY")}</span> : "-",
     },
     {
       title: "Blood Bank",
@@ -112,8 +113,8 @@ const NgoEventsTable: React.FC<NgoEventsTableProps> = ({
       },
     },
     {
-      title: "View Details",
-      key: "viewDetails",
+      title: "Action",
+      key: "action",
 
       width: 100,
       render: (_, record) => (
@@ -129,7 +130,7 @@ const NgoEventsTable: React.FC<NgoEventsTableProps> = ({
   ];
 
   return (
-    <Table
+    <ResponsiveTable
       rowKey="id"
       columns={columns}
       dataSource={data}

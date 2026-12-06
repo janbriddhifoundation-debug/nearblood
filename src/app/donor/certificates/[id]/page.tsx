@@ -42,7 +42,7 @@ const Page = () => {
 		<div className="py-4">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
 				<Link href="/donor/certificates">
-					<Button icon={<ArrowLeftOutlined />}>All certificates</Button>
+					<Button icon={<ArrowLeftOutlined />}>All Certificates</Button>
 				</Link>
 			</div>
 

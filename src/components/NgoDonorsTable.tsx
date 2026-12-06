@@ -2,9 +2,10 @@
 
 import React from "react";
 import dayjs from "dayjs";
-import {Avatar, Button, Popconfirm, Space, Table, Tag} from "antd";
+import {Avatar, Button, Popconfirm, Space, Tag} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {CheckOutlined, CloseOutlined} from "@ant-design/icons";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 export interface NgoDonorRecord {
 	id: string;
@@ -48,7 +49,7 @@ const NgoDonorsTable: React.FC<NgoDonorsTableProps> = ({loading, donors, updatin
 			render: (name: string, record) => (
 				<div>
 					<div className="font-medium">{name}</div>
-					{record.source === "SELF" && <Tag color="blue">Self sign-up</Tag>}
+					{record.source === "SELF" && <Tag color="blue">Self Sign-Up</Tag>}
 				</div>
 			),
 		},
@@ -78,7 +79,7 @@ const NgoDonorsTable: React.FC<NgoDonorsTableProps> = ({loading, donors, updatin
 						</Button>
 					)}
 					{record.status === "PENDING" && (
-						<Popconfirm title="Reject this donor?" description="They can apply to another NGO." okText="Reject" okButtonProps={{danger: true}} onConfirm={() => onUpdateStatus(record, "REJECTED")}>
+						<Popconfirm title="Reject This Donor?" description="They can apply to another NGO." okText="Reject" okButtonProps={{danger: true}} onConfirm={() => onUpdateStatus(record, "REJECTED")}>
 							<Button size="small" danger icon={<CloseOutlined />} disabled={updatingId === record.id}>
 								Reject
 							</Button>
@@ -91,7 +92,7 @@ const NgoDonorsTable: React.FC<NgoDonorsTableProps> = ({loading, donors, updatin
 
 	return (
 		<div className="bg-white border rounded-md border-gray-100">
-			<Table rowKey="id" columns={columns} dataSource={donors} loading={loading} scroll={{x: 1000}} pagination={{pageSize: 20, showTotal: (total) => `Total ${total} donors`}} />
+			<ResponsiveTable rowKey="id" columns={columns} dataSource={donors} loading={loading} scroll={{x: 1000}} pagination={{pageSize: 20, showTotal: (total) => `Total ${total} donors`}} />
 		</div>
 	);
 };

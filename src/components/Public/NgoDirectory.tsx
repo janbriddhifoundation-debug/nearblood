@@ -24,7 +24,7 @@ const NgoDirectory = ({ngos}: {ngos: TPublicNgo[]}) => {
 		<div>
 			<div className="flex flex-col sm:flex-row gap-3 mb-8">
 				<Input size="large" allowClear prefix={<SearchOutlined className="!text-gray-400" />} placeholder="Search by NGO name or area" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-md" aria-label="Search NGOs" />
-				<Select size="large" allowClear showSearch placeholder="All areas" value={area} onChange={setArea} options={areas.map((value) => ({value, label: value}))} className="sm:w-64" aria-label="Filter by area" />
+				<Select size="large" allowClear showSearch placeholder="All areas" value={area} onChange={setArea} options={areas.map((value) => ({value, label: value}))} className="sm:w-64" aria-label="Filter by Area" />
 				<div className="sm:ml-auto self-center text-sm text-gray-500">
 					{filtered.length} of {ngos.length} NGOs
 				</div>

@@ -49,7 +49,7 @@ const NgoLogoUpload = () => {
 	};
 
 	return (
-		<Card className="!rounded-xl" title="Organisation logo">
+		<Card className="!rounded-xl" title="Organisation Logo">
 			<div className="flex flex-col md:flex-row gap-6 items-start">
 				<div className="flex-1">
 					<p className="text-sm text-gray-600 mb-4">Your logo appears next to the NearBlood logo on every donation certificate you issue, and on your NGO card on the NearBlood home page. Use a PNG with a transparent or white background, at least 400px wide.</p>
@@ -60,7 +60,7 @@ const NgoLogoUpload = () => {
 							</Button>
 						</Upload>
 						{logoUrl && (
-							<Popconfirm title="Remove your logo?" onConfirm={() => saveLogo(null)}>
+							<Popconfirm title="Remove Your Logo?" onConfirm={() => saveLogo(null)}>
 								<Button icon={<DeleteOutlined />} danger>
 									Remove
 								</Button>

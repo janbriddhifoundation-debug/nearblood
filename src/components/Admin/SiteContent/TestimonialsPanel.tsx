@@ -3,13 +3,14 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Alert, Avatar, Button, Card, Empty, Input, InputNumber, Modal, Popconfirm, Space, Switch, Table, Tag, message} from "antd";
+import {Alert, Avatar, Button, Card, Empty, Input, InputNumber, Modal, Popconfirm, Space, Switch, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {DeleteOutlined, EditOutlined, PlusOutlined} from "@ant-design/icons";
 import SiteImageUpload from "./SiteImageUpload";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import type {TTestimonialInput} from "@/validationSchema/siteContentSchema";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TTestimonial = TTestimonialInput & {id: string; imageUrl: string | null};
 type TFeedback = {id: string; feedback: string; updatedAt: string; locationName: string | null; user: {name: string | null; email: string}};
@@ -94,7 +95,7 @@ const TestimonialsPanel = () => {
 			render: (_, row) => (
 				<Space>
 					<Button size="small" icon={<EditOutlined />} onClick={() => setEditing({id: row.id, values: {name: row.name, designation: row.designation ?? "", quote: row.quote, photoFilekey: row.photoFilekey ?? null, isPublished: row.isPublished, sortOrder: row.sortOrder}, imageUrl: row.imageUrl})} aria-label="Edit" />
-					<Popconfirm title="Remove this story?" onConfirm={() => remove(row)}>
+					<Popconfirm title="Remove This Story?" onConfirm={() => remove(row)}>
 						<Button size="small" danger icon={<DeleteOutlined />} aria-label="Remove" />
 					</Popconfirm>
 				</Space>
@@ -108,13 +109,13 @@ const TestimonialsPanel = () => {
 				<div className="flex justify-between items-center mb-4">
 					<span className="text-sm text-gray-600">Stories shown in the home page slider.</span>
 					<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({id: null, values: {...EMPTY, sortOrder: rows.length}, imageUrl: null})}>
-						Add story
+						Add Story
 					</Button>
 				</div>
-				<Table rowKey="id" columns={columns} dataSource={rows} loading={loading} pagination={false} scroll={{x: 700}} locale={{emptyText: "No stories yet"}} />
+				<ResponsiveTable rowKey="id" columns={columns} dataSource={rows} loading={loading} pagination={false} scroll={{x: 700}} locale={{emptyText: "No stories yet"}} />
 			</div>
 
-			<Card size="small" className="!rounded-xl" title="Feedback from requesters">
+			<Card size="small" className="!rounded-xl" title="Feedback from Requesters">
 				<Alert className="!mb-3" type="info" showIcon message="Ask the person before publishing their words, and use only a first name if they prefer." />
 				{feedback.length === 0 ? (
 					<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No feedback yet" />
@@ -140,7 +141,7 @@ const TestimonialsPanel = () => {
 			<Modal title={editing?.id ? "Edit story" : "Add story"} open={!!editing} onCancel={() => setEditing(null)} onOk={save} okText="Save" confirmLoading={saving} destroyOnHidden>
 				{editing && (
 					<div className="space-y-4 py-2">
-						<SiteImageUpload imageUrl={editing.imageUrl} label="Upload photo (optional)" onUploaded={(filekey, url) => setEditing((prev) => (prev ? {...prev, imageUrl: url, values: {...prev.values, photoFilekey: filekey}} : prev))} />
+						<SiteImageUpload imageUrl={editing.imageUrl} label="Upload Photo (Optional)" onUploaded={(filekey, url) => setEditing((prev) => (prev ? {...prev, imageUrl: url, values: {...prev.values, photoFilekey: filekey}} : prev))} />
 						<div className="grid grid-cols-2 gap-3">
 							<div>
 								<label className="block font-medium mb-1 text-gray-600">Name</label>

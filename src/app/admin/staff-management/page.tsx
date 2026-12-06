@@ -4,7 +4,7 @@ import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import {useFormik} from "formik";
-import {Alert, Avatar, Button, Card, Input, Modal, Popconfirm, Select, Table, Tag, message} from "antd";
+import {Alert, Avatar, Button, Card, Input, Modal, Popconfirm, Select, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {UserAddOutlined} from "@ant-design/icons";
 import {useUserStore} from "@/stores/useUserStore";
@@ -13,6 +13,7 @@ import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import {zodFormikValidate} from "@/utils/zodFormikValidate";
 import {staffInviteSchema} from "@/validationSchema/adminSchema";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 interface StaffRecord {
 	id: string;
@@ -86,7 +87,7 @@ const Page = () => {
 
 	const columns: ColumnsType<StaffRecord> = [
 		{
-			title: "Staff member",
+			title: "Staff Member",
 			key: "member",
 			render: (_, record) => (
 				<div className="flex items-center gap-3">
@@ -135,7 +136,7 @@ const Page = () => {
 					<div className="text-sm leading-[22px] text-gray-600">Who can use the admin dashboard, and what they can do.</div>
 				</div>
 				<Button type="primary" icon={<UserAddOutlined />} onClick={() => setInviteOpen(true)}>
-					Add staff member
+					Add Staff Member
 				</Button>
 			</div>
 
@@ -148,9 +149,9 @@ const Page = () => {
 				))}
 			</div>
 
-			<Table rowKey="id" columns={columns} dataSource={staff} loading={loading} scroll={{x: 700}} pagination={false} />
+			<ResponsiveTable rowKey="id" columns={columns} dataSource={staff} loading={loading} scroll={{x: 700}} pagination={false} />
 
-			<Modal title="Add staff member" open={inviteOpen} okText="Give access" confirmLoading={formik.isSubmitting} onOk={() => formik.handleSubmit()} onCancel={() => setInviteOpen(false)} destroyOnHidden>
+			<Modal title="Add Staff Member" open={inviteOpen} okText="Give Access" confirmLoading={formik.isSubmitting} onOk={() => formik.handleSubmit()} onCancel={() => setInviteOpen(false)} destroyOnHidden>
 				<div className="space-y-4 py-2">
 					<Alert type="info" showIcon message="Use the Google email they'll sign in with. A Google account that's already an NGO or donor can't be staff." />
 					<div>

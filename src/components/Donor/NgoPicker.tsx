@@ -56,7 +56,7 @@ function InviteNgoMessage({city}: {city?: string | null}) {
 					</Button>
 				</a>
 				<Button icon={<CopyOutlined />} onClick={handleCopy}>
-					Copy invite message
+					Copy Invite Message
 				</Button>
 			</div>
 		</div>

@@ -30,7 +30,7 @@ const PresenceSection = ({points, ngoCount}: {points: TMapPoint[]; ngoCount: num
 	return (
 		<section id="presence" className="py-14 sm:py-20 scroll-mt-16">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<SectionHeading eyebrow="Our presence" title="Where NearBlood NGOs are working" description="Each pin is an area a verified NGO covers. The blue dot is you, when location is on." />
+				<SectionHeading eyebrow="Our Presence" title="Where NearBlood NGOs Are Working" description="Each pin is an area a verified NGO covers. The blue dot is you, when location is on." />
 
 				<div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 					<div className="lg:col-span-3 h-[340px] sm:h-[440px] rounded-2xl border border-gray-200 overflow-hidden bg-white">
@@ -58,7 +58,7 @@ const PresenceSection = ({points, ngoCount}: {points: TMapPoint[]; ngoCount: num
 							</ul>
 						)}
 						<Link href="/ngos" className="mt-auto pt-6 text-sm font-semibold">
-							Browse all NGOs →
+							Browse All NGOs →
 						</Link>
 					</div>
 				</div>

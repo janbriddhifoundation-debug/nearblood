@@ -223,7 +223,7 @@ const UserUploadProofView = () => {
 
 						<div style={{textAlign: "left"}}>
 							<Button type="primary" loading={isSubmitting} htmlType="submit" danger size="large">
-								Submit and close Request
+								Submit and Close Request
 							</Button>
 						</div>
 					</div>

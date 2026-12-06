@@ -113,7 +113,7 @@ function Page() {
 
   return (
     <div className="dashboard-page">
-      <PageHeader title="Blood donation camps" description={<>Create, manage and monitor blood donation events.</>} />
+      <PageHeader title="Blood Donation Camps" description={<>Create, manage and monitor blood donation events.</>} />
 
       <div className="flex flex-wrap gap-3 mb-6">
         <Input

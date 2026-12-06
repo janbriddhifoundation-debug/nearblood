@@ -25,7 +25,7 @@ const VerifyAndSupportersSection = ({supporters}: {supporters: TSupporter[]}) =>
 						<div className="h-12 w-12 rounded-full bg-white flex items-center justify-center text-xl !text-brand mb-4">
 							<SafetyCertificateOutlined />
 						</div>
-						<h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">Verify a donation certificate</h2>
+						<h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">Verify a Donation Certificate</h2>
 						<p className="mt-3 text-gray-700">Every NearBlood certificate has a unique number and QR code. Enter the number to check it&apos;s genuine and hasn&apos;t been revoked.</p>
 					</div>
 					<form
@@ -46,7 +46,7 @@ const VerifyAndSupportersSection = ({supporters}: {supporters: TSupporter[]}) =>
 
 				{supporters.length > 0 && (
 					<div className="mt-16">
-						<SectionHeading eyebrow="Supported by" title="Organisations backing NearBlood" />
+						<SectionHeading eyebrow="Supported By" title="Organisations Backing NearBlood" />
 						<ul className="flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
 							{supporters
 								.filter((supporter) => !!supporter.logoUrl)

@@ -3,21 +3,30 @@
 import React from "react";
 import {message} from "antd";
 import {ArrowRightOutlined, BankOutlined, CheckCircleFilled, HeartFilled, UserAddOutlined} from "@ant-design/icons";
-import {useJoinAs} from "@/hooks/useJoinAs";
+import {useSession} from "next-auth/react";
+import {useJoinAs, useJoinCta} from "@/hooks/useJoinAs";
 import HeroBackdrop from "./HeroBackdrop";
 
-const TRUST_POINTS = ["Verified NGOs only", "Free for patients", "QR-verified donor certificates"];
+const TRUST_POINTS = ["Verified NGOs Only", "Free For Patients", "QR-Verified Donor Certificates"];
 
 type THeroAction = {key: "user" | "donor" | "ngo"; title: string; text: string; icon: React.ReactNode; badge?: string; primary?: boolean};
 
 const HeroSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 	const joinAs = useJoinAs();
 
-	const actions: THeroAction[] = [
-		{key: "user", title: "Request blood", text: "For a patient in hospital. Verified NGOs near the hospital find donors.", icon: <HeartFilled />, primary: true, badge: requestsEnabled ? undefined : "Opening soon"},
-		{key: "donor", title: "Register as a donor", text: "Join a verified NGO near you. They call only when your group is needed.", icon: <UserAddOutlined />},
-		{key: "ngo", title: "Register your NGO", text: "Get requests from your area, manage donors and run camps.", icon: <BankOutlined />},
-	];
+	const joinCta = useJoinCta();
+	const {status} = useSession();
+	const donor = joinCta("donor");
+	const ngo = joinCta("ngo");
+	const requester = joinCta("user");
+
+	// Signed-in people see where to continue instead of "Register" options that no longer apply
+	const actions = ([
+		{key: "user", title: requester.label, text: requester.text ?? "", icon: <HeartFilled />, primary: true, badge: requestsEnabled ? undefined : "Opening Soon", hidden: requester.hidden},
+		{key: "donor", title: donor.label, text: donor.text ?? "", icon: <UserAddOutlined />, hidden: donor.hidden},
+		{key: "ngo", title: ngo.label, text: ngo.text ?? "", icon: <BankOutlined />, hidden: ngo.hidden},
+	] as (THeroAction & {hidden: boolean})[]).filter((action) => !action.hidden);
+	const signedIn = status === "authenticated";
 
 	const handleAction = (key: THeroAction["key"]) => {
 		if (key === "user" && !requestsEnabled) {
@@ -34,10 +43,10 @@ const HeroSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 				{/* Message */}
 				<div className="lg:col-span-7 text-white">
 					<div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-sm mb-6">
-						<HeartFilled className="!text-brand" /> Blood, from people near you
+						<HeartFilled className="!text-brand" /> Blood, From People Near You
 					</div>
 					<h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-						Find blood fast. <span className="text-[#F2303F]">Give blood</span> where it&apos;s needed.
+						Find Blood Fast. <span className="text-[#F2303F]">Give Blood</span> Where It&apos;s Needed.
 					</h1>
 					<p className="mt-6 text-lg sm:text-xl text-gray-200 max-w-xl">NearBlood connects patients with verified NGOs and blood donors in their own area, and keeps every donation traceable.</p>
 
@@ -53,8 +62,8 @@ const HeroSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 				{/* Actions */}
 				<div className="lg:col-span-5">
 					<div className="rounded-2xl bg-white p-5 sm:p-6 shadow-2xl">
-						<div className="font-display text-xl font-semibold text-ink">How can we help?</div>
-						<p className="text-sm text-gray-500 mt-1 mb-5">Choose what you&apos;d like to do. It takes a minute with your Google account.</p>
+						<div className="font-display text-xl font-semibold text-ink">{signedIn ? "Welcome Back" : "How Can We Help?"}</div>
+						<p className="text-sm text-gray-500 mt-1 mb-5">{signedIn ? "Pick up where you left off." : "Choose what you'd like to do. It takes a minute with your Google account."}</p>
 						<div className="space-y-3">
 							{actions.map((action) => (
 								<button

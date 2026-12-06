@@ -2,13 +2,14 @@
 
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
-import {Button, Checkbox, Input, InputNumber, Modal, Popconfirm, Space, Switch, Table, Tag, message} from "antd";
+import {Button, Checkbox, Input, InputNumber, Modal, Popconfirm, Space, Switch, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {DeleteOutlined, EditOutlined, PlusOutlined} from "@ant-design/icons";
 import SiteImageUpload from "./SiteImageUpload";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {showValidationErrors} from "@/utils/showValidationErrors";
 import type {TSupporterInput} from "@/validationSchema/siteContentSchema";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TSupporter = TSupporterInput & {id: string; imageUrl: string | null};
 
@@ -75,13 +76,13 @@ const SupportersPanel = () => {
 		},
 		{title: "Name", dataIndex: "name"},
 		{
-			title: "Shown on",
+			title: "Shown On",
 			key: "placement",
 			width: 220,
 			render: (_, row) => (
 				<Space size={4}>
 					{row.showOnCertificate && <Tag>Certificates</Tag>}
-					{row.showOnHomepage && <Tag>Home page</Tag>}
+					{row.showOnHomepage && <Tag>Home Page</Tag>}
 				</Space>
 			),
 		},
@@ -107,15 +108,15 @@ const SupportersPanel = () => {
 			<div className="flex justify-between items-center mb-4">
 				<span className="text-sm text-gray-600">Organisations that support NearBlood. Their logos appear at the bottom of every donation certificate and/or on the home page.</span>
 				<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({id: null, values: {...EMPTY, sortOrder: rows.length}, imageUrl: null})}>
-					Add supporter
+					Add Supporter
 				</Button>
 			</div>
-			<Table rowKey="id" columns={columns} dataSource={rows} loading={loading} pagination={false} scroll={{x: 700}} locale={{emptyText: "No supporters yet"}} />
+			<ResponsiveTable rowKey="id" columns={columns} dataSource={rows} loading={loading} pagination={false} scroll={{x: 700}} locale={{emptyText: "No supporters yet"}} />
 
 			<Modal title={editing?.id ? "Edit supporter" : "Add supporter"} open={!!editing} onCancel={() => setEditing(null)} onOk={save} okText="Save" confirmLoading={saving} destroyOnHidden>
 				{editing && (
 					<div className="space-y-4 py-2">
-						<SiteImageUpload imageUrl={editing.imageUrl} label="Upload logo" onUploaded={(filekey, url) => setEditing((prev) => (prev ? {...prev, imageUrl: url, values: {...prev.values, logoFilekey: filekey}} : prev))} />
+						<SiteImageUpload imageUrl={editing.imageUrl} label="Upload Logo" onUploaded={(filekey, url) => setEditing((prev) => (prev ? {...prev, imageUrl: url, values: {...prev.values, logoFilekey: filekey}} : prev))} />
 						<div>
 							<label className="block font-medium mb-1 text-gray-600">Name</label>
 							<Input value={editing.values.name} onChange={(e) => update({name: e.target.value})} />
@@ -129,7 +130,7 @@ const SupportersPanel = () => {
 								Certificates
 							</Checkbox>
 							<Checkbox checked={editing.values.showOnHomepage} onChange={(e) => update({showOnHomepage: e.target.checked})}>
-								Home page
+								Home Page
 							</Checkbox>
 						</div>
 						<div className="flex items-center gap-6">

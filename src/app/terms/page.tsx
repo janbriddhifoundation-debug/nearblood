@@ -10,7 +10,7 @@ import {OPERATOR} from "@/data/Operator";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: "Terms of use",
+	title: "Terms of Use",
 	description: "The terms for using NearBlood as a patient's family, a blood donor or an NGO.",
 	alternates: {canonical: "/terms"},
 };
@@ -27,7 +27,7 @@ export default async function TermsPage() {
 	const sections: TLegalSection[] = [
 		{
 			id: "agreement",
-			title: "Agreeing to these terms",
+			title: "Agreeing to These Terms",
 			content: (
 				<p>
 					NearBlood is an initiative of {OPERATOR.name}, {OPERATOR.address} (&quot;we&quot;, &quot;us&quot;). By creating an account or using NearBlood you agree to these terms, our <Link href="/privacy">privacy policy</Link> and our{" "}
@@ -37,7 +37,7 @@ export default async function TermsPage() {
 		},
 		{
 			id: "what-we-are",
-			title: "What NearBlood is",
+			title: "What NearBlood Is",
 			content: (
 				<p>
 					NearBlood is a platform that helps people who need blood reach verified NGOs and voluntary donors. We are not a blood bank, hospital or medical provider. We don&apos;t collect, test, store or supply blood. Whether a person can donate, and whether blood is suitable for a patient, is decided only by licensed blood banks and doctors.
@@ -46,12 +46,12 @@ export default async function TermsPage() {
 		},
 		{
 			id: "no-guarantee",
-			title: "No guarantee of blood",
+			title: "No Guarantee of Blood",
 			content: <p>We and our NGO partners try to help every request, but we cannot promise that donors will be found, or found in time. In an emergency, always contact the hospital and nearby blood banks directly as well.</p>,
 		},
 		{
 			id: "accounts",
-			title: "Your account",
+			title: "Your Account",
 			content: (
 				<ul>
 					<li>You must be 18 or older and sign in with your own Google account.</li>
@@ -62,7 +62,7 @@ export default async function TermsPage() {
 		},
 		{
 			id: "requesters",
-			title: "If you request blood",
+			title: "If You Request Blood",
 			content: (
 				<ul>
 					<li>Only request blood that a doctor has asked for, for a real patient.</li>
@@ -73,7 +73,7 @@ export default async function TermsPage() {
 		},
 		{
 			id: "donors",
-			title: "If you donate blood",
+			title: "If You Donate Blood",
 			content: (
 				<ul>
 					<li>Donation is voluntary and unpaid. You can say no to any request, or pause your availability, at any time.</li>
@@ -84,7 +84,7 @@ export default async function TermsPage() {
 		},
 		{
 			id: "ngos",
-			title: "If you represent an NGO",
+			title: "If You Represent an NGO",
 			content: <p>NGOs must keep their registration details true, protect donors&apos; and patients&apos; information, use NearBlood only for blood-donation work, and follow the NGO partner terms, including how donations and payouts work.</p>,
 		},
 		{
@@ -103,7 +103,7 @@ export default async function TermsPage() {
 		},
 		{
 			id: "acceptable-use",
-			title: "Things you must not do",
+			title: "Things You Must Not Do",
 			content: (
 				<ul>
 					<li>Post false, misleading, abusive or unlawful content, or impersonate anyone.</li>
@@ -114,7 +114,7 @@ export default async function TermsPage() {
 		},
 		{
 			id: "suspension",
-			title: "Suspension and closing accounts",
+			title: "Suspension and Closing Accounts",
 			content: <p>We may suspend or close accounts, remove content, or revoke certificates if these terms are broken or to protect patients, donors or NGOs. You can stop using NearBlood at any time and ask us to delete your account.</p>,
 		},
 		{
@@ -128,7 +128,7 @@ export default async function TermsPage() {
 		},
 		{
 			id: "law",
-			title: "Law, changes and contact",
+			title: "Law, Changes and Contact",
 			content: (
 				<p>
 					These terms are governed by the laws of India. We may update them and will show the new date at the top; continuing to use NearBlood means you accept the updated terms. Questions: {contact}.
@@ -139,7 +139,7 @@ export default async function TermsPage() {
 
 	return (
 		<PublicShell>
-			<LegalPage title="Terms of use" intro="The ground rules for patients' families, donors and NGOs using NearBlood." updated="29 November 2026" sections={sections} />
+			<LegalPage title="Terms of Use" intro="The ground rules for patients' families, donors and NGOs using NearBlood." updated="29 November 2026" sections={sections} />
 		</PublicShell>
 	);
 }

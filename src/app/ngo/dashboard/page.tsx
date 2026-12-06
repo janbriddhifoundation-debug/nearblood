@@ -73,11 +73,11 @@ const Page = () => {
 				actions={
 					<>
 						<Link href="/ngo/donors/add">
-							<Button icon={<UserAddOutlined />}>Add donor</Button>
+							<Button icon={<UserAddOutlined />}>Add Donor</Button>
 						</Link>
 						<Link href="/ngo/blood-donation-events/add-event">
 							<Button type="primary" icon={<CalendarOutlined />}>
-								New camp
+								New Camp
 							</Button>
 						</Link>
 					</>
@@ -101,7 +101,7 @@ const Page = () => {
 					action={
 						<Link href="/ngo/donations?tab=bank">
 							<Button size="small" type="primary">
-								Set up
+								Set Up
 							</Button>
 						</Link>
 					}
@@ -109,20 +109,20 @@ const Page = () => {
 			</Show>
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-				<StatCard icon={<FileTextOutlined />} title="Open requests near you" value={stats.nearbyOpenRequests} hint={`Within ${dashboard.requestRadiusKm} km of your regions`} href="/ngo/requests" />
-				<StatCard icon={<TeamOutlined />} title="Active donors" value={stats.activeDonors} hint={`${stats.availableDonors} available now`} href="/ngo/donors" />
-				<StatCard icon={<CalendarOutlined />} title="Upcoming camps" value={stats.upcomingEvents} href="/ngo/blood-donation-events" />
-				<StatCard icon={<SafetyCertificateOutlined />} title="Blood donations this month" value={stats.donationsThisMonth} hint={`${stats.totalCertificates} certificates in total · ₹${(dashboard.money.receivedThisMonthPaise / 100).toLocaleString("en-IN")} received`} href="/ngo/donations" />
+				<StatCard icon={<FileTextOutlined />} title="Open Requests Near You" value={stats.nearbyOpenRequests} hint={`Within ${dashboard.requestRadiusKm} km of your regions`} href="/ngo/requests" />
+				<StatCard icon={<TeamOutlined />} title="Active Donors" value={stats.activeDonors} hint={`${stats.availableDonors} available now`} href="/ngo/donors" />
+				<StatCard icon={<CalendarOutlined />} title="Upcoming Camps" value={stats.upcomingEvents} href="/ngo/blood-donation-events" />
+				<StatCard icon={<SafetyCertificateOutlined />} title="Blood Donations This Month" value={stats.donationsThisMonth} hint={`${stats.totalCertificates} certificates in total · ₹${(dashboard.money.receivedThisMonthPaise / 100).toLocaleString("en-IN")} received`} href="/ngo/donations" />
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 				{/* Nearby open requests */}
 				<Card
 					className="lg:col-span-2 !rounded-xl"
-					title="Open blood requests near you"
+					title="Open Blood Requests Near You"
 					extra={
 						<Link href="/ngo/requests" className="!text-red-600">
-							View all
+							View All
 						</Link>
 					}>
 					<Show IF={nearbyRequests.length === 0}>
@@ -142,10 +142,10 @@ const Page = () => {
 								</div>
 								<Show IF={!!request.urgency}>
 									<Tag color={URGENCY_COLORS[request.urgency ?? ""] ?? "default"} className="capitalize">
-										{request.urgency} urgency
+										{request.urgency}
 									</Tag>
 								</Show>
-								<Tag color={request.lastActivity === "DONORS_ASSIGNED" ? "processing" : "gold"}>{request.lastActivity === "DONORS_ASSIGNED" ? "Donors assigned" : "Needs donors"}</Tag>
+								<Tag color={request.lastActivity === "DONORS_ASSIGNED" ? "processing" : "gold"}>{request.lastActivity === "DONORS_ASSIGNED" ? "Donors Assigned" : "Needs Donors"}</Tag>
 							</div>
 						))}
 					</div>
@@ -189,11 +189,11 @@ const Page = () => {
 				{/* Upcoming camps */}
 				<Card
 					className="lg:col-span-2 !rounded-xl"
-					title="Upcoming camps"
+					title="Upcoming Camps"
 					extra={
 						<Link href="/ngo/blood-donation-events/add-event">
 							<Button size="small" type="primary">
-								Add camp
+								Add Camp
 							</Button>
 						</Link>
 					}>
@@ -223,7 +223,7 @@ const Page = () => {
 				</Card>
 
 				{/* Donors by blood group */}
-				<Card className="!rounded-xl" title="Active donors by blood group">
+				<Card className="!rounded-xl" title="Active Donors by Blood Group">
 					<div className="space-y-2">
 						{BLOOD_GROUPS.map((group) => (
 							<div key={group} className="flex items-center gap-3">
@@ -235,7 +235,7 @@ const Page = () => {
 					</div>
 					<Link href="/ngo/communication-notification">
 						<Button block icon={<HeartOutlined />} className="!mt-5">
-							Message your donors
+							Message Your Donors
 						</Button>
 					</Link>
 				</Card>

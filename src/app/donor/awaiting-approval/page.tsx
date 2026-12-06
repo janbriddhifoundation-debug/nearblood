@@ -58,10 +58,10 @@ const Page = () => {
 				</div>
 
 				<Tag color={isRejected ? "red" : "gold"} className="!mb-3">
-					{isRejected ? "Not approved" : "Waiting for approval"}
+					{isRejected ? "Not Approved" : "Waiting for Approval"}
 				</Tag>
 
-				<h1 className="text-2xl font-bold text-gray-900 mb-2">{isRejected ? "Application not approved" : "Thanks for signing up to donate!"}</h1>
+				<h1 className="text-2xl font-bold text-gray-900 mb-2">{isRejected ? "Application Not Approved" : "Thanks for Signing Up to Donate!"}</h1>
 
 				<p className="text-gray-600 mb-6">
 					{isRejected
@@ -69,17 +69,17 @@ const Page = () => {
 						: `Your details have been sent to ${ngoName}. They will verify them and may call you. Once approved, your donor dashboard will open here.`}
 				</p>
 
-				<div className="flex flex-col sm:flex-row justify-center gap-3">
+				<div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
 					<Show IF={isRejected}>
 						<Link href="/donor/registration">
 							<Button type="primary" size="large" icon={<FormOutlined />} className="w-full">
-								Apply to another NGO
+								Apply to Another NGO
 							</Button>
 						</Link>
 					</Show>
 					<Link href="/user/dashboard">
 						<Button size="large" icon={<HeartOutlined />} className="w-full">
-							Request blood
+							Request Blood
 						</Button>
 					</Link>
 					<Link href="/">
@@ -88,7 +88,7 @@ const Page = () => {
 						</Button>
 					</Link>
 					<Button size="large" icon={<LogoutOutlined />} onClick={() => signOut({callbackUrl: "/"})}>
-						Logout
+						Log Out
 					</Button>
 				</div>
 			</Card>

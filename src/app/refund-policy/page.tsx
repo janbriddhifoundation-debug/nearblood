@@ -7,7 +7,7 @@ import {OPERATOR} from "@/data/Operator";
 // NOTE for the operator: keep this in line with the payment gateway settings and the NGO partner terms.
 
 export const metadata: Metadata = {
-	title: "Cancellation & refund policy",
+	title: "Cancellation & Refund Policy",
 	description: "How cancellations and refunds work for donations made to NGOs through NearBlood.",
 	alternates: {canonical: "/refund-policy"},
 };
@@ -18,7 +18,7 @@ export default function RefundPolicyPage() {
 	const sections: TLegalSection[] = [
 		{
 			id: "scope",
-			title: "What this policy covers",
+			title: "What This Policy Covers",
 			content: (
 				<p>
 					NearBlood is an initiative of {OPERATOR.name}, {OPERATOR.address}. Using NearBlood to find blood donors is free. The only payments on NearBlood are voluntary thank-you donations that a requester may choose to make to an NGO after their blood request is fulfilled. This policy explains when those
@@ -28,12 +28,12 @@ export default function RefundPolicyPage() {
 		},
 		{
 			id: "nothing-sold",
-			title: "No goods or services are sold",
+			title: "No Goods or Services Are Sold",
 			content: <p>Donations are not a payment for blood, donors or any service, and nothing is shipped. Blood is never bought or sold on NearBlood. Making or not making a donation never affects any request.</p>,
 		},
 		{
 			id: "cancellation",
-			title: "Cancelling a donation",
+			title: "Cancelling a Donation",
 			content: (
 				<ul>
 					<li>You can cancel at any time before you complete the payment, by closing the payment window or choosing Cancel.</li>
@@ -43,7 +43,7 @@ export default function RefundPolicyPage() {
 		},
 		{
 			id: "refunds",
-			title: "When we refund",
+			title: "When We Refund",
 			content: (
 				<ul>
 					<li>
@@ -61,7 +61,7 @@ export default function RefundPolicyPage() {
 		},
 		{
 			id: "how",
-			title: "How to ask for a refund",
+			title: "How to Ask for a Refund",
 			content: (
 				<p>
 					Email {contact} from the email address on your NearBlood account, with the payment ID from your receipt (also under <strong>My donations</strong> in your dashboard) and the reason. You can also raise a ticket from Help &amp; support in your dashboard. We reply within 2 working days.
@@ -70,7 +70,7 @@ export default function RefundPolicyPage() {
 		},
 		{
 			id: "timeline",
-			title: "When you get your money",
+			title: "When You Get Your Money",
 			content: <p>Approved refunds go back to the original payment method (card, UPI, net banking or wallet). They are started within 2 working days of approval and usually reach your account within 5–7 working days, depending on your bank.</p>,
 		},
 		{
@@ -86,7 +86,7 @@ export default function RefundPolicyPage() {
 
 	return (
 		<PublicShell>
-			<LegalPage title="Cancellation & refund policy" intro="Donations on NearBlood are voluntary. Here's when they can be cancelled or refunded, and how." updated="30 November 2026" sections={sections} />
+			<LegalPage title="Cancellation & Refund Policy" intro="Donations on NearBlood are voluntary. Here's when they can be cancelled or refunded, and how." updated="30 November 2026" sections={sections} />
 		</PublicShell>
 	);
 }

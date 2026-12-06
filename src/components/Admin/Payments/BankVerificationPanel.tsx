@@ -3,11 +3,12 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Alert, Button, Input, Modal, Segmented, Space, Table, Tag, message} from "antd";
+import {Alert, Button, Input, Modal, Segmented, Space, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {CheckOutlined, CloseOutlined, EyeOutlined} from "@ant-design/icons";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import DocumentPreview from "@/components/DocumentPreview";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
@@ -29,7 +30,7 @@ interface BankAccountRecord {
 }
 
 const STATUS_TAGS: Record<TStatus, {label: string; color: string}> = {
-	PENDING: {label: "To verify", color: "gold"},
+	PENDING: {label: "To Verify", color: "gold"},
 	VERIFIED: {label: "Verified", color: "green"},
 	REJECTED: {label: "Rejected", color: "red"},
 };
@@ -99,7 +100,7 @@ const BankVerificationPanel = () => {
 					<div>{record.accountHolderName}</div>
 					<div className="flex items-center gap-2 text-gray-600">
 						<span className="font-mono">{revealed[record.id] ?? `•••• ${record.accountNumberLast4}`}</span>
-						{!revealed[record.id] && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => reveal(record)} className="!p-0" aria-label="Show full account number" />}
+						{!revealed[record.id] && <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => reveal(record)} className="!p-0" aria-label="Show Full Account Number" />}
 					</div>
 					<div className="text-xs text-gray-500">
 						{record.ifsc} · {record.bankName}
@@ -152,7 +153,7 @@ const BankVerificationPanel = () => {
 				onChange={(value) => setStatus(String(value))}
 				options={[...(Object.keys(STATUS_TAGS) as TStatus[]).map((key) => ({label: `${STATUS_TAGS[key].label} (${counts[key] ?? 0})`, value: key})), {label: "All", value: "ALL"}]}
 			/>
-			<Table rowKey="id" columns={columns} dataSource={accounts} loading={loading} scroll={{x: 1100}} pagination={false} locale={{emptyText: "Nothing here"}} />
+			<ResponsiveTable rowKey="id" columns={columns} dataSource={accounts} loading={loading} scroll={{x: 1100}} pagination={false} locale={{emptyText: "Nothing here"}} />
 
 			<Modal
 				title={`Send ${rejecting?.Organisation.name}'s bank details back?`}

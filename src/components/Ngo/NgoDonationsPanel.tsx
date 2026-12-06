@@ -3,10 +3,11 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Card, Table, Tag, message} from "antd";
+import {Card, Tag, message} from "antd";
 import {BankOutlined, ClockCircleOutlined, HeartOutlined, WalletOutlined} from "@ant-design/icons";
 import StatCard from "@/components/StatCard";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TDonation = {
 	id: string;
@@ -58,15 +59,15 @@ const NgoDonationsPanel = ({view}: {view: "donations" | "payouts"}) => {
 	return (
 		<div>
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-				<StatCard icon={<HeartOutlined />} title="Donations received" value={totals?.donationCount ?? 0} hint={totals ? `${rupees(totals.donatedPaise)} donated by requesters` : undefined} />
-				<StatCard icon={<WalletOutlined />} title="Your share" value={rupees(totals?.ngoEarnedPaise ?? 0)} hint={totals ? `After ${rupees(totals.platformFeePaise)} platform fee` : undefined} />
-				<StatCard icon={<BankOutlined />} title="Paid to your bank" value={rupees(totals?.paidOutPaise ?? 0)} />
-				<StatCard icon={<ClockCircleOutlined />} title="Next payout" value={rupees(totals?.duePaise ?? 0)} hint="Paid weekly or monthly to your verified account" />
+				<StatCard icon={<HeartOutlined />} title="Donations Received" value={totals?.donationCount ?? 0} hint={totals ? `${rupees(totals.donatedPaise)} donated by requesters` : undefined} />
+				<StatCard icon={<WalletOutlined />} title="Your Share" value={rupees(totals?.ngoEarnedPaise ?? 0)} hint={totals ? `After ${rupees(totals.platformFeePaise)} platform fee` : undefined} />
+				<StatCard icon={<BankOutlined />} title="Paid to Your Bank" value={rupees(totals?.paidOutPaise ?? 0)} />
+				<StatCard icon={<ClockCircleOutlined />} title="Next Payout" value={rupees(totals?.duePaise ?? 0)} hint="Paid weekly or monthly to your verified account" />
 			</div>
 
 			{view === "donations" ? (
 				<Card className="!rounded-xl">
-					<Table
+					<ResponsiveTable
 						rowKey="id"
 						loading={loading}
 						dataSource={donations}
@@ -87,8 +88,8 @@ const NgoDonationsPanel = ({view}: {view: "donations" | "payouts"}) => {
 							},
 							{title: "Request", dataIndex: "requestId", width: 150},
 							{title: "Donated", dataIndex: "amountPaise", width: 110, render: rupees},
-							{title: "Platform fee", dataIndex: "platformFeePaise", width: 110, render: rupees},
-							{title: "Your share", dataIndex: "ngoAmountPaise", width: 110, render: (value: number) => <span className="font-semibold">{rupees(value)}</span>},
+							{title: "Platform Fee", dataIndex: "platformFeePaise", width: 110, render: rupees},
+							{title: "Your Share", dataIndex: "ngoAmountPaise", width: 110, render: (value: number) => <span className="font-semibold">{rupees(value)}</span>},
 							{
 								title: "Status",
 								key: "status",
@@ -99,7 +100,7 @@ const NgoDonationsPanel = ({view}: {view: "donations" | "payouts"}) => {
 									) : row.Payout ? (
 										<Tag color="green">Paid · UTR {row.Payout.utr}</Tag>
 									) : (
-										<Tag color="processing">In next payout</Tag>
+										<Tag color="processing">In Next Payout</Tag>
 									),
 							},
 						]}
@@ -107,7 +108,7 @@ const NgoDonationsPanel = ({view}: {view: "donations" | "payouts"}) => {
 				</Card>
 			) : (
 				<Card className="!rounded-xl">
-					<Table
+					<ResponsiveTable
 						rowKey="id"
 						loading={loading}
 						dataSource={payouts}
@@ -115,9 +116,9 @@ const NgoDonationsPanel = ({view}: {view: "donations" | "payouts"}) => {
 						scroll={{x: 600}}
 						locale={{emptyText: "No payouts yet"}}
 						columns={[
-							{title: "Paid on", dataIndex: "paidOn", width: 130, render: (value: string) => dayjs(value).format("DD MMM YYYY")},
+							{title: "Paid On", dataIndex: "paidOn", width: 130, render: (value: string) => dayjs(value).format("DD MMM YYYY")},
 							{title: "Amount", dataIndex: "amountPaise", width: 140, render: (value: number) => <span className="font-semibold">{rupees(value)}</span>},
-							{title: "Bank reference (UTR)", dataIndex: "utr"},
+							{title: "Bank Reference (UTR)", dataIndex: "utr"},
 							{title: "Donations", dataIndex: "donationCount", width: 110},
 							{title: "Note", dataIndex: "note", render: (value: string | null) => value ?? "-"},
 						]}

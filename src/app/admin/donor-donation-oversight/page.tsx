@@ -47,15 +47,15 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Donors & donations" description={<>All donors across NGOs, how they joined, and every donation from assignment to certificate.</>} />
+			<PageHeader title="Donors & Donations" description={<>All donors across NGOs, how they joined, and every donation from assignment to certificate.</>} />
 
 			<Spin spinning={loading}>
 				<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
-					<StatCard icon={<TeamOutlined />} title="Total donors" value={summary?.totalDonors ?? 0} hint={`${summary?.source?.SELF ?? 0} self sign-ups · ${summary?.donorsWithAccount ?? 0} with login`} />
-					<StatCard icon={<ClockCircleOutlined />} title="Waiting for NGO approval" value={summary?.status?.PENDING ?? 0} />
-					<StatCard icon={<CheckCircleOutlined />} title="Available now" value={summary?.availableDonors ?? 0} hint="Approved and not paused" />
-					<StatCard icon={<HeartOutlined />} title="Donations certified" value={summary?.totalDonations ?? 0} />
-					<StatCard icon={<SafetyCertificateOutlined />} title="Certificates not issued" value={summary?.pendingCertificates ?? 0} hint="Closed requests without a certificate" />
+					<StatCard icon={<TeamOutlined />} title="Total Donors" value={summary?.totalDonors ?? 0} hint={`${summary?.source?.SELF ?? 0} self sign-ups · ${summary?.donorsWithAccount ?? 0} with login`} />
+					<StatCard icon={<ClockCircleOutlined />} title="Waiting for NGO Approval" value={summary?.status?.PENDING ?? 0} />
+					<StatCard icon={<CheckCircleOutlined />} title="Available Now" value={summary?.availableDonors ?? 0} hint="Approved and not paused" />
+					<StatCard icon={<HeartOutlined />} title="Donations Certified" value={summary?.totalDonations ?? 0} />
+					<StatCard icon={<SafetyCertificateOutlined />} title="Certificates Not Issued" value={summary?.pendingCertificates ?? 0} hint="Closed requests without a certificate" />
 				</div>
 
 				<Card size="small" className="!mb-8">

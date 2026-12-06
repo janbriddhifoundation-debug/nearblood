@@ -3,10 +3,11 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Avatar, Button, Card, InputNumber, Popover, Space, Table, Tag, message} from "antd";
+import {Avatar, Button, Card, InputNumber, Popover, Space, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {CheckOutlined, CloseOutlined, UndoOutlined} from "@ant-design/icons";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type TRegistrationStatus = "REGISTERED" | "ATTENDED" | "NO_SHOW" | "CANCELLED";
 
@@ -21,7 +22,7 @@ interface RegistrationRecord {
 const STATUS_TAGS: Record<TRegistrationStatus, {label: string; color: string}> = {
 	REGISTERED: {label: "Registered", color: "processing"},
 	ATTENDED: {label: "Donated", color: "success"},
-	NO_SHOW: {label: "Didn't come", color: "default"},
+	NO_SHOW: {label: "Didn't Come", color: "default"},
 	CANCELLED: {label: "Cancelled", color: "default"},
 };
 
@@ -115,7 +116,7 @@ const NgoEventRegistrations: React.FC<NgoEventRegistrationsProps> = ({eventId, e
 					<Space>
 						<Popover
 							trigger="click"
-							title="Units donated"
+							title="Units Donated"
 							content={
 								<div className="flex items-center gap-2">
 									<InputNumber min={1} max={2} value={units} onChange={(value) => setUnits(value ?? 1)} />
@@ -129,7 +130,7 @@ const NgoEventRegistrations: React.FC<NgoEventRegistrationsProps> = ({eventId, e
 							</Button>
 						</Popover>
 						<Button size="small" icon={<CloseOutlined />} disabled={savingId === record.id} onClick={() => updateRegistration(record, "NO_SHOW")}>
-							Didn&apos;t come
+							Didn&apos;t Come
 						</Button>
 					</Space>
 				);
@@ -139,7 +140,7 @@ const NgoEventRegistrations: React.FC<NgoEventRegistrationsProps> = ({eventId, e
 
 	return (
 		<Card title={`Registered donors (${registrations.filter((item) => item.status !== "CANCELLED").length})`} className="!mb-6">
-			<Table rowKey="id" columns={columns} dataSource={registrations} loading={loading} scroll={{x: 900}} pagination={{pageSize: 20}} locale={{emptyText: "No donors have registered yet. Active donors were notified when you created this camp."}} />
+			<ResponsiveTable rowKey="id" columns={columns} dataSource={registrations} loading={loading} scroll={{x: 900}} pagination={{pageSize: 20}} locale={{emptyText: "No donors have registered yet. Active donors were notified when you created this camp."}} />
 		</Card>
 	);
 };

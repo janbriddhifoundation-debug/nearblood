@@ -3,12 +3,13 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Input, Progress, Segmented, Select, Switch, Table, Tag, Tooltip, message} from "antd";
+import {Input, Progress, Segmented, Select, Switch, Tag, Tooltip, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {CalendarOutlined, HeartOutlined, StarOutlined, TeamOutlined} from "@ant-design/icons";
 import StatCard from "@/components/StatCard";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 interface CampRecord {
 	id: string;
@@ -118,19 +119,19 @@ const Page = () => {
 			),
 			key: "featured",
 			width: 100,
-			render: (_, record) => <Switch size="small" checked={record.isFeatured} loading={savingId === record.id} disabled={record.status === "CLOSED"} onChange={(checked) => toggleFeatured(record, checked)} aria-label="Feature on home page" />,
+			render: (_, record) => <Switch size="small" checked={record.isFeatured} loading={savingId === record.id} disabled={record.status === "CLOSED"} onChange={(checked) => toggleFeatured(record, checked)} aria-label="Feature on Home Page" />,
 		},
 	];
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Blood donation camps" description={<>Blood donation camps run by every NGO. Feature upcoming camps to show them on the home page.</>} />
+			<PageHeader title="Blood Donation Camps" description={<>Blood donation camps run by every NGO. Feature upcoming camps to show them on the home page.</>} />
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-				<StatCard icon={<CalendarOutlined />} title="Upcoming camps" value={summary?.upcomingCamps ?? 0} hint={`${summary?.totalCamps ?? 0} camps in total`} />
-				<StatCard icon={<StarOutlined />} title="Featured upcoming" value={summary?.featuredUpcoming ?? 0} />
-				<StatCard icon={<TeamOutlined />} title="Donor registrations" value={summary?.registeredDonors ?? 0} />
-				<StatCard icon={<HeartOutlined />} title="Donated at camps" value={summary?.actualDonors ?? 0} hint={`${summary?.unitsCollected ?? 0} units collected`} />
+				<StatCard icon={<CalendarOutlined />} title="Upcoming Camps" value={summary?.upcomingCamps ?? 0} hint={`${summary?.totalCamps ?? 0} camps in total`} />
+				<StatCard icon={<StarOutlined />} title="Featured Upcoming" value={summary?.featuredUpcoming ?? 0} />
+				<StatCard icon={<TeamOutlined />} title="Donor Registrations" value={summary?.registeredDonors ?? 0} />
+				<StatCard icon={<HeartOutlined />} title="Donated at Camps" value={summary?.actualDonors ?? 0} hint={`${summary?.unitsCollected ?? 0} units collected`} />
 			</div>
 
 			<div className="flex flex-wrap gap-3 mb-6 items-center">
@@ -151,11 +152,11 @@ const Page = () => {
 					allowClear
 					className="w-[140px]"
 					onChange={(value) => updateFilter("featured", value)}
-					options={[{value: "yes", label: "Featured only"}]}
+					options={[{value: "yes", label: "Featured Only"}]}
 				/>
 			</div>
 
-			<Table
+			<ResponsiveTable
 				rowKey="id"
 				columns={columns}
 				dataSource={camps}

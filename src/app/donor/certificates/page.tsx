@@ -60,7 +60,7 @@ const Page = () => {
 							<div className="flex gap-2 mt-4">
 								<Link href={`/donor/certificates/${item.id}`}>
 									<Button type="primary" size="small" icon={<EyeOutlined />}>
-										View & download
+										View & Download
 									</Button>
 								</Link>
 								<Link href={`/view-certificate/${encodeURIComponent(item.certificate?.certificateNumber ?? "")}`} target="_blank">

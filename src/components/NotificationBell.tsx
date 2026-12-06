@@ -106,7 +106,7 @@ const NotificationBell = () => {
 					<span>Notifications</span>
 					<Show IF={unreadCount > 0}>
 						<Button type="link" size="small" onClick={() => markRead()}>
-							Mark all as read
+							Mark All as Read
 						</Button>
 					</Show>
 				</div>

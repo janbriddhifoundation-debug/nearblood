@@ -56,7 +56,7 @@ const UserDashboardView = () => {
 			description: "Donor assigned",
 		},
 		{
-			title: "Uploading proof",
+			title: "Uploading Proof",
 			description: "Up next",
 		},
 	];
@@ -73,7 +73,7 @@ const UserDashboardView = () => {
 					<HistoryIcon className="w-8 h-8 mr-2 -mb-1 -ml-2" stroke="red" />
 					Requests Overview
 				</h1>
-				<h3 className="text-black/45 ml-[34px]">Follow the Status of your Current Request.</h3>
+				<h3 className="text-black/45 ml-[34px]">Follow the Status of Your Current Request.</h3>
 			</div>
 
 			{/* Responsive Steps */}
@@ -91,7 +91,7 @@ const UserDashboardView = () => {
 
 			{/* Request History */}
 			<div style={{marginBottom: "24px", marginTop: "48px"}}>
-				<h2>Request history</h2>
+				<h2>Request History</h2>
 				<hr
 					style={{
 						height: "1px",

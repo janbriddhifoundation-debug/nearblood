@@ -10,16 +10,16 @@ type TStats = {ngos: number; donors: number; requestsFulfilled: number; certific
 const StatsSection = ({stats}: {stats: TStats}) => {
 	const items = [
 		{label: "Verified NGOs", value: stats.ngos, icon: <BankOutlined />},
-		{label: "Registered donors", value: stats.donors, icon: <HeartOutlined />},
-		{label: "Requests fulfilled", value: stats.requestsFulfilled, icon: <CheckCircleOutlined />},
-		{label: "Certificates issued", value: stats.certificates, icon: <SafetyCertificateOutlined />},
+		{label: "Registered Donors", value: stats.donors, icon: <HeartOutlined />},
+		{label: "Requests Fulfilled", value: stats.requestsFulfilled, icon: <CheckCircleOutlined />},
+		{label: "Certificates Issued", value: stats.certificates, icon: <SafetyCertificateOutlined />},
 	].filter((item) => item.value > 0);
 
 	// A row of zeros looks broken on a young platform: show only numbers we actually have
 	if (items.length === 0) return null;
 
 	return (
-		<section className="bg-night border-t border-white/5 py-12 sm:py-14" aria-label="NearBlood in numbers">
+		<section className="bg-night border-t border-white/5 py-12 sm:py-14" aria-label="NearBlood in Numbers">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<div className="flex flex-wrap justify-center gap-y-8">
 					{items.map((item) => (

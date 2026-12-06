@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Button, Table, Tag } from "antd";
+import { Button, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 type Donor = {
   photo?: string | null;
@@ -145,7 +146,7 @@ export default function ReportAnalyticsTable({
   ];
 
   return (
-    <Table<ReportAnalyticsRecord>
+    <ResponsiveTable<ReportAnalyticsRecord>
       rowKey="id"
       loading={loading}
       columns={columns}

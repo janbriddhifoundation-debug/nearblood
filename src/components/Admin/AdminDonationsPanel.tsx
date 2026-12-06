@@ -4,9 +4,10 @@ import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import Link from "next/link";
-import {Input, Select, Table, Tag, message} from "antd";
+import {Input, Select, Tag, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import ResponsiveTable from "@/components/ResponsiveTable";
 
 export interface AdminDonationRecord {
 	id: string;
@@ -22,9 +23,9 @@ export interface AdminDonationRecord {
 }
 
 const REQUEST_STATUS_TAGS: Record<string, {label: string; color: string}> = {
-	REQUEST_SENT: {label: "Request sent", color: "default"},
-	DONORS_ASSIGNED: {label: "Donors assigned", color: "processing"},
-	DONATION_PROOF_SUBMITTED: {label: "Proof submitted", color: "purple"},
+	REQUEST_SENT: {label: "Request Sent", color: "default"},
+	DONORS_ASSIGNED: {label: "Donors Assigned", color: "processing"},
+	DONATION_PROOF_SUBMITTED: {label: "Proof Submitted", color: "purple"},
 	REQUEST_CLOSED: {label: "Closed", color: "success"},
 };
 
@@ -110,7 +111,7 @@ const AdminDonationsPanel: React.FC<AdminDonationsPanelProps> = ({organisations}
 						{record.certificate.certificateNumber}
 					</Link>
 				) : record.requestStatus === "REQUEST_CLOSED" ? (
-					<Tag color="gold">Not issued</Tag>
+					<Tag color="gold">Not Issued</Tag>
 				) : (
 					<span className="text-gray-400">-</span>
 				),
@@ -128,7 +129,7 @@ const AdminDonationsPanel: React.FC<AdminDonationsPanelProps> = ({organisations}
 					onChange={(value) => updateFilter("certified", value)}
 					options={[
 						{value: "yes", label: "Issued"},
-						{value: "no", label: "Not issued"},
+						{value: "no", label: "Not Issued"},
 					]}
 				/>
 				<Select
@@ -142,7 +143,7 @@ const AdminDonationsPanel: React.FC<AdminDonationsPanelProps> = ({organisations}
 				/>
 			</div>
 
-			<Table
+			<ResponsiveTable
 				rowKey="id"
 				columns={columns}
 				dataSource={rows}

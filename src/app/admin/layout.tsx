@@ -40,57 +40,57 @@ export default function AdminLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/admin/blood-request-monitoring",
 			icon: <FundOutlined />,
-			label: "Blood request monitoring",
+			label: "Blood Request Monitoring",
 		},
 		{
 			key: "/admin/ngo-management",
 			icon: <TeamOutlined />,
-			label: "NGO management",
+			label: "NGO Management",
 		},
 		{
 			key: "/admin/user-management",
 			icon: <UserOutlined />,
-			label: "User management",
+			label: "User Management",
 		},
 		{
 			key: "/admin/donor-donation-oversight",
 			icon: <AuditOutlined />,
-			label: "Donor & donation oversight",
+			label: "Donor & Donation Oversight",
 		},
 		{
 			key: "/admin/proof-verification",
 			icon: <SafetyCertificateOutlined />,
-			label: "Proof & verification",
+			label: "Proof & Verification",
 		},
 		{
 			key: "/admin/certificates-branding",
 			icon: <ProfileOutlined />,
-			label: "Certificate & branding",
+			label: "Certificate & Branding",
 		},
 		{
 			key: "/admin/events-management",
 			icon: <CalendarOutlined />,
-			label: "Events management",
+			label: "Events Management",
 		},
 		{
 			key: "/admin/payments",
 			icon: <WalletOutlined />,
-			label: "Payments & payouts",
+			label: "Payments & Payouts",
 		},
 		{
 			key: "/admin/site-content",
 			icon: <GlobalOutlined />,
-			label: "Site content",
+			label: "Site Content",
 		},
 		{
 			key: "/admin/reports-analytics",
 			icon: <BarChartOutlined />,
-			label: "Reports & analytics",
+			label: "Reports & Analytics",
 		},
 		{
 			key: "/admin/setting-configuration",
 			icon: <SettingOutlined />,
-			label: "Settings & configuration",
+			label: "Settings & Configuration",
 		},
 		{
 			key: "/admin/logs",
@@ -100,12 +100,12 @@ export default function AdminLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/admin/staff-management",
 			icon: <TeamOutlined />,
-			label: "Staff management",
+			label: "Staff Management",
 		},
 		{
 			key: "/admin/support-grievance",
 			icon: <CustomerServiceOutlined />,
-			label: "Support & grievance",
+			label: "Support & Grievance",
 		},
 	];
 

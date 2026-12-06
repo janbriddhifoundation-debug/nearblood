@@ -55,7 +55,7 @@ const JoinLanding: React.FC<JoinLandingProps> = ({target, eyebrow, title, descri
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				<div className="max-w-3xl mb-10">
 					<div className="text-sm font-semibold uppercase tracking-wider text-brand mb-2">Getting started</div>
-					<h2 className="text-3xl md:text-4xl font-bold tracking-tight text-ink">How joining works</h2>
+					<h2 className="text-3xl md:text-4xl font-bold tracking-tight text-ink">How Joining Works</h2>
 				</div>
 				<ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
 					{steps.map((step, index) => (
@@ -75,7 +75,7 @@ const JoinLanding: React.FC<JoinLandingProps> = ({target, eyebrow, title, descri
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-10">
 				<div>
 					<div className="text-sm font-semibold uppercase tracking-wider text-brand mb-2">Questions</div>
-					<h2 className="text-3xl font-bold tracking-tight text-ink">Good to know</h2>
+					<h2 className="text-3xl font-bold tracking-tight text-ink">Good to Know</h2>
 				</div>
 				<dl className="lg:col-span-2 divide-y divide-gray-100 border-y border-gray-100">
 					{questions.map((item) => (

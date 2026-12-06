@@ -61,9 +61,9 @@ const GeneralSettings = () => {
 		<div>
 			<Spin spinning={loading}>
 				<form onSubmit={formik.handleSubmit} className="space-y-6">
-					<Card className="!rounded-xl" title="Blood requests">
+					<Card className="!rounded-xl" title="Blood Requests">
 						<div className="flex items-start gap-4">
-							<Switch checked={!!values.requestsEnabled} onChange={(checked) => setFieldValue("requestsEnabled", checked)} aria-label="Open blood requests to the public" />
+							<Switch checked={!!values.requestsEnabled} onChange={(checked) => setFieldValue("requestsEnabled", checked)} aria-label="Open Blood Requests to the Public" />
 							<div>
 								<div className="font-medium">Open blood requests to the public</div>
 								<div className="text-sm text-gray-500">Turns on the &quot;Request Blood&quot; button on the home page. Keep this off until enough NGOs cover each area.</div>
@@ -72,23 +72,23 @@ const GeneralSettings = () => {
 						{values.requestsEnabled && <Alert className="!mt-4" type="warning" showIcon message="Anyone who signs in will be able to raise blood requests." />}
 					</Card>
 
-					<Card className="!rounded-xl" title="Matching distances">
+					<Card className="!rounded-xl" title="Matching Distances">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							<Field label="Donor sign-up: NGOs within (km)" hint="Also used to show donors nearby camps. City and region name matches are added on top." error={errors.nearbyNgoRadiusKm}>
+							<Field label="Donor Sign-Up: NGOs Within (km)" hint="Also used to show donors nearby camps. City and region name matches are added on top." error={errors.nearbyNgoRadiusKm}>
 								<InputNumber className="!w-full" min={1} max={200} value={values.nearbyNgoRadiusKm} onChange={(value) => setFieldValue("nearbyNgoRadiusKm", value ?? 1)} addonAfter="km" />
 							</Field>
-							<Field label="NGOs see requests within (km)" hint="Around each region an NGO covers." error={errors.requestRadiusKm}>
+							<Field label="NGOs See Requests Within (km)" hint="Around each region an NGO covers." error={errors.requestRadiusKm}>
 								<InputNumber className="!w-full" min={1} max={200} value={values.requestRadiusKm} onChange={(value) => setFieldValue("requestRadiusKm", value ?? 1)} addonAfter="km" />
 							</Field>
 						</div>
 					</Card>
 
-					<Card className="!rounded-xl" title="Donor eligibility">
+					<Card className="!rounded-xl" title="Donor Eligibility">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							<Field label="Gap between donations - men" hint="NBTC guideline: 90 days" error={errors.donationGapDaysMale}>
+							<Field label="Gap Between Donations - Men" hint="NBTC guideline: 90 days" error={errors.donationGapDaysMale}>
 								<InputNumber className="!w-full" min={56} max={365} value={values.donationGapDaysMale} onChange={(value) => setFieldValue("donationGapDaysMale", value ?? 90)} addonAfter="days" />
 							</Field>
-							<Field label="Gap between donations - women" hint="NBTC guideline: 120 days" error={errors.donationGapDaysFemale}>
+							<Field label="Gap Between Donations - Women" hint="NBTC guideline: 120 days" error={errors.donationGapDaysFemale}>
 								<InputNumber className="!w-full" min={56} max={365} value={values.donationGapDaysFemale} onChange={(value) => setFieldValue("donationGapDaysFemale", value ?? 120)} addonAfter="days" />
 							</Field>
 						</div>
@@ -96,21 +96,21 @@ const GeneralSettings = () => {
 
 					<Card className="!rounded-xl" title="Donations to NGOs">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							<Field label="Platform fee" hint="NearBlood keeps this share of each donation; the NGO gets the rest. Agreed in the NGO terms - payers don't see it." error={errors.platformFeePercent}>
+							<Field label="Platform Fee" hint="NearBlood keeps this share of each donation; the NGO gets the rest. Agreed in the NGO terms - payers don't see it." error={errors.platformFeePercent}>
 								<InputNumber className="!w-full" min={0} max={30} step={0.5} value={values.platformFeePercent} onChange={(value) => setFieldValue("platformFeePercent", value ?? 0)} addonAfter="%" />
 							</Field>
-							<Field label="NGO terms version" hint="Change this when the NGO terms change; every NGO is asked to accept again." error={errors.ngoTermsVersion}>
+							<Field label="NGO Terms Version" hint="Change this when the NGO terms change; every NGO is asked to accept again." error={errors.ngoTermsVersion}>
 								<Input name="ngoTermsVersion" value={values.ngoTermsVersion} onChange={handleChange} />
 							</Field>
-							<Field label="Minimum donation" error={errors.minDonationRupees}>
+							<Field label="Minimum Donation" error={errors.minDonationRupees}>
 								<InputNumber className="!w-full" min={1} value={values.minDonationRupees} onChange={(value) => setFieldValue("minDonationRupees", value ?? 1)} addonBefore="₹" />
 							</Field>
-							<Field label="Maximum donation" error={errors.maxDonationRupees}>
+							<Field label="Maximum Donation" error={errors.maxDonationRupees}>
 								<InputNumber className="!w-full" min={1} value={values.maxDonationRupees} onChange={(value) => setFieldValue("maxDonationRupees", value ?? 1)} addonBefore="₹" />
 							</Field>
 							<div className="md:col-span-2">
 								<Field
-									label="NearBlood donations go to"
+									label="NearBlood Donations Go To"
 									hint="When an NGO on a request can't receive money yet (bank account not verified), the requester can donate to NearBlood instead. Those donations stay in full with this organisation: no NGO share, no payout."
 									error={errors.platformOrganisationId}
 								>
@@ -127,21 +127,21 @@ const GeneralSettings = () => {
 
 					<Card className="!rounded-xl" title="Certificates">
 						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-							<Field label="Signatory name" error={errors.certificateSignatoryName}>
+							<Field label="Signatory Name" error={errors.certificateSignatoryName}>
 								<Input name="certificateSignatoryName" value={values.certificateSignatoryName} onChange={handleChange} />
 							</Field>
-							<Field label="Signatory title" error={errors.certificateSignatoryTitle}>
+							<Field label="Signatory Title" error={errors.certificateSignatoryTitle}>
 								<Input name="certificateSignatoryTitle" value={values.certificateSignatoryTitle} onChange={handleChange} />
 							</Field>
-							<Field label="Organisation line" error={errors.certificateOrganisationLine}>
+							<Field label="Organisation Line" error={errors.certificateOrganisationLine}>
 								<Input name="certificateOrganisationLine" value={values.certificateOrganisationLine} onChange={handleChange} />
 							</Field>
 						</div>
 					</Card>
 
-					<Card className="!rounded-xl" title="Public contact">
+					<Card className="!rounded-xl" title="Public Contact">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							<Field label="Support email" hint="Shown on public pages" error={errors.supportEmail}>
+							<Field label="Support Email" hint="Shown on public pages" error={errors.supportEmail}>
 								<Input name="supportEmail" value={values.supportEmail} onChange={handleChange} placeholder="support@example.org" />
 							</Field>
 							<Field label="Support phone / helpline" error={errors.supportPhone}>
@@ -152,10 +152,10 @@ const GeneralSettings = () => {
 
 					<div className="flex justify-end gap-3 sticky bottom-0 bg-white py-4">
 						<Button onClick={() => formik.resetForm()} disabled={!formik.dirty}>
-							Discard changes
+							Discard Changes
 						</Button>
 						<Button type="primary" htmlType="submit" loading={formik.isSubmitting} disabled={!formik.dirty}>
-							Save settings
+							Save Settings
 						</Button>
 					</div>
 				</form>
@@ -172,10 +172,10 @@ const Page = () => {
 			<Tabs
 				items={[
 					{key: "general", label: "General", children: <GeneralSettings />},
-					{key: "payments", label: "Payment gateways", children: <PaymentGatewaySettings />},
+					{key: "payments", label: "Payment Gateways", children: <PaymentGatewaySettings />},
 					{key: "email", label: "Email", children: <EmailSettings />},
 					{key: "whatsapp", label: "WhatsApp", children: <WhatsappSettings />},
-					{key: "reviewer", label: "Reviewer access", children: <ReviewerAccessSettings />},
+					{key: "reviewer", label: "Reviewer Access", children: <ReviewerAccessSettings />},
 				]}
 			/>
 		</div>

@@ -85,7 +85,7 @@ function Page() {
 
   return (
     <div className="dashboard-page">
-      <PageHeader title="Camp details" description={<>View complete details of a blood donation event.</>} />
+      <PageHeader title="Camp Details" description={<>View complete details of a blood donation event.</>} />
 
       {loading ? (
         <div

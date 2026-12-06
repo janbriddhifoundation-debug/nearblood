@@ -33,7 +33,7 @@ const NewTicketModal: React.FC<NewTicketModalProps> = ({open, onClose, onCreated
 	const getError = (field: keyof TSupportTicket) => (formik.touched[field] && formik.errors[field] ? <div className="text-red-500 text-xs py-1">{formik.errors[field]}</div> : null);
 
 	return (
-		<Modal title="Raise a support ticket" open={open} onCancel={onClose} onOk={() => formik.handleSubmit()} okText="Submit" confirmLoading={formik.isSubmitting} destroyOnHidden>
+		<Modal title="Raise a Support Ticket" open={open} onCancel={onClose} onOk={() => formik.handleSubmit()} okText="Submit" confirmLoading={formik.isSubmitting} destroyOnHidden>
 			<div className="space-y-4 py-2">
 				<div>
 					<label className="block font-medium mb-1 text-gray-600">Category</label>

@@ -83,14 +83,14 @@ const Page = () => {
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-				<Card className="!rounded-xl lg:col-span-1" title="Donor details">
+				<Card className="!rounded-xl lg:col-span-1" title="Donor Details">
 					<Descriptions column={1} size="small">
 						<Descriptions.Item label="Name">{me.donor.name}</Descriptions.Item>
 						<Descriptions.Item label="Email">{me.donor.email}</Descriptions.Item>
-						<Descriptions.Item label="Blood group">
+						<Descriptions.Item label="Blood Group">
 							<Tag color="red">{me.donor.bloodGroup}</Tag>
 						</Descriptions.Item>
-						<Descriptions.Item label="Date of birth">{me.donor.dob ? dayjs(me.donor.dob).format("DD MMM YYYY") : "-"}</Descriptions.Item>
+						<Descriptions.Item label="Date of Birth">{me.donor.dob ? dayjs(me.donor.dob).format("DD MMM YYYY") : "-"}</Descriptions.Item>
 						<Descriptions.Item label="Gender">
 							<span className="capitalize">{me.donor.gender ?? "-"}</span>
 						</Descriptions.Item>
@@ -99,7 +99,7 @@ const Page = () => {
 					<p className="text-xs text-gray-500 mt-4">To correct your name, blood group or date of birth, please contact your NGO.</p>
 				</Card>
 
-				<Card className="!rounded-xl lg:col-span-2" title="Contact & availability">
+				<Card className="!rounded-xl lg:col-span-2" title="Contact & Availability">
 					<form onSubmit={formik.handleSubmit} className="space-y-5">
 						<div>
 							<label className="block font-medium mb-2 text-gray-600">Photo</label>
@@ -137,7 +137,7 @@ const Page = () => {
 						</div>
 
 						<div className="flex items-start gap-3">
-							<Switch checked={formik.values.showOnWall} onChange={(checked) => formik.setFieldValue("showOnWall", checked)} aria-label="Show me on the Wall of Heroes" />
+							<Switch checked={formik.values.showOnWall} onChange={(checked) => formik.setFieldValue("showOnWall", checked)} aria-label="Show Me on the Wall of Heroes" />
 							<span>
 								Show me on the Wall of Heroes
 								<span className="block text-xs text-gray-500">Only your first name, last initial, blood group and badge are shown on the NearBlood home page.</span>
@@ -145,13 +145,13 @@ const Page = () => {
 						</div>
 
 						<div className="flex items-center gap-3">
-							<Switch checked={formik.values.isAvailable} onChange={(checked) => formik.setFieldValue("isAvailable", checked)} aria-label="Available to donate" />
+							<Switch checked={formik.values.isAvailable} onChange={(checked) => formik.setFieldValue("isAvailable", checked)} aria-label="Available to Donate" />
 							<span>Available to donate</span>
 						</div>
 
 						<div className="flex justify-end">
 							<Button type="primary" htmlType="submit" loading={formik.isSubmitting} disabled={!formik.dirty}>
-								Save changes
+								Save Changes
 							</Button>
 						</div>
 					</form>
