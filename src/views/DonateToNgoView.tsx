@@ -206,7 +206,7 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 						{/* NGO */}
 						<div className="mb-6">
 							<div className="font-semibold text-gray-900 mb-3">{options.ngos.some((ngo) => ngo.isPlatform) ? "Who would you like to thank?" : options.ngos.length > 1 ? "Which NGO would you like to thank?" : "Donating to"}</div>
-							<Radio.Group value={organisationId} onChange={(e) => setOrganisationId(e.target.value)} className="!w-full">
+							<Radio.Group value={organisationId} onChange={(e) => setOrganisationId(e.target.value)} className="!w-full !text-base">
 								<div className="flex flex-col gap-3">
 									{options.ngos.map((ngo) => (
 										<label key={ngo.id} className={`flex items-center gap-3 p-4 rounded-xl border ${ngo.canReceive ? "cursor-pointer" : "opacity-60 cursor-not-allowed"} ${organisationId === ngo.id ? "border-red-500 bg-red-50" : "border-gray-200"}`}>
@@ -258,7 +258,7 @@ const DonateToNgoView = ({requestId}: {requestId: string}) => {
 							<Show IF={options.gateways.length > 1}>
 								<div className="mb-6">
 									<div className="font-semibold text-gray-900 mb-3">Pay with</div>
-									<Radio.Group value={gateway} onChange={(e) => setGateway(e.target.value)} className="flex flex-col gap-2">
+									<Radio.Group value={gateway} onChange={(e) => setGateway(e.target.value)} className="flex flex-col gap-2 !text-base">
 										{options.gateways.map((item) => (
 											<Radio key={item.key} value={item.key}>
 												{item.label}

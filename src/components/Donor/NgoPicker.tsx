@@ -115,7 +115,7 @@ const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, v
 					<InviteNgoMessage city={city} />
 				</Show>
 
-				<Radio.Group value={value} onChange={(e) => onChange(e.target.value)} className="!w-full">
+				<Radio.Group value={value} onChange={(e) => onChange(e.target.value)} className="!w-full !text-base">
 					<div className="flex flex-col gap-3">
 						{ngos.map((ngo) => (
 							<label
