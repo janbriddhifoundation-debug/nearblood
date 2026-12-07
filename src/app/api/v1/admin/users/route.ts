@@ -23,10 +23,12 @@ export async function GET(req: NextRequest) {
 			where.OR = [{name: {contains: search, mode: "insensitive"}}, {email: {contains: search, mode: "insensitive"}}];
 		}
 		if (role === "none") where.role = null;
+		// Picked "Register Your NGO" at sign-up but never submitted the NGO form
+		else if (role === "ngo_unfinished") Object.assign(where, {role: "ngo", Organisation: {none: {}}});
 		else if (role) where.role = role;
 		if (status) where.status = status;
 
-		const [users, total, roleCounts] = await Promise.all([
+		const [users, total, roleCounts, ngoUnfinished] = await Promise.all([
 			prisma.user.findMany({
 				where,
 				orderBy: {createdAt: "desc"},
@@ -48,6 +50,7 @@ export async function GET(req: NextRequest) {
 			}),
 			prisma.user.count({where}),
 			prisma.user.groupBy({by: ["role"], _count: {_all: true}}),
+			prisma.user.count({where: {role: "ngo", Organisation: {none: {}}}}),
 		]);
 
 		const data = users.map(({Organisation, Donor, _count, ...user}) => ({
@@ -62,7 +65,7 @@ export async function GET(req: NextRequest) {
 				success: true,
 				data,
 				pagination: {page, pageSize, total, totalPages: Math.ceil(total / pageSize)},
-				roleCounts: Object.fromEntries(roleCounts.map((row) => [row.role ?? "none", row._count._all])),
+				roleCounts: {...Object.fromEntries(roleCounts.map((row) => [row.role ?? "none", row._count._all])), ngo_unfinished: ngoUnfinished},
 			},
 			{status: 200},
 		);

@@ -4,9 +4,12 @@ import {prisma} from "../../../../../prisma/prisma";
 import {notifyUsers} from "@/services/notificationService";
 import {waCampReminder, waProofReminder} from "@/services/messaging/whatsappMessages";
 import {safeEqual} from "@/utils/encryption";
+import {emailNgoRegistrationReminder} from "@/services/messaging/emails";
 
 // Proof reminders stop after this many per request
 const MAX_PROOF_REMINDERS = 3;
+// Unfinished NGO sign-ups get a reminder this many days after signing up (one each, then they stop)
+const NGO_REMINDER_DAYS = [1, 7];
 
 // Daily reminders. Called once a day by the server's cron (see doc/DEPLOY.md) with "Authorization: Bearer <CRON_SECRET>".
 // Safe to call more than once a day: every reminder is de-duplicated through the Notification table.
@@ -16,7 +19,7 @@ export async function GET(req: NextRequest) {
 		return NextResponse.json({error: "Unauthorized"}, {status: 401});
 	}
 
-	const result = {proofReminders: 0, campReminders: 0};
+	const result = {proofReminders: 0, campReminders: 0, ngoRegistrationReminders: 0};
 
 	try {
 		// 1. Donors were assigned and the donation date has passed, but no proof yet
@@ -56,6 +59,21 @@ export async function GET(req: NextRequest) {
 			await notifyUsers([userId], {type: "CAMP_REMINDER", title: `Tomorrow: ${registration.Event.eventName}`, message: `You registered to donate${registration.Event.venueName ? ` at ${registration.Event.venueName}` : ""}. Eat well and carry an ID.`, link});
 			await waCampReminder(registration.id);
 			result.campReminders++;
+		}
+
+		// 3. Picked "Register Your NGO" at sign-up but never submitted the NGO form
+		const unfinishedNgos = await prisma.user.findMany({
+			where: {role: "ngo", OR: [{status: null}, {status: {not: "suspended"}}], Organisation: {none: {}}, createdAt: {lte: dayjs().subtract(NGO_REMINDER_DAYS[0], "day").toDate(), gte: dayjs().subtract(30, "day").toDate()}},
+			select: {id: true, createdAt: true},
+		});
+
+		for (const user of unfinishedNgos) {
+			const sent = await prisma.messageLog.count({where: {template: "ngo_registration_reminder", relatedType: "User", relatedId: user.id}});
+			const dueDay = NGO_REMINDER_DAYS[sent];
+			if (dueDay === undefined || dayjs().diff(user.createdAt, "day") < dueDay) continue;
+
+			await emailNgoRegistrationReminder(user.id);
+			result.ngoRegistrationReminders++;
 		}
 
 		return NextResponse.json({success: true, ...result}, {status: 200});

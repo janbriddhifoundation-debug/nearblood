@@ -22,6 +22,20 @@ const Page: React.FC = () => {
 	const router = useRouter();
 	const [termsOpen, setTermsOpen] = useState(false);
 	const [terms, setTerms] = useState<{platformFeePercent: number; currentVersion: string} | null>(null);
+	const [switchOpen, setSwitchOpen] = useState(false);
+	const [switching, setSwitching] = useState<"user" | "donor" | null>(null);
+
+	// "I'm not an NGO": move this account to a personal role, then reload so the session picks up the new role
+	const switchRole = async (role: "user" | "donor") => {
+		try {
+			setSwitching(role);
+			await axios.post("/api/v1/ngo/switch-role", {role});
+			window.location.href = role === "donor" ? "/donor/registration" : "/user/dashboard";
+		} catch (error) {
+			message.error(getErrorMessage(error));
+			setSwitching(null);
+		}
+	};
 
 	useEffect(() => {
 		axios
@@ -152,7 +166,7 @@ const Page: React.FC = () => {
 			<div className="max-w-6xl w-full">
 				<div className="mb-6">
 					<Typography.Title level={2} className="!mb-0">
-						Register your NGO
+						Register Your NGO
 					</Typography.Title>
 
 					<Space direction="vertical" size={12} className="w-full">
@@ -170,6 +184,13 @@ const Page: React.FC = () => {
 								</div>
 							}
 						/>
+
+						<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600">
+							<span>Not registering an organisation?</span>
+							<Button type="link" className="!p-0 !h-auto" onClick={() => setSwitchOpen(true)}>
+								Sign Up as a Donor or Requester Instead
+							</Button>
+						</div>
 					</Space>
 				</div>
 
@@ -390,6 +411,20 @@ const Page: React.FC = () => {
 					{terms && <NgoTermsContent platformFeePercent={terms.platformFeePercent} version={terms.currentVersion} />}
 				</Modal>
 			</div>
+
+			<Modal open={switchOpen} title="Not an NGO?" footer={null} onCancel={() => !switching && setSwitchOpen(false)}>
+				<p className="text-gray-600 mb-4">
+					This form is only for blood banks, NGOs and other organisations. If you signed up for yourself, switch your account below. You can still request blood as a donor.
+				</p>
+				<div className="grid gap-3">
+					<Button type="primary" size="large" block loading={switching === "donor"} disabled={!!switching} onClick={() => switchRole("donor")}>
+						I Want to Donate Blood
+					</Button>
+					<Button size="large" block loading={switching === "user"} disabled={!!switching} onClick={() => switchRole("user")}>
+						I Need Blood for Someone
+					</Button>
+				</div>
+			</Modal>
 		</div>
 	);
 };

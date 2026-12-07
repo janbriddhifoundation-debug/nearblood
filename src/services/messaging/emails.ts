@@ -212,6 +212,27 @@ export async function emailStaffAdded(email: string, staffRoleLabel: string) {
 	});
 }
 
+// Picked "Register Your NGO" at sign-up but never submitted the NGO form (daily cron, see api/cron/daily)
+export async function emailNgoRegistrationReminder(userId: string) {
+	const user = await prisma.user.findUnique({where: {id: userId}, select: {email: true, name: true}});
+	if (!user) return false;
+	return sendEmail({
+		to: user.email,
+		template: "ngo_registration_reminder",
+		subject: "Finish registering your NGO on NearBlood",
+		heading: "Your NGO registration isn't finished",
+		preheader: "It takes about 5 minutes. Or switch to a donor account if you signed up for yourself.",
+		relatedType: "User",
+		relatedId: userId,
+		bodyHtml: [
+			emailParagraph(`Hello ${escapeHtml(user.name ?? "")},`),
+			emailParagraph("You signed up on NearBlood to register an organisation, but the NGO registration form hasn't been submitted yet. It takes about 5 minutes; keep your registration certificate and the contact person's ID ready."),
+			emailButton("Finish NGO registration", appUrl("/ngo/registration")),
+			emailParagraph("Signed up for yourself rather than for an organisation? Open the same page and choose <strong>Sign Up as a Donor or Requester Instead</strong>."),
+		].join(""),
+	});
+}
+
 export async function emailTest(to: string) {
 	return sendEmail(
 		{

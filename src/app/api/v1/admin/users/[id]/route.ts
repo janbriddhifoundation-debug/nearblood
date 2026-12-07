@@ -42,8 +42,9 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 		}
 
 		if (role !== undefined) {
-			if (target.role === "ngo" || target.Organisation.length) {
-				return NextResponse.json({error: "NGO accounts can't be switched to a personal role"}, {status: 400});
+			// An NGO account with no NGO registered yet (form never submitted) can still be corrected
+			if (target.Organisation.length) {
+				return NextResponse.json({error: "This account has a registered NGO, so it can't be switched to a personal role"}, {status: 400});
 			}
 			if (role === null && target.Donor) {
 				return NextResponse.json({error: "This person has a donor profile, so their role can't be cleared"}, {status: 400});

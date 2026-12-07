@@ -3,7 +3,7 @@
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
-import {Avatar, Button, Dropdown, Input, Modal, Select, Tag, message} from "antd";
+import {Avatar, Button, Dropdown, Input, Modal, Select, Tag, Tooltip, message} from "antd";
 import type {ColumnsType} from "antd/es/table";
 import type {MenuProps} from "antd";
 import {MoreOutlined} from "@ant-design/icons";
@@ -11,6 +11,7 @@ import {DONOR_STATUS_LABELS} from "@/data/Donor";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
 import ResponsiveTable from "@/components/ResponsiveTable";
+import Show from "@/components/Show";
 
 interface UserRecord {
 	id: string;
@@ -33,6 +34,11 @@ const ROLE_LABELS: Record<string, {label: string; color: string}> = {
 	donor: {label: "Donor", color: "red"},
 	none: {label: "No Role Yet", color: "default"},
 };
+
+// Not a role: NGO accounts whose NGO form was never submitted (filter + count only)
+const FILTER_OPTIONS = [...Object.entries(ROLE_LABELS).map(([value, {label}]) => ({value, label})), {value: "ngo_unfinished", label: "NGO Form Not Submitted"}];
+
+const isUnfinishedNgo = (record: UserRecord) => record.role === "ngo" && !record.organisation;
 
 type TUserAction = {status?: "active" | "suspended"; role?: "user" | "donor" | null};
 
@@ -88,7 +94,7 @@ const Page = () => {
 	};
 
 	const getActions = (record: UserRecord): MenuProps["items"] => {
-		const isPersonal = record.role === "user" || record.role === "donor" || !record.role;
+		const isPersonal = record.role === "user" || record.role === "donor" || !record.role || isUnfinishedNgo(record);
 		const items: MenuProps["items"] = [];
 
 		if (record.status === "suspended") {
@@ -139,7 +145,12 @@ const Page = () => {
 					{record.organisation && <Tag color={record.organisation.approved ? "blue" : "gold"}>{record.organisation.name}{record.organisation.approved ? "" : " (pending)"}</Tag>}
 					{record.donor && <Tag color={DONOR_STATUS_LABELS[record.donor.status].color}>Donor {record.donor.bloodGroup} · {DONOR_STATUS_LABELS[record.donor.status].label}</Tag>}
 					{record.requestCount > 0 && <Tag>{record.requestCount} request(s)</Tag>}
-					{!record.organisation && !record.donor && record.requestCount === 0 && <span className="text-gray-400">-</span>}
+					{isUnfinishedNgo(record) && (
+						<Tooltip title="Picked “Register Your NGO” at sign-up but never submitted the NGO form. They get reminder emails; if they meant to be a donor, use Make Donor.">
+							<Tag color="orange">NGO Form Not Submitted</Tag>
+						</Tooltip>
+					)}
+					{!record.organisation && !record.donor && record.requestCount === 0 && !isUnfinishedNgo(record) && <span className="text-gray-400">-</span>}
 				</div>
 			),
 		},
@@ -170,11 +181,16 @@ const Page = () => {
 						{label}: {roleCounts[key] ?? 0}
 					</Tag>
 				))}
+				<Show IF={(roleCounts.ngo_unfinished ?? 0) > 0}>
+					<Tag color="orange" className="!text-sm !px-3 !py-1">
+						NGO Form Not Submitted: {roleCounts.ngo_unfinished}
+					</Tag>
+				</Show>
 			</div>
 
 			<div className="flex flex-wrap gap-3 mb-6">
 				<Input.Search placeholder="Name or email" allowClear onSearch={(value) => updateFilter("search", value.trim())} className="!w-[280px]" />
-				<Select placeholder="Role" allowClear className="w-[160px]" onChange={(value) => updateFilter("role", value)} options={Object.entries(ROLE_LABELS).map(([value, {label}]) => ({value, label}))} />
+				<Select placeholder="Role" allowClear className="w-[220px]" onChange={(value) => updateFilter("role", value)} options={FILTER_OPTIONS} />
 				<Select
 					placeholder="Status"
 					allowClear
