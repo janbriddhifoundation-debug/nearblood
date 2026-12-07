@@ -30,7 +30,7 @@ const HowItWorksSection = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 		{
 			icon: <BankOutlined />,
 			title: "Run an NGO",
-			steps: ["Register your organisation and the areas you cover", "See requests near you and assign your donors", "Run camps, issue certificates and receive donations"],
+			steps: ["Register your organisation and the locations you serve", "See requests near you and assign your donors", "Run camps, issue certificates and receive donations"],
 			cta: ngo.hidden ? null : ngo.label,
 			onClick: () => joinAs("ngo"),
 		},

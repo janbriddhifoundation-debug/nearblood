@@ -1,7 +1,8 @@
 "use client";
 
 import {useCallback} from "react";
-import {signIn, useSession} from "next-auth/react";
+import {useSession} from "next-auth/react";
+import {useSignIn} from "@/hooks/useSignIn";
 import {useRouter} from "next/navigation";
 import {message} from "antd";
 import {getDashboardPath, isPersonalRole} from "@/utils/roleRoutes";
@@ -59,11 +60,19 @@ export function useJoinCta() {
 export function useJoinAs() {
 	const {data: session, status} = useSession();
 	const router = useRouter();
+	const startSignIn = useSignIn();
 
 	return useCallback(
 		(target: TJoinTarget) => {
 			if (status !== "authenticated") {
-				signIn("google", {callbackUrl: `/?intent=${target}`});
+				// Requesting blood starts on the home page quick request form (it signs in once the basics are filled)
+				if (target === "user") {
+					const form = window.location.pathname === "/" ? document.getElementById("request") : null;
+					if (form) form.scrollIntoView({behavior: "smooth", block: "start"});
+					else router.push("/#request");
+					return;
+				}
+				startSignIn(`/?intent=${target}`);
 				return;
 			}
 
@@ -100,6 +109,6 @@ export function useJoinAs() {
 				router.push(getDashboardPath(role));
 			}
 		},
-		[router, session?.user?.role, status],
+		[router, session?.user?.role, status, startSignIn],
 	);
 }

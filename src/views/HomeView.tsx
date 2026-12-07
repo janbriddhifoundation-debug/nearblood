@@ -13,6 +13,7 @@ import TestimonialsSection from "@/components/Home/TestimonialsSection";
 import VerifyAndSupportersSection from "@/components/Home/VerifyAndSupportersSection";
 import FaqSection from "@/components/Home/FaqSection";
 import HomeFooter from "@/components/Home/HomeFooter";
+import StickyRequestButton from "@/components/Public/StickyRequestButton";
 import {useLocationStore} from "@/stores/useLocationStore";
 import type {THomeData} from "@/services/homeService";
 
@@ -58,6 +59,7 @@ const HomeView = ({data}: {data: THomeData}) => {
 				))}
 			</main>
 			<HomeFooter supportEmail={data.settings.supportEmail} supportPhone={data.settings.supportPhone} />
+			<StickyRequestButton requestsEnabled={data.settings.requestsEnabled} />
 		</div>
 	);
 };

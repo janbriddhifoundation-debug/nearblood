@@ -82,7 +82,7 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<Box label="Patient Name" value={requestData.patientName} />
-				<Box label="Relation with Requester" value={requestData.relWRequester} />
+				<Box label="Relation to Patient" value={requestData.relWRequester} />
 			</div>
 
 			<div className="grid grid-cols-2 gap-4 mt-4">
@@ -106,11 +106,11 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 
 			<div className="grid grid-cols-2 gap-4 mt-4">
 				<Box label="Blood Group" value={requestData.bloodGroup} />
-				<Box label="Units Required" value={requestData.units} />
+				<Box label="Units Needed" value={requestData.units} />
 			</div>
 
 			<div className="mt-4">
-				<Box label="Urgency Level" value={<UrgencyTag urgency={requestData.urgency} />} />
+				<Box label="How Urgent" value={<UrgencyTag urgency={requestData.urgency} />} />
 			</div>
 
 			<div className="mt-4">
@@ -123,7 +123,7 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 			</Divider>
 
 			<div className="grid grid-cols-2 gap-4">
-				<Box label="Date of Requirement" value={requestData.requirementDate ? dayjs(requestData.requirementDate).format("D MMM YYYY") : "-"} />
+				<Box label="Date Needed" value={requestData.requirementDate ? dayjs(requestData.requirementDate).format("D MMM YYYY") : "-"} />
 				<Box label="Time of Requirement" value={requestData.requirementDate ? dayjs(requestData.requirementDate).format("h:mm A") : "-"} />
 			</div>
 

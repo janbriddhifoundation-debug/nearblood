@@ -20,12 +20,18 @@ interface LocationData {
 interface Props {
 	multiple?: boolean;
 	onSelectLocation: (locations: LocationData | LocationData[]) => void;
+	// Signed-out pages use the public, rate-limited search
+	endpoint?: string;
+	placeholder?: string;
+	size?: "small" | "middle" | "large";
+	// Pre-selected place (single mode), e.g. carried over from the home page quick request
+	defaultLocation?: LocationData | null;
 }
 
-const LocationAutoComplete: React.FC<Props> = ({multiple = false, onSelectLocation}) => {
-	const [options, setOptions] = useState<LocationOption[]>([]);
+const LocationAutoComplete: React.FC<Props> = ({multiple = false, onSelectLocation, endpoint = "/api/v1/locations", placeholder = "Please search for a location", size, defaultLocation}) => {
+	const [options, setOptions] = useState<LocationOption[]>(defaultLocation ? [{label: defaultLocation.location, value: defaultLocation.location, lat: defaultLocation.lat, lon: defaultLocation.lon, city: defaultLocation.city}] : []);
 	const [loading, setLoading] = useState(false);
-	const [selectedValues, setSelectedValues] = useState<string[]>([]);
+	const [selectedValues, setSelectedValues] = useState<string[]>(defaultLocation ? [defaultLocation.location] : []);
 	const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
 	const fetchSuggestions = async (query: string) => {
@@ -33,7 +39,7 @@ const LocationAutoComplete: React.FC<Props> = ({multiple = false, onSelectLocati
 
 		try {
 			setLoading(true);
-			const {data} = await axios.get(`/api/v1/locations?query=${query}`);
+			const {data} = await axios.get(endpoint, {params: {query}});
 			// Merge selected options with new options
 			const selectedOptions = options.filter(opt => selectedValues.includes(opt.value));
 			const newOptions = data?.locations.filter(
@@ -79,7 +85,9 @@ const LocationAutoComplete: React.FC<Props> = ({multiple = false, onSelectLocati
 				allowClear
 				showSearch
 				style={{width: "100%"}}
-				placeholder="Please search for a location"
+				size={size}
+				value={multiple ? selectedValues : selectedValues[0]}
+				placeholder={placeholder}
 				onChange={handleChange}
 				onSearch={handleSearch}
 				options={options}

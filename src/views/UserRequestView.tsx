@@ -1,9 +1,11 @@
 "use client";
 
 import PageHeader from "@/components/PageHeader";
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
+import dayjs from "dayjs";
 import styled from "styled-components";
-import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Checkbox} from "antd";
+import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Checkbox, Alert} from "antd";
+import {clearRequestDraft, loadRequestDraft, type TRequestDraft} from "@/utils/requestDraft";
 import ApprovalWaitingModal from "@/components/ApprovalWaitingModal";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
 import axios from "axios";
@@ -31,6 +33,15 @@ const UserRequestView = () => {
 	const [submitting, setSubmitting] = useState(false);
 	const [isModalVisible, setIsModalVisible] = useState(false);
 	const [requestId, setRequestId] = useState<string | number | null>(null);
+	// Filled in from the home page quick request (kept in the browser across sign-in)
+	const [draft, setDraft] = useState<TRequestDraft | null>(null);
+
+	useEffect(() => {
+		const saved = loadRequestDraft();
+		if (!saved) return;
+		setDraft(saved);
+		form.setFieldsValue({bloodGroup: saved.bloodGroup, units: saved.units, urgency: saved.urgency, locationName: saved.locationName, latitude: saved.latitude, longitude: saved.longitude, requirementDate: dayjs(saved.requirementDate)});
+	}, [form]);
 
 	interface FormValues {
 		patientName: string;
@@ -60,6 +71,8 @@ const UserRequestView = () => {
 			const {data} = await axios.post("/api/v1/user/requests", {...v, age: Number(v.age), latitude: Number(v.latitude as unknown as string), longitude: Number(v.longitude as unknown as string)});
 			setRequestId(data.request.id);
 			form.resetFields();
+			clearRequestDraft();
+			setDraft(null);
 			setIsModalVisible(true);
 		} catch (error) {
 			console.error("Errr----", error);
@@ -74,6 +87,8 @@ const UserRequestView = () => {
 			<PageHeader title="Request Blood" description="Tell us about the patient and the hospital. Verified NGOs near the hospital will find matching donors and contact you." />
 			<div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 lg:p-8">
 				<h2 className="text-lg font-semibold text-ink mb-5 pb-3 border-b border-gray-200">Patient & Hospital Details</h2>
+
+				{draft && <Alert type="success" showIcon className="!mb-5" message="We've filled in the blood group, units, location and date from the home page. Add the patient's details below." />}
 
 				<StyledForm form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
 					<Row gutter={16}>
@@ -132,14 +147,14 @@ const UserRequestView = () => {
 						</Col>
 
 						<Col xs={24} sm={12} lg={8}>
-							<Form.Item name="relWRequester" label="Relation with Requester">
+							<Form.Item name="relWRequester" label="Your Relation to the Patient">
 								<Input placeholder="e.g. Father, Friend, Self" />
 							</Form.Item>
 						</Col>
 
 						<Col xs={24} sm={12} lg={8}>
-							<Form.Item name="hospitalRegNo" label="Hospital Registration No.">
-								<Input placeholder="If the hospital gave one" />
+							<Form.Item name="hospitalRegNo" label="Patient's Hospital ID (if any)">
+								<Input placeholder="Registration or bed number" />
 							</Form.Item>
 						</Col>
 					</Row>
@@ -172,11 +187,11 @@ const UserRequestView = () => {
 								name="units"
 								label={
 									<span>
-										Units Required<span style={{color: "red", marginLeft: 4}}>*</span>
+										Units (Bags) Needed<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
 								rules={[{required: true}]}>
-								<Select placeholder="Units Required">
+								<Select placeholder="How many units">
 									{Array.from({length: 10}, (_, i) => (
 										<Option key={i + 1} value={i + 1}>
 											{i + 1}
@@ -191,14 +206,14 @@ const UserRequestView = () => {
 								name="urgency"
 								label={
 									<span>
-										Urgency Level<span style={{color: "red", marginLeft: 4}}>*</span>
+										How Urgent?<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
 								rules={[{required: true}]}>
-								<Select placeholder="Urgency Level">
-									<Option value="low">Low</Option>
-									<Option value="medium">Medium</Option>
-									<Option value="high">High</Option>
+								<Select placeholder="How urgent is it?">
+									<Option value="high">Emergency (Needed Today)</Option>
+									<Option value="medium">Soon (Within 2 Days)</Option>
+									<Option value="low">Planned (Surgery or Later Date)</Option>
 								</Select>
 							</Form.Item>
 						</Col>
@@ -210,11 +225,11 @@ const UserRequestView = () => {
 								name="reason"
 								label={
 									<span>
-										Request Reason<span style={{color: "red", marginLeft: 4}}>*</span>
+										Why Is Blood Needed?<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
 								rules={[{required: true}]}>
-								<Select placeholder="Request Reason">
+								<Select placeholder="Choose a reason">
 									<Option value="surgery">Surgery</Option>
 									<Option value="accident">Accident</Option>
 									<Option value="disease">Medical Condition</Option>
@@ -231,7 +246,7 @@ const UserRequestView = () => {
 									</span>
 								}
 								rules={[{required: true}]}>
-								<Input placeholder="Hospital Name" />
+								<Input placeholder="e.g. Gauhati Medical College" />
 							</Form.Item>
 						</Col>
 
@@ -240,11 +255,13 @@ const UserRequestView = () => {
 								name="locationName"
 								label={
 									<span>
-										Location<span style={{color: "red", marginLeft: 4}}>*</span>
+										Hospital Location<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
 								rules={[{required: true}]}>
 								<LocationAutoComplete
+									key={draft?.savedAt ?? "empty"}
+									defaultLocation={draft ? {location: draft.locationName, lat: draft.latitude, lon: draft.longitude} : null}
 									onSelectLocation={(locationData: LocationData | LocationData[]) => {
 										const location = Array.isArray(locationData) ? locationData[0] : locationData;
 										if (!location) return;
@@ -273,7 +290,7 @@ const UserRequestView = () => {
 								name="requirementDate"
 								label={
 									<span>
-										Date of Requirement<span style={{color: "red", marginLeft: 4}}>*</span>
+										Date Needed<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
 								rules={[{required: true}]}>
@@ -286,7 +303,7 @@ const UserRequestView = () => {
 								name="requirementTime"
 								label={
 									<span>
-										Time of Requirement<span style={{color: "red", marginLeft: 4}}>*</span>
+										Time Needed<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
 								rules={[{required: true}]}>

@@ -3,17 +3,21 @@ import {DashboardOutlined, DownOutlined, GoogleOutlined, LoadingOutlined, Logout
 import {Avatar, Button, Dropdown} from "antd";
 import React, {useEffect, useState} from "react";
 
-import {signIn, signOut, useSession} from "next-auth/react";
+import {signOut, useSession} from "next-auth/react";
+import {useSignIn} from "@/hooks/useSignIn";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import Show from "./Show";
 import RoleSelectModal from "./RoleSelectModal";
-import {getDashboardPath, TRole} from "@/utils/roleRoutes";
+import axios from "axios";
+import {getDashboardPath, isPersonalRole, TRole} from "@/utils/roleRoutes";
+import {accountLabel} from "@/data/PhoneLogin";
 
 // Sign-in / account controls for the public header. "stacked" is the full-width layout used in the mobile menu.
 const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => {
 	const {status, data: session} = useSession();
 	const router = useRouter();
+	const startSignIn = useSignIn();
 	const [showRoleModal, setShowRoleModal] = useState(false);
 	const [intentRole, setIntentRole] = useState<TRole | undefined>(undefined);
 	const dashboardPath = getDashboardPath(session?.user?.role);
@@ -24,15 +28,31 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 	};
 
 	useEffect(() => {
-		if (!session?.user?.role && status === "authenticated") {
+		if (status !== "authenticated") return;
+		const intent = new URLSearchParams(window.location.search).get("intent");
+		const role = session?.user?.role;
+
+		// Home page quick request: someone who needs blood skips the role picker and continues on the full form
+		if (intent === "request") {
+			if (!role) {
+				axios
+					.post("/api/auth/upsert-user", {role: "user"})
+					.then(({data}) => (window.location.href = isPersonalRole(data.user?.role) ? "/user/request?draft=1" : getDashboardPath(data.user?.role)))
+					.catch(() => setShowRoleModal(true));
+			} else if (isPersonalRole(role)) {
+				router.replace("/user/request?draft=1");
+			}
+			return;
+		}
+
+		if (!role) {
 			// Home page CTAs sign in with ?intent=<role> so the right role is preselected
-			const intent = new URLSearchParams(window.location.search).get("intent");
 			if (intent === "donor" || intent === "user" || intent === "ngo") {
 				setIntentRole(intent);
 			}
 			setShowRoleModal(true);
 		}
-	}, [session?.user?.role, status]);
+	}, [session?.user?.role, status, router]);
 
 	const stacked = variant === "stacked";
 
@@ -45,7 +65,7 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 			</Show>
 
 			<Show IF={!session && status !== "loading"}>
-				<Button icon={<GoogleOutlined />} onClick={() => signIn("google")} type="primary" className={stacked ? "w-full !h-11" : ""}>
+				<Button icon={<GoogleOutlined />} onClick={() => startSignIn()} type="primary" className={stacked ? "w-full !h-11" : ""}>
 					Sign In
 				</Button>
 			</Show>
@@ -57,7 +77,7 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 							<Avatar src={session?.user?.image || undefined} icon={<UserOutlined />} />
 							<div className="min-w-0">
 								<div className="font-medium text-ink truncate">{session?.user?.name}</div>
-								<div className="text-xs text-gray-500 truncate">{session?.user?.email}</div>
+								<div className="text-xs text-gray-500 truncate">{accountLabel(session?.user?.email)}</div>
 							</div>
 						</div>
 						<Link href={dashboardPath}>
@@ -81,7 +101,7 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 							placement="bottomRight"
 							menu={{
 								items: [
-									{key: "who", label: <div className="max-w-[220px]"><div className="font-medium text-ink truncate">{session?.user?.name}</div><div className="text-xs text-gray-500 truncate">{session?.user?.email}</div></div>, disabled: true},
+									{key: "who", label: <div className="max-w-[220px]"><div className="font-medium text-ink truncate">{session?.user?.name}</div><div className="text-xs text-gray-500 truncate">{accountLabel(session?.user?.email)}</div></div>, disabled: true},
 									{type: "divider"},
 									{key: "dashboard", icon: <DashboardOutlined />, label: "Dashboard", disabled: !session?.user?.role},
 									{key: "logout", icon: <LogoutOutlined />, label: "Log Out", danger: true},

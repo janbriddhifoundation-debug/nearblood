@@ -3,6 +3,7 @@ import {prisma} from "../../../prisma/prisma";
 import {getIntegration} from "@/services/integrationService";
 import {getPlatformSettings} from "@/services/settingsService";
 import {htmlToText, renderEmailLayout} from "@/services/messaging/emailLayout";
+import {isPlaceholderEmail} from "@/data/PhoneLogin";
 
 type TSendEmailInput = {
 	to: string | null | undefined;
@@ -19,6 +20,8 @@ type TSendEmailInput = {
 // Never throws: email is a side effect of other actions. Returns whether it was sent.
 export async function sendEmail({to, template, subject, heading, bodyHtml, preheader, relatedType, relatedId}: TSendEmailInput, options: {throwOnError?: boolean} = {}): Promise<boolean> {
 	if (!to) return false;
+	// Phone-login accounts have a placeholder address that can't receive mail
+	if (isPlaceholderEmail(to)) return false;
 
 	const log = (status: "SENT" | "FAILED" | "SKIPPED", extra: {providerMessageId?: string; error?: string} = {}) =>
 		prisma.messageLog.create({data: {channel: "EMAIL", to, template, subject, status, relatedType, relatedId, ...extra}}).catch((error) => console.error("MessageLog write failed:", error));

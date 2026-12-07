@@ -27,7 +27,7 @@ export async function emailNgoApproved(organisationId: string, options: {throwOn
 		bodyHtml: [
 			emailParagraph(`Hello ${escapeHtml(ngo.user.name ?? "")},`),
 			emailParagraph(`<strong>${escapeHtml(ngo.name)}</strong> has been verified and approved. You can now see blood requests near the areas you cover, assign donors, run blood camps and issue certificates.`),
-			emailParagraph("One more step: add your bank account under <strong>Donations &amp; payouts</strong> so people whose requests you fulfil can thank you with a donation."),
+			emailParagraph("One more step: add your bank account under <strong>Donations Received</strong> so people whose requests you fulfil can thank you with a donation."),
 			emailButton("Open your dashboard", appUrl("/ngo/dashboard")),
 		].join(""),
 	}, options);

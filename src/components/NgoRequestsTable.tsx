@@ -54,7 +54,7 @@ const NgoRequestsTable: React.FC<NgoRequestsTableProps> = ({loading, requests, o
 			),
 		},
 		{title: "Blood Group", dataIndex: "bloodGroup", render: (bloodGroup: string) => <Tag color="red" className="!m-0 !font-semibold">{bloodGroup}</Tag>},
-		{title: "Urgency", dataIndex: "urgency", render: (urgency: string) => <UrgencyTag urgency={urgency} />},
+		{title: "How Urgent", dataIndex: "urgency", render: (urgency: string) => <UrgencyTag urgency={urgency} />},
 		{title: "Location", dataIndex: "locationName", render: (locationName: string) => <div className="min-w-[160px] max-w-[240px] whitespace-normal text-gray-600">{locationName}</div>},
 		{
 			title: "Status",

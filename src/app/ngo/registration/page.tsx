@@ -237,7 +237,7 @@ const Page: React.FC = () => {
 
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Date of Establishment"
+										label="Date Started"
 										help={getError("estDate") ? (formik.errors.estDate as string) : undefined}
 										validateStatus={getError("estDate") ? "error" : undefined}>
 										<DatePicker
@@ -284,11 +284,12 @@ const Page: React.FC = () => {
 
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Regions Covered"
+										label="Locations You Serve"
 										help={getError("regionCovered") ? (formik.errors.regionCovered as string) : undefined}
 										validateStatus={getError("regionCovered") ? "error" : undefined}>
 										<LocationAutoComplete
 											multiple={true}
+											placeholder="Search towns or districts (add all you serve)"
 											onSelectLocation={(locationData) => {
 												formik.setFieldValue("regionCovered", locationData);
 											}}
@@ -303,7 +304,7 @@ const Page: React.FC = () => {
 							<Row gutter={[16, 12]}>
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Contact Name"
+										label="Contact Person"
 										help={getError("contactName") ? (formik.errors.contactName as string) : undefined}
 										validateStatus={getError("contactName") ? "error" : undefined}>
 										<Input name="contactName" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.contactName} />
@@ -312,7 +313,7 @@ const Page: React.FC = () => {
 
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
-										label="Designation"
+										label="Their Role (e.g. Secretary)"
 										help={getError("designation") ? (formik.errors.designation as string) : undefined}
 										validateStatus={getError("designation") ? "error" : undefined}>
 										<Input name="designation" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.designation} />
@@ -390,7 +391,7 @@ const Page: React.FC = () => {
 
 				<div className="mt-6">
 					<Typography.Text strong>Need help?</Typography.Text>
-					<div className="text-sm text-gray-600">Raise a ticket from Support &amp; helpdesk after registering, or write to the NearBlood team.</div>
+					<div className="text-sm text-gray-600">Raise a ticket from Help &amp; Support after registering, or write to the NearBlood team.</div>
 				</div>
 
 				<Modal

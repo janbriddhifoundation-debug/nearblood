@@ -1,10 +1,11 @@
 import type {TFaq} from "@/data/Faqs";
 import {BRAND_ASSETS} from "@/data/Brand";
+import {OPERATOR} from "@/data/Operator";
 
 // Public site address, used for canonical URLs, sitemap and structured data
 export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://nearblood.com").replace(/\/$/, "");
 export const SITE_NAME = "NearBlood";
-export const SITE_DESCRIPTION = "NearBlood connects patients with verified NGOs and blood donors in their area. Request blood, register as a donor, join blood donation camps and verify donation certificates.";
+export const SITE_DESCRIPTION = "Need blood urgently? NearBlood finds blood donors near the hospital through verified NGOs. Request blood free for a patient, become a blood donor, or join a blood donation camp near you.";
 
 export const absoluteUrl = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`);
 
@@ -18,6 +19,8 @@ export const organizationJsonLd = (contact: {email?: string; phone?: string} = {
 	logo: absoluteUrl(BRAND_ASSETS.logoPng),
 	description: SITE_DESCRIPTION,
 	areaServed: {"@type": "Country", name: "India"},
+	// NearBlood is an initiative of Jan Briddhi Foundation
+	parentOrganization: {"@type": "NGO", name: OPERATOR.name, url: OPERATOR.website},
 	...(contact.email || contact.phone ? {contactPoint: {"@type": "ContactPoint", contactType: "customer support", areaServed: "IN", availableLanguage: ["en", "hi"], ...(contact.email ? {email: contact.email} : {}), ...(contact.phone ? {telephone: contact.phone} : {})}} : {}),
 });
 

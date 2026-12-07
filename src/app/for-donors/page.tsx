@@ -6,7 +6,7 @@ import {DONOR_BENEFITS} from "@/components/Public/Benefits";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: "Become a Blood Donor",
+	title: "Become a Blood Donor Near You",
 	description: "Register as a blood donor with a verified NGO near you. Get called only when your blood group is needed nearby, and receive a verifiable certificate for every donation.",
 	alternates: {canonical: "/for-donors"},
 };

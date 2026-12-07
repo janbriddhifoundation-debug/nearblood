@@ -98,7 +98,7 @@ export default function BloodRequestMonitoringPage() {
     },
 
     {
-      title: "Urgency",
+      title: "How Urgent",
       dataIndex: "urgency",
       key: "urgency",
 

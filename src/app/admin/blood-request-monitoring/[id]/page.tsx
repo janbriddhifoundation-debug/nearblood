@@ -304,7 +304,7 @@ export default function BloodRequestDetailsPage() {
               : "-"}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Urgency">
+          <Descriptions.Item label="How Urgent">
             <Tag
               color={urgencyColor}
               className="!rounded-full !px-4 !py-1 !font-semibold uppercase"

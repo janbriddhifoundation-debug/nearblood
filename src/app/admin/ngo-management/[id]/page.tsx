@@ -277,12 +277,12 @@ export default function NgoDetailsPage() {
 
       <section className="rounded-xl border border-gray-200 bg-white">
         <div className="border-b border-gray-100 px-6 py-4">
-          <h2 className="text-base font-semibold text-ink m-0">Regions</h2>
+          <h2 className="text-base font-semibold text-ink m-0">Locations Served</h2>
         </div>
 
         <div className="p-6">
           {!ngo.regions || ngo.regions.length === 0 ? (
-            <p className="text-sm text-gray-500">No regions found</p>
+            <p className="text-sm text-gray-500">No locations added</p>
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {ngo.regions.map((region, index) => (

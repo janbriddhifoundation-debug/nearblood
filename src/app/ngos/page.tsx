@@ -8,8 +8,8 @@ import {getPublicNgos, TPublicNgo} from "@/services/publicNgoService";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: "Verified Blood Donation NGOs",
-	description: "Find verified NGOs, clubs and organisations running blood donation in your area on NearBlood.",
+	title: "Blood Donation NGOs Near You",
+	description: "Find verified blood donation NGOs, blood donor clubs and volunteer groups near you, the locations they serve and their upcoming blood donation camps.",
 	alternates: {canonical: "/ngos"},
 };
 

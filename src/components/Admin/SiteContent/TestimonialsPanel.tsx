@@ -128,7 +128,7 @@ const TestimonialsPanel = () => {
 									<span className="text-xs text-gray-500">
 										{item.user.name ?? item.user.email} · {dayjs(item.updatedAt).format("DD MMM YYYY")}
 									</span>
-									<Button size="small" type="link" onClick={() => setEditing({id: null, values: {...EMPTY, name: item.user.name?.split(" ")[0] ?? "", designation: item.locationName ? `Requester, ${item.locationName.split(",")[0]}` : "Requester", quote: item.feedback, isPublished: false, sortOrder: rows.length}, imageUrl: null})}>
+									<Button size="small" type="link" onClick={() => setEditing({id: null, values: {...EMPTY, name: item.user.name?.split(" ")[0] ?? "", designation: item.locationName ? `Patient's Family, ${item.locationName.split(",")[0]}` : "Patient's Family", quote: item.feedback, isPublished: false, sortOrder: rows.length}, imageUrl: null})}>
 										Use as story
 									</Button>
 								</div>

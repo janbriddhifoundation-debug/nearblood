@@ -27,6 +27,9 @@ model User {
   // WhatsApp needs explicit consent (requester/donor messages)
   whatsappOptIn         Boolean                @default(false)
   whatsappOptInAt       DateTime?
+  // WhatsApp phone login ("91XXXXXXXXXX"). People who sign up by phone get a placeholder email ending in .invalid
+  phone                 String?                @unique
+  phoneVerifiedAt       DateTime?
   Organisation          Organisation[]
   requests              Request[]
   Upload                Upload[]
@@ -580,4 +583,17 @@ model Testimonial {
   updatedAt    DateTime @updatedAt
 
   @@index([isPublished, sortOrder])
+}
+
+// One-time sign-in codes sent on WhatsApp (phone login). Only a hash of the code is kept.
+model LoginCode {
+  id        String    @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([phone, createdAt(sort: Desc)])
 }

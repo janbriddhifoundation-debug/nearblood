@@ -12,6 +12,7 @@ import {useUserStore} from "@/stores/useUserStore";
 import {BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
+import UrgencyTag from "@/components/UrgencyTag";
 
 type TDashboard = {
 	money: {receivedThisMonthPaise: number; donationsThisMonth: number; bankStatus: "PENDING" | "VERIFIED" | "REJECTED" | null; termsCurrent: boolean};
@@ -31,7 +32,6 @@ type TDashboard = {
 	upcomingEvents: {id: string; eventName: string; eventDate: string; venueName: string | null; donorsRequired: number | null; registeredDonors: number}[];
 };
 
-const URGENCY_COLORS: Record<string, string> = {high: "red", medium: "orange", low: "blue"};
 
 const Page = () => {
 	const organisationName = useUserStore((state) => state.user?.organisation?.name);
@@ -109,7 +109,7 @@ const Page = () => {
 			</Show>
 
 			<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-				<StatCard icon={<FileTextOutlined />} title="Open Requests Near You" value={stats.nearbyOpenRequests} hint={`Within ${dashboard.requestRadiusKm} km of your regions`} href="/ngo/requests" />
+				<StatCard icon={<FileTextOutlined />} title="Open Requests Near You" value={stats.nearbyOpenRequests} hint={`Within ${dashboard.requestRadiusKm} km of the locations you serve`} href="/ngo/requests" />
 				<StatCard icon={<TeamOutlined />} title="Active Donors" value={stats.activeDonors} hint={`${stats.availableDonors} available now`} href="/ngo/donors" />
 				<StatCard icon={<CalendarOutlined />} title="Upcoming Camps" value={stats.upcomingEvents} href="/ngo/blood-donation-events" />
 				<StatCard icon={<SafetyCertificateOutlined />} title="Blood Donations This Month" value={stats.donationsThisMonth} hint={`${stats.totalCertificates} certificates in total · ₹${(dashboard.money.receivedThisMonthPaise / 100).toLocaleString("en-IN")} received`} href="/ngo/donations" />
@@ -141,9 +141,7 @@ const Page = () => {
 									</div>
 								</div>
 								<Show IF={!!request.urgency}>
-									<Tag color={URGENCY_COLORS[request.urgency ?? ""] ?? "default"} className="capitalize">
-										{request.urgency}
-									</Tag>
+									<UrgencyTag urgency={request.urgency} />
 								</Show>
 								<Tag color={request.lastActivity === "DONORS_ASSIGNED" ? "processing" : "gold"}>{request.lastActivity === "DONORS_ASSIGNED" ? "Donors Assigned" : "Needs Donors"}</Tag>
 							</div>
@@ -156,12 +154,12 @@ const Page = () => {
 					className="!rounded-xl"
 					title={
 						<span className="flex items-center gap-2">
-							<ClockCircleOutlined className="!text-amber-500" /> Donors waiting for you
+							<ClockCircleOutlined className="!text-amber-500" /> Donors Waiting
 						</span>
 					}
 					extra={
 						<Show IF={stats.pendingDonors > 0}>
-							<Link href="/ngo/donors" className="!text-red-600">
+							<Link href="/ngo/donors" className="!text-red-600 whitespace-nowrap ml-3">
 								Review ({stats.pendingDonors})
 							</Link>
 						</Show>

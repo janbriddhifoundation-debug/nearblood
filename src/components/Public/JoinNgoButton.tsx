@@ -1,7 +1,8 @@
 "use client";
 
 import React, {useEffect} from "react";
-import {signIn, useSession} from "next-auth/react";
+import {useSession} from "next-auth/react";
+import {useSignIn} from "@/hooks/useSignIn";
 import {useRouter} from "next/navigation";
 import {Button, message} from "antd";
 import {HeartFilled} from "@ant-design/icons";
@@ -14,6 +15,7 @@ import {useJoinCta} from "@/hooks/useJoinAs";
 const JoinNgoButton = ({organisationId, ngoName}: {organisationId: string; ngoName: string}) => {
 	const {data: session, status} = useSession();
 	const router = useRouter();
+	const startSignIn = useSignIn();
 	const cta = useJoinCta()("donor");
 	const hasDonorProfile = !!session?.user?.donorId;
 
@@ -25,7 +27,7 @@ const JoinNgoButton = ({organisationId, ngoName}: {organisationId: string; ngoNa
 		rememberJoinNgo(organisationId);
 
 		if (status !== "authenticated") {
-			signIn("google", {callbackUrl: `/join/${organisationId}?intent=donor`});
+			startSignIn(`/join/${organisationId}?intent=donor`);
 			return;
 		}
 

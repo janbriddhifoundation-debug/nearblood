@@ -164,15 +164,15 @@ export default function Page() {
             </Descriptions>
           </Card>
 
-          <Card title="Service Regions" className="mb-6">
+          <Card title="Locations You Serve" className="mb-6">
             {organisation.OrganisationRegion.length === 0 ? (
-              <Empty description="No regions added" />
+              <Empty description="No locations added" />
             ) : (
               <Descriptions bordered column={1}>
                 {organisation.OrganisationRegion.map((region, index) => (
                   <Descriptions.Item
                     key={region.id}
-                    label={`Region ${index + 1}`}
+                    label={`Location ${index + 1}`}
                   >
                     <div>
                       <div>{region.locationName || "-"}</div>

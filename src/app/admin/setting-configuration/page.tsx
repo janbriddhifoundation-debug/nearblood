@@ -72,12 +72,23 @@ const GeneralSettings = () => {
 						{values.requestsEnabled && <Alert className="!mt-4" type="warning" showIcon message="Anyone who signs in will be able to raise blood requests." />}
 					</Card>
 
+					<Card className="!rounded-xl" title="Phone Sign-In (WhatsApp)">
+						<div className="flex items-start gap-4">
+							<Switch checked={!!values.phoneLoginEnabled} onChange={(checked) => setFieldValue("phoneLoginEnabled", checked)} aria-label="Allow Sign-In with a WhatsApp Code" />
+							<div>
+								<div className="font-medium">Let people sign in with a code sent on WhatsApp</div>
+								<div className="text-sm text-gray-500">Adds &quot;Continue with WhatsApp&quot; next to Google. Turn on only after WhatsApp is switched on and the sign-in code template is approved and chosen under Settings → WhatsApp.</div>
+							</div>
+						</div>
+						{values.phoneLoginEnabled && <Alert className="!mt-4" type="warning" showIcon message="If the WhatsApp sign-in template isn't working, people will see an error and can still use Google." />}
+					</Card>
+
 					<Card className="!rounded-xl" title="Matching Distances">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							<Field label="Donor Sign-Up: NGOs Within (km)" hint="Also used to show donors nearby camps. City and region name matches are added on top." error={errors.nearbyNgoRadiusKm}>
+							<Field label="Donor Sign-Up: NGOs Within (km)" hint="Also used to show donors nearby camps. NGOs whose location names match the donor's city are added too." error={errors.nearbyNgoRadiusKm}>
 								<InputNumber className="!w-full" min={1} max={200} value={values.nearbyNgoRadiusKm} onChange={(value) => setFieldValue("nearbyNgoRadiusKm", value ?? 1)} addonAfter="km" />
 							</Field>
-							<Field label="NGOs See Requests Within (km)" hint="Around each region an NGO covers." error={errors.requestRadiusKm}>
+							<Field label="NGOs See Requests Within (km)" hint="Measured from each location an NGO serves." error={errors.requestRadiusKm}>
 								<InputNumber className="!w-full" min={1} max={200} value={values.requestRadiusKm} onChange={(value) => setFieldValue("requestRadiusKm", value ?? 1)} addonAfter="km" />
 							</Field>
 						</div>

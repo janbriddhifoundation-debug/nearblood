@@ -64,12 +64,12 @@ const RequestHistoryTable: React.FC<RequestHistoryTableProps> = ({requests, load
 			key: "patientName",
 		},
 		{
-			title: "Units Required",
+			title: "Units Needed",
 			dataIndex: "units",
 			key: "units",
 		},
 		{
-			title: "Urgency Level",
+			title: "How Urgent",
 			key: "urgency",
 			dataIndex: "urgency",
 			render: (urgency: string) => {
@@ -170,7 +170,7 @@ const RequestHistoryTable: React.FC<RequestHistoryTableProps> = ({requests, load
 								</div>
 
 								<div>
-									<p className="text-sm text-gray-500">Units Required</p>
+									<p className="text-sm text-gray-500">Units Needed</p>
 									<p className="font-medium text-gray-800">{item.units}</p>
 								</div>
 

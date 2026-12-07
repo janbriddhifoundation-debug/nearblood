@@ -4,7 +4,8 @@ import React, {useState} from "react";
 import axios from "axios";
 import dayjs from "dayjs";
 import {useRouter} from "next/navigation";
-import {signIn, useSession} from "next-auth/react";
+import {useSession} from "next-auth/react";
+import {useSignIn} from "@/hooks/useSignIn";
 import {Button, Empty, Progress, Tag, message} from "antd";
 import {CalendarOutlined, CheckOutlined, EnvironmentOutlined, StarFilled} from "@ant-design/icons";
 import SectionHeading from "./SectionHeading";
@@ -32,13 +33,14 @@ export type THomeCamp = {
 function useCampRsvp() {
 	const {data: session, status} = useSession();
 	const router = useRouter();
+	const startSignIn = useSignIn();
 	const [savingId, setSavingId] = useState<string | null>(null);
 	const [registered, setRegistered] = useState<Set<string>>(new Set());
 
 	const rsvp = async (camp: THomeCamp) => {
 		if (status !== "authenticated") {
 			message.info("Sign in as a donor to RSVP");
-			void signIn("google", {callbackUrl: "/?intent=donor"});
+			startSignIn("/?intent=donor");
 			return;
 		}
 

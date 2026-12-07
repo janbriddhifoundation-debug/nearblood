@@ -85,7 +85,7 @@ function Page() {
 
   return (
     <div className="dashboard-page">
-      <PageHeader title="Impact" description={<>Track donor engagement, completed requests, certificates generated and overall donor impact.</>} />
+      <PageHeader title="Your Impact" description={<>Track donor engagement, completed requests, certificates generated and overall donor impact.</>} />
 
       <div className="mb-8">
         <RangePicker

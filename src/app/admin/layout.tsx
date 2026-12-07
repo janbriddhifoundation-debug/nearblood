@@ -40,37 +40,37 @@ export default function AdminLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/admin/blood-request-monitoring",
 			icon: <FundOutlined />,
-			label: "Blood Request Monitoring",
+			label: "Blood Requests",
 		},
 		{
 			key: "/admin/ngo-management",
 			icon: <TeamOutlined />,
-			label: "NGO Management",
+			label: "NGOs",
 		},
 		{
 			key: "/admin/user-management",
 			icon: <UserOutlined />,
-			label: "User Management",
+			label: "Users",
 		},
 		{
 			key: "/admin/donor-donation-oversight",
 			icon: <AuditOutlined />,
-			label: "Donor & Donation Oversight",
+			label: "Donors & Donations",
 		},
 		{
 			key: "/admin/proof-verification",
 			icon: <SafetyCertificateOutlined />,
-			label: "Proof & Verification",
+			label: "Donation Proofs",
 		},
 		{
 			key: "/admin/certificates-branding",
 			icon: <ProfileOutlined />,
-			label: "Certificate & Branding",
+			label: "Certificates & Branding",
 		},
 		{
 			key: "/admin/events-management",
 			icon: <CalendarOutlined />,
-			label: "Events Management",
+			label: "Blood Camps",
 		},
 		{
 			key: "/admin/payments",
@@ -90,22 +90,22 @@ export default function AdminLayout({children}: {children: React.ReactNode}) {
 		{
 			key: "/admin/setting-configuration",
 			icon: <SettingOutlined />,
-			label: "Settings & Configuration",
+			label: "Settings",
 		},
 		{
 			key: "/admin/logs",
 			icon: <DatabaseOutlined />,
-			label: "Logs",
+			label: "Activity Log",
 		},
 		{
 			key: "/admin/staff-management",
 			icon: <TeamOutlined />,
-			label: "Staff Management",
+			label: "Staff",
 		},
 		{
 			key: "/admin/support-grievance",
 			icon: <CustomerServiceOutlined />,
-			label: "Support & Grievance",
+			label: "Support Tickets",
 		},
 	];
 

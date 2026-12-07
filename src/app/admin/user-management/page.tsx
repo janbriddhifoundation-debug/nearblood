@@ -12,6 +12,7 @@ import {getErrorMessage} from "@/utils/getErrorMessage";
 import PageHeader from "@/components/PageHeader";
 import ResponsiveTable from "@/components/ResponsiveTable";
 import Show from "@/components/Show";
+import {accountLabel} from "@/data/PhoneLogin";
 
 interface UserRecord {
 	id: string;
@@ -98,15 +99,15 @@ const Page = () => {
 		const items: MenuProps["items"] = [];
 
 		if (record.status === "suspended") {
-			items.push({key: "activate", label: "Reactivate Account", onClick: () => setPendingAction({user: record, action: {status: "active"}, title: `Reactivate ${record.email}?`})});
+			items.push({key: "activate", label: "Reactivate Account", onClick: () => setPendingAction({user: record, action: {status: "active"}, title: `Reactivate ${accountLabel(record.email)}?`})});
 		} else {
-			items.push({key: "suspend", danger: true, label: "Suspend Account", onClick: () => setPendingAction({user: record, action: {status: "suspended"}, title: `Suspend ${record.email}? They won't be able to use NearBlood.`})});
+			items.push({key: "suspend", danger: true, label: "Suspend Account", onClick: () => setPendingAction({user: record, action: {status: "suspended"}, title: `Suspend ${accountLabel(record.email)}? They won't be able to use NearBlood.`})});
 		}
 
 		if (isPersonal && record.organisation === null) {
-			if (record.role !== "user") items.push({key: "to-user", label: "Make Requester", onClick: () => setPendingAction({user: record, action: {role: "user"}, title: `Make ${record.email} a requester?`})});
-			if (record.role !== "donor") items.push({key: "to-donor", label: "Make Donor", onClick: () => setPendingAction({user: record, action: {role: "donor"}, title: `Make ${record.email} a donor? They'll be asked to complete donor sign-up.`})});
-			if (record.role && !record.donor) items.push({key: "reset", label: "Clear Role (Choose Again)", onClick: () => setPendingAction({user: record, action: {role: null}, title: `Clear ${record.email}'s role? They'll pick a role on next sign-in.`})});
+			if (record.role !== "user") items.push({key: "to-user", label: "Make Requester", onClick: () => setPendingAction({user: record, action: {role: "user"}, title: `Make ${accountLabel(record.email)} a requester?`})});
+			if (record.role !== "donor") items.push({key: "to-donor", label: "Make Donor", onClick: () => setPendingAction({user: record, action: {role: "donor"}, title: `Make ${accountLabel(record.email)} a donor? They'll be asked to complete donor sign-up.`})});
+			if (record.role && !record.donor) items.push({key: "reset", label: "Clear Role (Choose Again)", onClick: () => setPendingAction({user: record, action: {role: null}, title: `Clear ${accountLabel(record.email)}'s role? They'll pick a role on next sign-in.`})});
 		}
 
 		return items;
@@ -122,7 +123,7 @@ const Page = () => {
 					<Avatar src={record.image || undefined}>{!record.image && (record.name ?? record.email).charAt(0)}</Avatar>
 					<div className="min-w-0">
 						<div className="font-medium truncate">{record.name ?? "-"}</div>
-						<div className="text-xs text-gray-500 truncate">{record.email}</div>
+						<div className="text-xs text-gray-500 truncate">{accountLabel(record.email)}</div>
 					</div>
 				</div>
 			),

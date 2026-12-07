@@ -11,7 +11,7 @@ const ONBOARDING_PATHS = ["/donor/registration", "/donor/awaiting-approval"];
 
 const MENU_ITEMS: NonNullable<MenuProps["items"]> = [
 	{key: "/donor/dashboard", icon: <DashboardOutlined />, label: "Dashboard"},
-	{key: "/donor/donations", icon: <HistoryOutlined />, label: "My Donations"},
+	{key: "/donor/donations", icon: <HistoryOutlined />, label: "My Blood Donations"},
 	{key: "/donor/certificates", icon: <SafetyCertificateOutlined />, label: "Certificates"},
 	{key: "/donor/camps", icon: <CalendarOutlined />, label: "Blood Camps"},
 	{key: "/donor/profile", icon: <UserOutlined />, label: "Profile"},

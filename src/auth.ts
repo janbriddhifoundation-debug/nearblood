@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, {CredentialsSignin} from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 // Note: Avoid importing Prisma here because NextAuth callbacks run in the Edge
@@ -8,6 +8,15 @@ import Credentials from "next-auth/providers/credentials";
 
 // Same server, called directly (see deploy/docker-compose.yml INTERNAL_APP_URL)
 const internalBaseUrl = () => (process.env.INTERNAL_APP_URL || `http://127.0.0.1:${process.env.PORT || 3002}`).replace(/\/$/, "");
+
+// Phone login failures carry a short code the sign-in modal turns into a message (components/SignInModal.tsx)
+class PhoneLoginError extends CredentialsSignin {
+	constructor(code: string) {
+		super();
+		this.code = code;
+	}
+}
+const PHONE_ERROR_CODES: Record<number, string> = {400: "invalid", 401: "wrong_code", 403: "unavailable", 429: "too_many"};
 
 export const {handlers, signIn, signOut, auth} = NextAuth({
 	providers: [
@@ -35,6 +44,37 @@ export const {handlers, signIn, signOut, auth} = NextAuth({
 					console.error("Reviewer sign-in failed:", error);
 					return null;
 				}
+			},
+		}),
+		// WhatsApp phone login (one-time code). Refused unless admin Settings → Phone login is on.
+		Credentials({
+			id: "phone",
+			name: "Phone",
+			credentials: {phone: {label: "Phone", type: "tel"}, code: {label: "Code", type: "text"}, name: {label: "Name", type: "text"}},
+			async authorize(credentials) {
+				const phone = typeof credentials?.phone === "string" ? credentials.phone : "";
+				const code = typeof credentials?.code === "string" ? credentials.code : "";
+				const name = typeof credentials?.name === "string" ? credentials.name : undefined;
+				if (!phone || !code) throw new PhoneLoginError("invalid");
+				let response: Response;
+				try {
+					response = await fetch(`${internalBaseUrl()}/api/auth/phone/verify`, {
+						method: "POST",
+						headers: {"content-type": "application/json", "x-internal-secret": process.env.AUTH_SECRET ?? ""},
+						body: JSON.stringify({phone, code, name}),
+						cache: "no-store",
+					});
+				} catch (error) {
+					console.error("Phone sign-in failed:", error);
+					throw new PhoneLoginError("unavailable");
+				}
+				const data = await response.json().catch(() => null);
+				if (!response.ok || !data?.user) {
+					// "expired" vs "wrong_code" both come back as 401; the message tells them apart
+					const expired = response.status === 401 && /expired/i.test(data?.error ?? "");
+					throw new PhoneLoginError(expired ? "expired" : (PHONE_ERROR_CODES[response.status] ?? "unavailable"));
+				}
+				return {id: data.user.id, email: data.user.email, name: data.user.name};
 			},
 		}),
 	],

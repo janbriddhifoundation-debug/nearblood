@@ -80,7 +80,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Communication" description={<>Send a message to your approved donors - for an urgent need, an upcoming camp or a thank-you. It appears under the bell in their donor dashboard.</>} />
+			<PageHeader title="Message Donors" description={<>Send a message to your approved donors - for an urgent need, an upcoming camp or a thank-you. It appears under the bell in their donor dashboard.</>} />
 
 			<div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 				<Card className="lg:col-span-2 !rounded-xl" title="New Message">

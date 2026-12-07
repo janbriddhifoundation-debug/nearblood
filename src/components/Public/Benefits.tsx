@@ -20,7 +20,7 @@ export type TBenefit = {icon: React.ReactNode; title: string; text: string};
 
 // Shared by the public landing pages (/for-ngos, /for-donors) and the registration screens
 export const NGO_BENEFITS: TBenefit[] = [
-	{icon: <EnvironmentOutlined />, title: "Requests from Your Area", text: "Blood requests from hospitals inside the areas you cover come straight to your dashboard."},
+	{icon: <EnvironmentOutlined />, title: "Requests from Your Area", text: "Blood requests from hospitals in the locations you serve come straight to your dashboard."},
 	{icon: <TeamOutlined />, title: "Your Donor List, Organised", text: "Add donors, see who is eligible by blood group and last donation, and approve donors who sign up under you."},
 	{icon: <CalendarOutlined />, title: "Camps with RSVP", text: "Publish blood donation camps. Nearby donors see them on the home page and can RSVP."},
 	{icon: <SafetyCertificateOutlined />, title: "Certificates with Your Logo", text: "Every verified donation gets a QR certificate showing your logo next to NearBlood's."},

@@ -6,14 +6,14 @@ import {NGO_BENEFITS} from "@/components/Public/Benefits";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: "For NGOs",
+	title: "Register Your Blood Donation NGO",
 	description: "Register your NGO, blood donation club or volunteer group on NearBlood: get requests from your area, manage donors and camps, and issue verifiable certificates.",
 	alternates: {canonical: "/for-ngos"},
 };
 
 const STEPS = [
 	{title: "Sign in with Google", text: "Use your organisation's Google account and choose “NGO” as your role."},
-	{title: "Tell Us About Your NGO", text: "Add your registration details, the areas you cover and a contact person."},
+	{title: "Tell Us About Your NGO", text: "Add your registration details, the locations you serve and a contact person."},
 	{title: "Get Verified", text: "Our team checks your documents and emails you when you're approved."},
 	{title: "Start Helping", text: "Add your donors, publish camps and respond to requests from your area."},
 ];

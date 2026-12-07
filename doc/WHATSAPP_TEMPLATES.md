@@ -89,6 +89,14 @@ Hi {{1}}, the donation proof for request {{2}} could not be accepted. Reason: {{
 ```
 Variables: name (requester or NGO), request ID, reason. No button.
 
+### 13. `nb_login_code` — Sign-in code (phone login)
+Category: **Authentication** (not Utility). In WhatsApp Manager choose Authentication → "Copy code" button; Meta writes the text itself:
+```
+{{1}} is your verification code. For your security, do not share this code.
+```
+Tick "Add expiry time for the code" and set **10 minutes** (codes expire after 10 minutes). Variable: the 6-digit code; NearBlood also sends it as the copy-code button value.
+After approval, pick it for "Sign-in code" under admin Settings → WhatsApp, then switch on admin Settings → Phone Sign-In. People can also sign in to an account by phone only if that account was created by phone.
+
 ---
 
 ## Consent and opting out

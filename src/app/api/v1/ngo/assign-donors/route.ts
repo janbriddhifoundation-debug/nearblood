@@ -6,7 +6,7 @@ import {assignDonorsSchema} from "@/validationSchema/NgoSchema";
 import {ValidationError} from "yup";
 import * as Sentry from "@sentry/nextjs";
 import {createRequestActivity} from "@/services/requestActivityService";
-import {notifyDonors} from "@/services/notificationService";
+import {notifyDonors, notifyUsers} from "@/services/notificationService";
 import {runInBackground} from "@/services/messaging/background";
 import {waDonorsAssigned} from "@/services/messaging/whatsappMessages";
 
@@ -69,6 +69,18 @@ export async function POST(req: NextRequest) {
 			message: "Your NGO assigned you to a blood request. They will contact you with the details.",
 			link: "/donor/donations",
 		});
+
+		// The requester hears even when WhatsApp is off
+		const request = await prisma.request.findUnique({where: {id: parsedData.requestId}, select: {userId: true, bloodGroup: true}});
+		if (request?.userId) {
+			const count = parsedData.donorIds.length;
+			await notifyUsers([request.userId], {
+				type: "DONORS_FOUND",
+				title: `${count} ${request.bloodGroup ?? ""} donor${count > 1 ? "s" : ""} found for your request`,
+				message: "The NGO has assigned donors and will contact you. After the donation, upload the proof so the donors get their certificates.",
+				link: `/user/request/${parsedData.requestId}`,
+			});
+		}
 
 		return NextResponse.json({success: true}, {status: 201});
 	} catch (error) {

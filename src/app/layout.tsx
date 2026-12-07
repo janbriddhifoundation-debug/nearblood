@@ -20,7 +20,7 @@ const inter = Inter({subsets: ["latin"], variable: "--font-inter", display: "swa
 
 export const metadata: Metadata = {
 	metadataBase: new URL(SITE_URL),
-	title: {default: "NearBlood | Find blood donors and verified NGOs near you", template: "%s | NearBlood"},
+	title: {default: "Find Blood Donors Near You | Request Blood Free | NearBlood", template: "%s | NearBlood"},
 	description: SITE_DESCRIPTION,
 	applicationName: "NearBlood",
 	icons: {

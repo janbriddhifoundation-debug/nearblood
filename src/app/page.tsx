@@ -9,8 +9,8 @@ import {getHomeData, THomeData} from "@/services/homeService";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-	title: {absolute: "NearBlood | Find blood donors and verified NGOs near you"},
-	description: "NearBlood connects patients with verified NGOs and blood donors in their area. Request blood, register as a donor, join blood donation camps and verify donation certificates.",
+	title: {absolute: "Find Blood Donors Near You | Request Blood Free | NearBlood"},
+	description: "Need blood urgently? NearBlood finds blood donors near the hospital through verified NGOs. Request blood free for a patient, become a blood donor, or join a blood donation camp near you.",
 	alternates: {canonical: "/"},
 };
 

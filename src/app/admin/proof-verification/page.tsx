@@ -146,7 +146,7 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Proof Verification" description={<>Requests close as soon as a donation proof is uploaded. Review those proofs here; rejecting one notifies the requester and the NGO.</>} />
+			<PageHeader title="Donation Proofs" description={<>Requests close as soon as a donation proof is uploaded. Review those proofs here; rejecting one notifies the requester and the NGO.</>} />
 
 			<div className="flex flex-wrap gap-3 mb-6 items-center">
 				<Segmented

@@ -99,7 +99,7 @@ const AssignDonorModal: React.FC<AssignDonorModalProps> = ({requestData, isModal
 						<span className="text-gray-500">Blood Group:</span> {requestData?.bloodGroup}
 					</div>
 					<div>
-						<span className="text-gray-500">Units Required:</span> {requestData?.units}
+						<span className="text-gray-500">Units Needed:</span> {requestData?.units}
 					</div>
 				</div>
 			</Card>

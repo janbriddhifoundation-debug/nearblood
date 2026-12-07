@@ -46,6 +46,7 @@ export const WHATSAPP_EVENTS = [
 	{key: "certificateIssued", label: "Certificate ready (to donor)"},
 	{key: "campReminder", label: "Camp tomorrow (to registered donors)"},
 	{key: "proofRejected", label: "Donation proof rejected (to requester and NGO)"},
+	{key: "loginCode", label: "Sign-in code (phone login, Authentication template)"},
 ] as const;
 
 export type TWhatsappEvent = (typeof WHATSAPP_EVENTS)[number]["key"];

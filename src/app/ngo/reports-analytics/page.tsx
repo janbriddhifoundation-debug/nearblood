@@ -167,7 +167,7 @@ function Page() {
   }, [fetchReports]);
   return (
     <div className="dashboard-page">
-      <PageHeader title="Reports & Analytics" description={<>View donor assignment reports and export filtered data.</>} />
+      <PageHeader title="Reports" description={<>View donor assignment reports and export filtered data.</>} />
 
       <div className="flex flex-wrap gap-3 mb-6">
         <Input

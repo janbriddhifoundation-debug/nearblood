@@ -12,9 +12,9 @@ interface RoleSelectModalProps {
 }
 
 const ROLE_OPTIONS: {value: TRole; title: string; description: string}[] = [
-	{value: "user", title: "🩸 Blood Requester", description: "Request blood for a patient"},
-	{value: "donor", title: "❤️ Blood Donor", description: "Donate blood through a nearby NGO"},
-	{value: "ngo", title: "🏥 NGO/Organization", description: "Provide blood donation services"},
+	{value: "user", title: "🩸 I Need Blood", description: "Request blood for a patient in hospital"},
+	{value: "donor", title: "❤️ I Want to Donate Blood", description: "Join a verified NGO near you as a donor"},
+	{value: "ngo", title: "🏥 I Represent an NGO or Blood Bank", description: "Register your organisation to find donors"},
 ];
 
 const RoleSelectModal: React.FC<RoleSelectModalProps> = ({isOpen, defaultRole, onRoleUpdated}) => {
@@ -45,13 +45,13 @@ const RoleSelectModal: React.FC<RoleSelectModalProps> = ({isOpen, defaultRole, o
 		<Modal title={<div className="text-center text-lg font-semibold text-red-500 py-4">Welcome to NearBlood</div>} open={isOpen} closable={false} maskClosable={false} footer={null} width={450} centered>
 			<div className="flex flex-col gap-5 px-2.5 py-5 text-center">
 				<div className="mb-2.5">
-					<p className="text-base text-gray-600 mb-2 leading-6 m-0">To get started, please select your role in our platform:</p>
-					<p className="text-sm text-gray-400 m-0 italic">Requesters can become donors later, and donors can request blood too.</p>
+					<p className="text-base text-gray-600 mb-2 leading-6 m-0">What brings you to NearBlood?</p>
+					<p className="text-sm text-gray-400 m-0 italic">You can do both later: donors can request blood, and anyone can become a donor.</p>
 				</div>
 
 				<div className="flex flex-col gap-3.5 items-center">
 					<Select
-						placeholder="Choose your role..."
+						placeholder="Choose one..."
 						className="w-full max-w-xs"
 						size="large"
 						value={selectedRole}

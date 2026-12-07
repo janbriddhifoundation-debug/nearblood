@@ -23,11 +23,11 @@ const SECTIONS: TSection[] = [
 		title: "Getting Started",
 		intro: "A few minutes of setup makes everything else work better.",
 		steps: [
-			<>Open <strong>Profile &amp; settings</strong>, upload your logo and check your contact details and <strong>service regions</strong>. Blood requests and nearby donors are matched to these regions; to change them, raise a ticket from Support &amp; helpdesk.</>,
-			<>Add your <strong>bank account</strong> under Donations &amp; payouts if you want to receive donations (see &ldquo;Receiving funds&rdquo; below).</>,
+			<>Open <strong>NGO Profile</strong>, upload your logo and check your contact details and the <strong>locations you serve</strong>. Blood requests and nearby donors are matched to these locations; to change them, raise a ticket from Help &amp; Support.</>,
+			<>Add your <strong>bank account</strong> under Donations Received if you want to receive donations (see &ldquo;Receiving funds&rdquo; below).</>,
 			<>Add the donors you already work with, and share your invite link so new donors can join you.</>,
 		],
-		link: {href: "/ngo/profile-settings", label: "Open Profile & Settings"},
+		link: {href: "/ngo/profile-settings", label: "Open NGO Profile"},
 	},
 	{
 		id: "donors",
@@ -46,7 +46,7 @@ const SECTIONS: TSection[] = [
 		id: "requests",
 		icon: <FileTextOutlined />,
 		title: "Blood Requests",
-		intro: "Requests from hospitals in the areas you cover come straight to you.",
+		intro: "Requests from hospitals in the locations you serve come straight to you.",
 		steps: [
 			<>Open <strong>Blood requests</strong> to see requests near you with the blood group, units, hospital and date needed.</>,
 			<>If you have suitable donors, <strong>assign</strong> them to the request and contact the requester. Donors with a NearBlood login are notified too.</>,
@@ -63,7 +63,7 @@ const SECTIONS: TSection[] = [
 			<>After the donation, the family uploads proof (for example the blood bank slip). You can also upload it yourself from <strong>Donation verification</strong>.</>,
 			<>Our team checks the proof. Once it is approved, the request is closed and your donors&apos; certificates are issued.</>,
 		],
-		link: {href: "/ngo/donation-verification", label: "Go to Donation Verification"},
+		link: {href: "/ngo/donation-verification", label: "Go to Confirm Donations"},
 	},
 	{
 		id: "certificates",
@@ -86,15 +86,15 @@ const SECTIONS: TSection[] = [
 			<>Donors near the venue see it on NearBlood and RSVP in one tap. They get a reminder the day before.</>,
 			<>After the camp, record the units collected so they count in your impact numbers.</>,
 		],
-		link: {href: "/ngo/blood-donation-events", label: "Go to Blood Donation Events"},
+		link: {href: "/ngo/blood-donation-events", label: "Go to Blood Camps"},
 	},
 	{
 		id: "communication",
 		icon: <MessageOutlined />,
-		title: "Communication",
+		title: "Message Donors",
 		intro: "Reach all your approved donors at once.",
 		steps: [<>Send a message for an urgent need, an upcoming camp or a thank-you. It appears under the bell in their donor dashboard.</>],
-		link: {href: "/ngo/communication-notification", label: "Go to Communication"},
+		link: {href: "/ngo/communication-notification", label: "Go to Message Donors"},
 	},
 	{
 		id: "reports",
@@ -161,7 +161,7 @@ export default function NgoGuidePage() {
 						<div className="font-semibold text-gray-900">To start receiving donations</div>
 						<ul className="mt-2 list-disc pl-5 text-sm text-gray-600 space-y-1">
 							<li>
-								Add your bank account under <strong>Donations &amp; payouts → Bank &amp; terms</strong>, and accept the NGO partner terms.
+								Add your bank account under <strong>Donations Received → Bank &amp; Terms</strong>, and accept the NGO partner terms.
 							</li>
 							<li>Our team verifies the account. Until then, families can&apos;t choose your NGO for a donation.</li>
 							<li>You&apos;re notified for every donation, and each one is listed with the request it came from.</li>
@@ -184,7 +184,7 @@ export default function NgoGuidePage() {
 						<h2 className="text-xl font-semibold text-gray-900 !m-0">Getting Help</h2>
 					</div>
 					<p className="mt-4 text-gray-600">
-						Stuck or found a problem? Raise a ticket from <strong>Support &amp; helpdesk</strong> and our team will reply there. NearBlood is free for NGOs.
+						Stuck or found a problem? Raise a ticket from <strong>Help &amp; Support</strong> and our team will reply there. NearBlood is free for NGOs.
 					</p>
 					<Link href="/ngo/support-helpdesk" className="text-sm font-medium">
 						Go to Support &amp; Helpdesk →

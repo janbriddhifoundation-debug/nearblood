@@ -2,6 +2,8 @@ import {z} from "zod";
 
 export const platformSettingsSchema = z.object({
 	requestsEnabled: z.boolean(),
+	// "Continue with WhatsApp" sign-in (one-time code on WhatsApp). Needs the WhatsApp login-code template approved first.
+	phoneLoginEnabled: z.boolean(),
 	nearbyNgoRadiusKm: z.number().int().min(1, "At least 1 km").max(200, "At most 200 km"),
 	requestRadiusKm: z.number().int().min(1, "At least 1 km").max(200, "At most 200 km"),
 	donationGapDaysMale: z.number().int().min(56, "At least 56 days").max(365, "At most 365 days"),
@@ -27,6 +29,7 @@ export const platformSettingsRefined = platformSettingsSchema.refine((value) => 
 
 export const DEFAULT_PLATFORM_SETTINGS: TPlatformSettings = {
 	requestsEnabled: false,
+	phoneLoginEnabled: false,
 	nearbyNgoRadiusKm: 25,
 	requestRadiusKm: 10,
 	donationGapDaysMale: 90,
@@ -44,4 +47,4 @@ export const DEFAULT_PLATFORM_SETTINGS: TPlatformSettings = {
 };
 
 // Settings anyone (including signed-out visitors) may read
-export const PUBLIC_SETTING_KEYS = ["requestsEnabled", "nearbyNgoRadiusKm", "certificateSignatoryName", "certificateSignatoryTitle", "certificateOrganisationLine", "supportEmail", "supportPhone", "minDonationRupees", "maxDonationRupees", "ngoTermsVersion"] as const;
+export const PUBLIC_SETTING_KEYS = ["requestsEnabled", "phoneLoginEnabled", "nearbyNgoRadiusKm", "certificateSignatoryName", "certificateSignatoryTitle", "certificateOrganisationLine", "supportEmail", "supportPhone", "minDonationRupees", "maxDonationRupees", "ngoTermsVersion"] as const;

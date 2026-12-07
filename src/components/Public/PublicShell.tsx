@@ -1,6 +1,7 @@
 import React from "react";
 import HomeHeader from "@/components/Home/HomeHeader";
 import HomeFooter from "@/components/Home/HomeFooter";
+import StickyRequestButton from "@/components/Public/StickyRequestButton";
 import {getPublicSettings} from "@/services/settingsService";
 
 // Header + footer for every public page (home, about, legal, NGO directory, join pages)
@@ -20,6 +21,7 @@ const PublicShell = async ({children}: {children: React.ReactNode}) => {
 			<HomeHeader requestsEnabled={requestsEnabled} />
 			<main className="flex-1">{children}</main>
 			<HomeFooter supportEmail={support.supportEmail} supportPhone={support.supportPhone} />
+			<StickyRequestButton requestsEnabled={requestsEnabled} />
 		</div>
 	);
 };
