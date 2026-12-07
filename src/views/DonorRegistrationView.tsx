@@ -2,6 +2,7 @@
 
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
+import {trackPixel} from "@/utils/metaPixel";
 import dayjs from "dayjs";
 import Image from "next/image";
 import {BRAND_ASSETS} from "@/data/Brand";
@@ -82,6 +83,8 @@ const DonorRegistrationView = () => {
 				await axios.post("/api/v1/donor/registration", values);
 				forgetJoinNgo();
 				message.success("Registration submitted to the NGO");
+				// Custom event so ad optimisation on CompleteRegistration stays NGO-only
+				await trackPixel("DonorRegistration", {content_name: "donor"}, {custom: true});
 				// Full reload so the session picks up the new donor profile
 				window.location.href = "/donor/awaiting-approval";
 			} catch (error) {

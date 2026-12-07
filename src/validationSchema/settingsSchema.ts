@@ -21,6 +21,8 @@ export const platformSettingsSchema = z.object({
 	ngoTermsVersion: z.string().trim().min(1),
 	// Organisation that receives "NearBlood" donations when a request's NGO can't receive money yet ("" = off). Kept in full: no NGO share, no payout.
 	platformOrganisationId: z.string().trim(),
+	// Meta (Facebook) Pixel ID for ad tracking ("" = off). Loaded on public pages and sign-up screens, never in dashboards.
+	metaPixelId: z.union([z.string().trim().regex(/^\d{10,20}$/, "A Pixel ID is 10-20 digits"), z.literal("")]),
 });
 
 export type TPlatformSettings = z.infer<typeof platformSettingsSchema>;
@@ -44,7 +46,8 @@ export const DEFAULT_PLATFORM_SETTINGS: TPlatformSettings = {
 	maxDonationRupees: 100000,
 	ngoTermsVersion: "2026-11",
 	platformOrganisationId: "",
+	metaPixelId: "",
 };
 
 // Settings anyone (including signed-out visitors) may read
-export const PUBLIC_SETTING_KEYS = ["requestsEnabled", "phoneLoginEnabled", "nearbyNgoRadiusKm", "certificateSignatoryName", "certificateSignatoryTitle", "certificateOrganisationLine", "supportEmail", "supportPhone", "minDonationRupees", "maxDonationRupees", "ngoTermsVersion"] as const;
+export const PUBLIC_SETTING_KEYS = ["requestsEnabled", "phoneLoginEnabled", "nearbyNgoRadiusKm", "certificateSignatoryName", "certificateSignatoryTitle", "certificateOrganisationLine", "supportEmail", "supportPhone", "minDonationRupees", "maxDonationRupees", "ngoTermsVersion", "metaPixelId"] as const;

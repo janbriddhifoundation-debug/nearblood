@@ -83,7 +83,23 @@ export default async function PrivacyPage() {
 							<strong>Authorities</strong>, when the law requires it or to protect someone&apos;s safety.
 						</li>
 					</ul>
-					<p>We do not sell personal information, and we don&apos;t use it for advertising.</p>
+					<p>We do not sell personal information, and we never share your requests, donations, health details or contact details with advertisers.</p>
+				</>
+			),
+		},
+		{
+			id: "ad-measurement",
+			title: "Cookies and Ad Measurement",
+			content: (
+				<>
+					<p>
+						We advertise NearBlood on Facebook and Instagram. To know whether those ads work, our public pages and sign-up screens use the Meta Pixel, which sets cookies and tells Meta that a browser visited a page, reached the NGO registration form, or completed an NGO or donor
+						registration. Meta may link this to your Facebook or Instagram account and use it to measure and improve our ads.
+					</p>
+					<p>
+						The Pixel is not loaded inside the requester, donor, NGO or admin dashboards, and we don&apos;t send Meta your name, email, phone number, blood group, requests or donation details. You can block it with your browser&apos;s cookie or tracker settings, or
+						control ads in your Meta account&apos;s ad preferences. NearBlood keeps working either way.
+					</p>
 				</>
 			),
 		},
@@ -152,7 +168,7 @@ export default async function PrivacyPage() {
 
 	return (
 		<PublicShell>
-			<LegalPage title="Privacy Policy" intro="What we collect, why, who sees it, and the choices you have." updated="29 November 2026" sections={sections} />
+			<LegalPage title="Privacy Policy" intro="What we collect, why, who sees it, and the choices you have." updated="7 December 2026" sections={sections} />
 		</PublicShell>
 	);
 }

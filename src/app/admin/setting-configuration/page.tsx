@@ -83,6 +83,12 @@ const GeneralSettings = () => {
 						{values.phoneLoginEnabled && <Alert className="!mt-4" type="warning" showIcon message="If the WhatsApp sign-in template isn't working, people will see an error and can still use Google." />}
 					</Card>
 
+					<Card className="!rounded-xl" title="Ad Tracking (Meta Pixel)">
+						<Field label="Meta Pixel ID" hint="From Meta Events Manager → Datasets & pixels. Counts visits from ads and NGO/donor registrations so Meta can find more people who register. Leave empty to turn it off. Never loaded in dashboards." error={errors.metaPixelId}>
+							<Input className="!max-w-sm" name="metaPixelId" value={values.metaPixelId} onChange={handleChange} placeholder="e.g. 123456789012345" inputMode="numeric" allowClear />
+						</Field>
+					</Card>
+
 					<Card className="!rounded-xl" title="Matching Distances">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 							<Field label="Donor Sign-Up: NGOs Within (km)" hint="Also used to show donors nearby camps. NGOs whose location names match the donor's city are added too." error={errors.nearbyNgoRadiusKm}>
