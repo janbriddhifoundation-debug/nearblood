@@ -67,6 +67,11 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 								</Link>
 							</li>
 							<li>
+								<Link href="/for-companies" className={linkClass}>
+									For Companies
+								</Link>
+							</li>
+							<li>
 								<Link href="/for-donors" className={linkClass}>
 									For Donors
 								</Link>

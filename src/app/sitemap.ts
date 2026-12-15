@@ -9,6 +9,7 @@ const STATIC_PAGES: {path: string; priority: number; changeFrequency: MetadataRo
 	{path: "/ngos", priority: 0.9, changeFrequency: "daily"},
 	{path: "/for-donors", priority: 0.8, changeFrequency: "monthly"},
 	{path: "/for-ngos", priority: 0.8, changeFrequency: "monthly"},
+	{path: "/for-companies", priority: 0.8, changeFrequency: "monthly"},
 	{path: "/about", priority: 0.6, changeFrequency: "monthly"},
 	{path: "/privacy", priority: 0.3, changeFrequency: "yearly"},
 	{path: "/terms", priority: 0.3, changeFrequency: "yearly"},

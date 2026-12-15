@@ -14,6 +14,7 @@ import {zodFormikValidate} from "@/utils/zodFormikValidate";
 import {donorProfileUpdateSchema, TDonorProfileUpdate} from "@/validationSchema/donorSchema";
 import {IDonorMe} from "@/types/donorTypes";
 import WhatsappOptInSwitch from "@/components/WhatsappOptInSwitch";
+import WorkplaceMembershipCard from "@/components/Workplace/WorkplaceMembershipCard";
 
 const {TextArea} = Input;
 
@@ -157,6 +158,7 @@ const Page = () => {
 					</form>
 				</Card>
 			</div>
+			<WorkplaceMembershipCard />
 		</div>
 	);
 };

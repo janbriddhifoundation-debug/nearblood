@@ -13,6 +13,8 @@ type CertificateData = {
 	donorName: string;
 	organisationName?: string | null;
 	organisationLogoUrl?: string | null;
+	companyName?: string | null;
+	companyLogoUrl?: string | null;
 };
 
 const Page = () => {
@@ -48,7 +50,7 @@ const Page = () => {
 		return <div className="h-[70vh] flex items-center justify-center">Certificate not found.</div>;
 	}
 
-	return <DonationCertificateView donorName={certificate.donorName} certificateNumber={certificate.certificateNumber} generatedAt={certificate.generatedAt} organisationName={certificate.organisationName} organisationLogoUrl={certificate.organisationLogoUrl} />;
+	return <DonationCertificateView donorName={certificate.donorName} certificateNumber={certificate.certificateNumber} generatedAt={certificate.generatedAt} organisationName={certificate.organisationName} organisationLogoUrl={certificate.organisationLogoUrl} companyName={certificate.companyName} companyLogoUrl={certificate.companyLogoUrl} />;
 };
 
 export default Page;

@@ -73,6 +73,21 @@ export async function middleware(req: Request) {
 		}
 	}
 
+	if (path.startsWith("/company")) {
+		if (role !== "company") {
+			return redirectTo(getDashboardPath(role));
+		}
+		const {hasCompany, isApprovedCompany} = session.user;
+		if (!hasCompany) {
+			if (!path.startsWith("/company/registration")) return redirectTo("/company/registration");
+		} else if (!isApprovedCompany) {
+			// Pending or rejected: the awaiting page explains which (and lets a rejected company fix and resubmit)
+			if (!path.startsWith("/company/awaiting-approval") && !path.startsWith("/company/registration")) return redirectTo("/company/awaiting-approval");
+		} else if (path.startsWith("/company/registration") || path.startsWith("/company/awaiting-approval")) {
+			return redirectTo("/company/dashboard");
+		}
+	}
+
 	if (path.startsWith("/admin")) {
 		if (role !== "admin") {
 			return redirectTo(getDashboardPath(role));
@@ -83,5 +98,5 @@ export async function middleware(req: Request) {
 }
 
 export const config = {
-	matcher: ["/user/:path*", "/admin/:path*", "/ngo/:path*", "/donor/:path*"],
+	matcher: ["/user/:path*", "/admin/:path*", "/ngo/:path*", "/donor/:path*", "/company/:path*"],
 };

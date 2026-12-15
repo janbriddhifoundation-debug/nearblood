@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 import {prisma} from "../../../prisma/prisma";
 import {sendEmail} from "@/services/messaging/emailService";
 import {appUrl, emailButton, emailDetails, emailParagraph, escapeHtml} from "@/services/messaging/emailLayout";
+import {possessive} from "@/data/Company";
 
 // One function per important event. Each looks up who to send to and never throws.
 
@@ -229,6 +230,95 @@ export async function emailNgoRegistrationReminder(userId: string) {
 			emailParagraph("You signed up on NearBlood to register an organisation, but the NGO registration form hasn't been submitted yet. It takes about 5 minutes; keep your registration certificate and the contact person's ID ready."),
 			emailButton("Finish NGO registration", appUrl("/ngo/registration")),
 			emailParagraph("Signed up for yourself rather than for an organisation? Open the same page and choose <strong>Sign Up as a Donor or Requester Instead</strong>."),
+		].join(""),
+	});
+}
+
+// Workplace programme -------------------------------------------------------------
+
+export async function emailCompanyReviewed(companyId: string, approved: boolean) {
+	const company = await prisma.company.findUnique({where: {id: companyId}, select: {name: true, rejectReason: true, contactName: true, User: {select: {email: true, name: true}}}});
+	if (!company) return false;
+	return sendEmail({
+		to: company.User.email,
+		template: approved ? "company_approved" : "company_rejected",
+		subject: approved ? `${possessive(company.name)} employee blood donor programme is live` : `Please update ${possessive(company.name)} registration on NearBlood`,
+		heading: approved ? "Your company is approved" : "Your registration needs a few changes",
+		preheader: approved ? "Share your invite link so employees can join as blood donors." : "Fix the details below and submit again.",
+		relatedType: "Company",
+		relatedId: companyId,
+		bodyHtml: (approved
+			? [
+					emailParagraph(`Hello ${escapeHtml(company.User.name ?? company.contactName)},`),
+					emailParagraph(`<strong>${escapeHtml(company.name)}</strong> is approved on NearBlood. Your dashboard has an invite link and QR code: share them on your intranet, email or notice boards so employees can join as blood donors.`),
+					emailParagraph("You'll see enrolment and donations as totals. Employees choose whether to show you their name."),
+					emailButton("Open your dashboard", appUrl("/company/dashboard")),
+				]
+			: [
+					emailParagraph(`Hello ${escapeHtml(company.User.name ?? company.contactName)},`),
+					emailParagraph(`We couldn't approve <strong>${escapeHtml(company.name)}</strong> yet.${company.rejectReason ? ` Reason: ${escapeHtml(company.rejectReason)}` : ""}`),
+					emailButton("Update your details", appUrl("/company/registration")),
+				]
+		).join(""),
+	});
+}
+
+export async function emailWorkEmailCode(to: string, companyName: string, code: string) {
+	return sendEmail(
+		{
+			to,
+			template: "work_email_code",
+			subject: `${code} is your NearBlood work email code`,
+			heading: "Confirm your work email",
+			preheader: `Use ${code} to join ${possessive(companyName)} blood donor programme.`,
+			relatedType: "Company",
+			bodyHtml: [
+				emailParagraph(`Use this code to confirm you work at <strong>${escapeHtml(companyName)}</strong> and join its blood donor programme on NearBlood:`),
+				`<p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0">${escapeHtml(code)}</p>`,
+				emailParagraph("The code expires in 15 minutes. If you didn't ask for it, you can ignore this email."),
+			].join(""),
+		},
+		{throwOnError: true},
+	);
+}
+
+// New "talk to us" / camp / CSR enquiry: tell the team, and confirm to the person who sent it
+export async function emailCompanyEnquiry(enquiryId: string, teamEmail: string | null) {
+	const enquiry = await prisma.companyEnquiry.findUnique({where: {id: enquiryId}});
+	if (!enquiry) return;
+	const kindLabel = {PROGRAMME: "Employee donor programme", CAMP: "Blood donation camp at the office", CSR: "CSR partnership", DONATION: "Donation to NearBlood", OTHER: "Other"}[enquiry.kind];
+	const details: [string, string][] = [
+		["Topic", kindLabel],
+		["Name", enquiry.name],
+		["Company", enquiry.companyName],
+		["Email", enquiry.email],
+		["Phone", enquiry.phone || "-"],
+		["City", enquiry.city || "-"],
+		["Message", enquiry.message || "-"],
+	];
+	if (teamEmail) {
+		await sendEmail({
+			to: teamEmail,
+			template: "company_enquiry_team",
+			subject: `Company enquiry: ${enquiry.companyName} (${kindLabel})`,
+			heading: "New company enquiry",
+			relatedType: "CompanyEnquiry",
+			relatedId: enquiryId,
+			bodyHtml: [emailDetails(details), emailButton("Open in admin", appUrl("/admin/company-management?tab=enquiries"))].join(""),
+		});
+	}
+	await sendEmail({
+		to: enquiry.email,
+		template: "company_enquiry_received",
+		subject: "We received your message - NearBlood",
+		heading: "Thank you for reaching out",
+		relatedType: "CompanyEnquiry",
+		relatedId: enquiryId,
+		bodyHtml: [
+			emailParagraph(`Hello ${escapeHtml(enquiry.name)},`),
+			emailParagraph(`Thank you for your interest in working with NearBlood on <strong>${escapeHtml(kindLabel.toLowerCase())}</strong>. Our team will reply by email within 2 working days.`),
+			emailParagraph("You can already register your company and invite employees: it's free."),
+			emailButton("Register your company", appUrl("/for-companies")),
 		].join(""),
 	});
 }

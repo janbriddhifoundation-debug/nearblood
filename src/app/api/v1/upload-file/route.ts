@@ -64,11 +64,16 @@ export async function POST(req: NextRequest) {
       folder = "ngo-logos";
     } else if (type === "TEMP_SITE_IMAGE") {
       folder = "site-content";
+    } else if (type === "TEMP_COMPANY_LOGO") {
+      folder = "company-logos";
     }
 
     // Public folders: only the right people may put files there
     if (type === "TEMP_NGO_LOGO" && user.role !== "ngo") {
       return NextResponse.json({ error: "Only NGOs can upload a logo" }, { status: 403 });
+    }
+    if (type === "TEMP_COMPANY_LOGO" && user.role !== "company") {
+      return NextResponse.json({ error: "Only company accounts can upload a company logo" }, { status: 403 });
     }
     if (type === "TEMP_SITE_IMAGE" && !hasAdminPermission(user, "content")) {
       return NextResponse.json({ error: "Only admins can upload site images" }, { status: 403 });

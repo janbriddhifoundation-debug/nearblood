@@ -17,13 +17,16 @@ interface DonationCertificateViewProps {
 	// The NGO that issued it: its logo sits next to NearBlood's
 	organisationName?: string | null;
 	organisationLogoUrl?: string | null;
+	// The donor's employer, when they donated as part of its workplace programme
+	companyName?: string | null;
+	companyLogoUrl?: string | null;
 }
 
 type TSupporter = {id: string; name: string; logoUrl: string | null};
 
 // Printable donation certificate with a QR code to the public verification page.
 // Colours are inline hex on purpose: html2canvas can't read Tailwind v4's oklch colours.
-const DonationCertificateView: React.FC<DonationCertificateViewProps> = ({donorName, certificateNumber, generatedAt, organisationName, organisationLogoUrl}) => {
+const DonationCertificateView: React.FC<DonationCertificateViewProps> = ({donorName, certificateNumber, generatedAt, organisationName, organisationLogoUrl, companyName, companyLogoUrl}) => {
 	const ref = useRef<HTMLDivElement | null>(null);
 	// Signatory comes from admin settings (Certificates & branding)
 	const [signatory, setSignatory] = useState({name: "", title: "", organisationLine: ""});
@@ -80,6 +83,13 @@ const DonationCertificateView: React.FC<DonationCertificateViewProps> = ({donorN
 								<img src={organisationLogoUrl} alt={organisationName ?? "NGO logo"} className="max-h-10 sm:max-h-14 lg:max-h-16 max-w-[120px] sm:max-w-[160px] object-contain" />
 							</>
 						)}
+						{companyLogoUrl && (
+							<>
+								<span className="h-10 sm:h-14 w-px" style={{backgroundColor: "#d1d5db"}} aria-hidden />
+								{/* eslint-disable-next-line @next/next/no-img-element */}
+								<img src={companyLogoUrl} alt={companyName ?? "Company logo"} className="max-h-10 sm:max-h-14 lg:max-h-16 max-w-[120px] sm:max-w-[160px] object-contain" />
+							</>
+						)}
 					</div>
 
 					<div className="text-3xl sm:text-4xl lg:text-6xl font-bold mb-1">CERTIFICATE</div>
@@ -103,6 +113,11 @@ const DonationCertificateView: React.FC<DonationCertificateViewProps> = ({donorN
 					{organisationName && (
 						<div className="mt-1 text-sm sm:text-base" style={{color: "#6b7280"}}>
 							Issued in association with <span className="font-semibold" style={{color: "#374151"}}>{organisationName}</span>
+						</div>
+					)}
+					{companyName && (
+						<div className="mt-1 text-sm sm:text-base" style={{color: "#6b7280"}}>
+							Donated as part of the <span className="font-semibold" style={{color: "#374151"}}>{companyName}</span> employee blood donor programme
 						</div>
 					)}
 					<div className="mb-6 sm:mb-8 lg:mb-10" />

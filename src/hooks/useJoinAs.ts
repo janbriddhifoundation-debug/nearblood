@@ -7,7 +7,7 @@ import {useRouter} from "next/navigation";
 import {message} from "antd";
 import {getDashboardPath, isPersonalRole} from "@/utils/roleRoutes";
 
-export type TJoinTarget = "donor" | "ngo" | "user";
+export type TJoinTarget = "donor" | "ngo" | "user" | "company";
 
 // What a join CTA should say for the signed-in person. hidden = the action doesn't apply to this account;
 // isDefault = nothing account-specific to say, so callers may keep their own signed-out wording.
@@ -17,6 +17,7 @@ const SIGNED_OUT: Record<TJoinTarget, TJoinCta> = {
 	donor: {label: "Register as a Donor", text: "Join a verified NGO near you. They call only when your group is needed.", hidden: false, isDefault: true},
 	ngo: {label: "Register Your NGO", text: "Get requests from your area, manage donors and run camps.", hidden: false, isDefault: true},
 	user: {label: "Request Blood", text: "For a patient in hospital. Verified NGOs near the hospital find donors.", hidden: false, isDefault: true},
+	company: {label: "Register Your Company", text: "Run a free blood donor programme for your employees.", hidden: false, isDefault: true},
 };
 
 // Role-aware labels for the public "Register as a donor" / "Register your NGO" CTAs
@@ -46,12 +47,18 @@ export function useJoinCta() {
 				}
 			}
 
+			if (target === "company") {
+				if (role !== "company") return {...base, hidden: true};
+				if (user.isApprovedCompany) return {label: "Go to Company Dashboard", text: "Invite link, employees and donations.", hidden: false};
+				return {label: "Check Company Application", text: "Finish your registration or see its approval status.", hidden: false};
+			}
+
 			if (role !== "ngo") return {...base, hidden: true};
 			if (user.isApprovedNgo) return {label: "Go to NGO Dashboard", text: "Requests, donors, camps and certificates in one place.", hidden: false};
 			// organisationId is only set after approval, so a pending NGO looks the same as one still registering
 			return {label: "Check NGO Application", text: "Finish your registration or see its approval status.", hidden: false};
 		},
-		[status, user?.role, user?.donorStatus, user?.isApprovedNgo],
+		[status, user?.role, user?.donorStatus, user?.isApprovedNgo, user?.isApprovedCompany],
 	);
 }
 
@@ -98,6 +105,16 @@ export function useJoinAs() {
 					router.push("/donor/dashboard");
 				} else {
 					message.info("NGO and admin accounts can't register as donors. Please sign in with a personal Google account to donate.");
+				}
+				return;
+			}
+
+			if (target === "company") {
+				if (role === "company") {
+					router.push("/company/dashboard");
+				} else {
+					message.info("This account isn't a company account. Please sign in with your work Google account to register your company.");
+					router.push(getDashboardPath(role));
 				}
 				return;
 			}

@@ -14,8 +14,9 @@ export async function POST(req: NextRequest) {
 		const {error, response, user} = await getActiveUser();
 		if (error) return response;
 
-		if (user.role !== "ngo") {
-			return NextResponse.json({error: "Only NGO accounts can switch here"}, {status: 403});
+		// Also used by company accounts that picked "I Represent a Company" by mistake
+		if (user.role !== "ngo" && user.role !== "company") {
+			return NextResponse.json({error: "Only NGO and company accounts can switch here"}, {status: 403});
 		}
 
 		const validationResult = switchRoleSchema.safeParse(await req.json());
@@ -25,13 +26,14 @@ export async function POST(req: NextRequest) {
 		}
 		const {role} = validationResult.data;
 
-		const hasNgo = await prisma.organisation.count({where: {userId: user.id}});
-		if (hasNgo) {
-			return NextResponse.json({error: "You've already registered an NGO, so this account stays an NGO account. Please contact support."}, {status: 400});
+		const registered = user.role === "ngo" ? await prisma.organisation.count({where: {userId: user.id}}) : await prisma.company.count({where: {userId: user.id}});
+		if (registered) {
+			const kind = user.role === "ngo" ? "an NGO" : "a company";
+			return NextResponse.json({error: `You've already registered ${kind}, so this account can't switch. Please contact support.`}, {status: 400});
 		}
 
 		await prisma.user.update({where: {id: user.id}, data: {role}});
-		await logAudit(user, {action: "USER_ROLE_CHANGED", entityType: "User", entityId: user.id, summary: `Switched own account from ngo to ${role} before registering an NGO`});
+		await logAudit(user, {action: "USER_ROLE_CHANGED", entityType: "User", entityId: user.id, summary: `Switched own account from ${user.role} to ${role} before registering`});
 
 		return NextResponse.json({success: true, role}, {status: 200});
 	} catch (error) {

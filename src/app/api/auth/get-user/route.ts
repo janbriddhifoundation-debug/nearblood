@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
 				role: true,
 				Organisation: {select: {id: true, approvedAt: true}, take: 1},
 				Donor: {select: {id: true, status: true}},
+				Company: {select: {id: true, approvedAt: true}},
 			},
 		});
 
@@ -34,6 +35,7 @@ export async function GET(request: NextRequest) {
 
 		const organisation = user.role === "ngo" ? user.Organisation[0] : null;
 		const donor = isPersonalRole(user.role) ? user.Donor : null;
+		const company = user.role === "company" ? user.Company : null;
 
 		return NextResponse.json({
 			user: {
@@ -43,6 +45,10 @@ export async function GET(request: NextRequest) {
 				isApprovedNgo: !!organisation?.approvedAt,
 				donorId: donor?.id ?? null,
 				donorStatus: donor?.status ?? null,
+				// Like organisationId for NGOs: only set once the company is approved
+				companyId: company?.approvedAt ? company.id : null,
+				hasCompany: !!company,
+				isApprovedCompany: !!company?.approvedAt,
 			},
 		});
 	} catch (error) {

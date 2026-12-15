@@ -20,10 +20,11 @@ type User = {
 	name: string;
 	email: string;
 	image: string;
-	role: "ngo" | "admin" | "user" | "donor";
+	role: "ngo" | "admin" | "user" | "donor" | "company";
 	staffRole?: string | null;
 	isApprovedNgo: boolean;
 	organisation: Organisation | null;
+	company?: {id: string; name: string; approvedAt: string | null; rejectedAt: string | null} | null;
 } | null;
 
 interface UserStore {

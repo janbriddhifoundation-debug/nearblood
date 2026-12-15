@@ -5,7 +5,7 @@ import {prisma} from "../../../../../prisma/prisma";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
 const upsertUserSchema = z.object({
-	role: z.enum(["user", "donor", "ngo"], {errorMap: () => ({message: "Please select a valid role"})}),
+	role: z.enum(["user", "donor", "ngo", "company"], {errorMap: () => ({message: "Please select a valid role"})}),
 });
 
 // Creates the signed-in person's account with the role they picked. The email always comes from the session,

@@ -22,6 +22,7 @@ import {
 	DatabaseOutlined,
 	CustomerServiceOutlined,
 	FundOutlined,
+	BankOutlined,
 } from "@ant-design/icons";
 
 export default function AdminLayout({children}: {children: React.ReactNode}) {
@@ -46,6 +47,11 @@ export default function AdminLayout({children}: {children: React.ReactNode}) {
 			key: "/admin/ngo-management",
 			icon: <TeamOutlined />,
 			label: "NGOs",
+		},
+		{
+			key: "/admin/company-management",
+			icon: <BankOutlined />,
+			label: "Companies",
 		},
 		{
 			key: "/admin/user-management",

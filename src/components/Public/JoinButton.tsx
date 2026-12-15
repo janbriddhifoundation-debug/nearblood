@@ -5,7 +5,7 @@ import {Button} from "antd";
 import {useJoinAs, useJoinCta} from "@/hooks/useJoinAs";
 
 // Sign-in-aware CTA for server-rendered public pages: says "Go to dashboard" etc. for signed-in accounts and hides when it doesn't apply
-const JoinButton = ({target, label, variant = "primary"}: {target: "donor" | "ngo"; label: string; variant?: "primary" | "light"}) => {
+const JoinButton = ({target, label, variant = "primary"}: {target: "donor" | "ngo" | "company"; label: string; variant?: "primary" | "light"}) => {
 	const joinAs = useJoinAs();
 	const cta = useJoinCta()(target);
 	if (cta.hidden) return null;

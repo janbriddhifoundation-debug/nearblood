@@ -14,7 +14,7 @@ export async function GET() {
 
 		const userDetails = await prisma.user.findUnique({
 			where: {id: user.id},
-			include: {Organisation: true},
+			include: {Organisation: true, Company: {select: {id: true, name: true, approvedAt: true, rejectedAt: true}}},
 		});
 
 		const formattedUser = {
@@ -26,6 +26,7 @@ export async function GET() {
 			staffRole: userDetails?.role === "admin" ? userDetails?.staffRole : null,
 			isApprovedNgo: userDetails?.Organisation?.[0]?.approvedAt ? true : false,
 			organisation: userDetails?.Organisation[0],
+			company: userDetails?.Company ?? null,
 		};
 
 		return NextResponse.json({success: true, user: formattedUser}, {status: 200});

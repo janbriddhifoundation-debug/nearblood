@@ -10,7 +10,7 @@ type TGetActiveUserResult =
 	| {error: true; response: NextResponse; user: null}
 	| {
 			error: false;
-			user: User & {organisationId?: string; isApprovedNgo: boolean; donorId?: string; donorStatus?: DonorStatus};
+			user: User & {organisationId?: string; isApprovedNgo: boolean; donorId?: string; donorStatus?: DonorStatus; companyId?: string; isApprovedCompany: boolean};
 			response?: undefined;
 	  };
 
@@ -93,6 +93,16 @@ export async function getActiveUser(): Promise<TGetActiveUserResult> {
 			donorStatus = donor?.status;
 		}
 
+		// Company coordinators: companyId is only set once approved (same rule as organisationId)
+		let companyId: string | undefined = undefined;
+		let isApprovedCompany = false;
+
+		if (dbUser.role === "company") {
+			const company = await prisma.company.findUnique({where: {userId: dbUser.id}, select: {id: true, approvedAt: true}});
+			isApprovedCompany = !!company?.approvedAt;
+			companyId = isApprovedCompany ? company?.id : undefined;
+		}
+
 		return {
 			error: false,
 			user: {
@@ -101,6 +111,8 @@ export async function getActiveUser(): Promise<TGetActiveUserResult> {
 				isApprovedNgo,
 				donorId,
 				donorStatus,
+				companyId,
+				isApprovedCompany,
 			},
 		};
 	} catch (error) {

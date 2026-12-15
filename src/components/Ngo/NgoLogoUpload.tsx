@@ -8,21 +8,25 @@ import {DeleteOutlined, PictureOutlined, UploadOutlined} from "@ant-design/icons
 import {BRAND_ASSETS} from "@/data/Brand";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
-// NGO logo, shown next to the NearBlood logo on the NGO's donation certificates and on the home page
-const NgoLogoUpload = () => {
+type TLogoUploadProps = {endpoint?: string; uploadType?: string; title?: string; text?: string};
+
+const NGO_TEXT = "Your logo appears next to the NearBlood logo on every donation certificate you issue, and on your NGO card on the NearBlood home page. Use a PNG with a transparent or white background, at least 400px wide.";
+
+// NGO logo (also used for company logos), shown next to the NearBlood logo on donation certificates
+const NgoLogoUpload = ({endpoint = "/api/v1/ngo/logo", uploadType = "TEMP_NGO_LOGO", title = "Organisation Logo", text = NGO_TEXT}: TLogoUploadProps) => {
 	const [logoUrl, setLogoUrl] = useState<string | null>(null);
 	const [uploading, setUploading] = useState(false);
 
 	useEffect(() => {
 		axios
-			.get("/api/v1/ngo/logo")
+			.get(endpoint)
 			.then(({data}) => setLogoUrl(data.logoUrl))
 			.catch(() => setLogoUrl(null));
-	}, []);
+	}, [endpoint]);
 
 	const saveLogo = async (logoFilekey: string | null) => {
 		try {
-			const {data} = await axios.put("/api/v1/ngo/logo", {logoFilekey});
+			const {data} = await axios.put(endpoint, {logoFilekey});
 			setLogoUrl(data.logoUrl);
 			message.success(logoFilekey ? "Logo saved" : "Logo removed");
 		} catch (error) {
@@ -35,7 +39,7 @@ const NgoLogoUpload = () => {
 		showUploadList: false,
 		accept: ".png,.jpg,.jpeg,.webp",
 		action: "/api/v1/upload-file",
-		data: {type: "TEMP_NGO_LOGO"},
+		data: {type: uploadType},
 		beforeUpload(file) {
 			const ok = file.size / 1024 / 1024 < 2;
 			if (!ok) message.error("Logo must be smaller than 2MB");
@@ -49,10 +53,10 @@ const NgoLogoUpload = () => {
 	};
 
 	return (
-		<Card className="!rounded-xl" title="Organisation Logo">
+		<Card className="!rounded-xl" title={title}>
 			<div className="flex flex-col md:flex-row gap-6 items-start">
 				<div className="flex-1">
-					<p className="text-sm text-gray-600 mb-4">Your logo appears next to the NearBlood logo on every donation certificate you issue, and on your NGO card on the NearBlood home page. Use a PNG with a transparent or white background, at least 400px wide.</p>
+					<p className="text-sm text-gray-600 mb-4">{text}</p>
 					<div className="flex gap-2">
 						<Upload {...uploadProps}>
 							<Button icon={<UploadOutlined />} loading={uploading}>

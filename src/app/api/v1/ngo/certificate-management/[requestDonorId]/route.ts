@@ -4,6 +4,8 @@ import { getActiveUser } from "@/services/userService";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import * as Sentry from "@sentry/nextjs";
 import { getNgoLogoUrl } from "@/data/Brand";
+import { getCompanyLogoUrl } from "@/data/Company";
+import { getCertificateCompany } from "@/services/companyService";
 
 type RouteParams = {
   params: Promise<{
@@ -70,6 +72,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       );
     }
 
+    const company = await getCertificateCompany(requestDonor.Donor?.userId, requestDonor.DonationCertificate.generatedAt);
+
     return NextResponse.json(
       {
         success: true,
@@ -96,6 +100,10 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
           organisationName: requestDonor.Organisation?.name ?? "",
 
           organisationLogoUrl: getNgoLogoUrl(requestDonor.Organisation?.logoFilekey),
+
+          companyName: company?.name ?? null,
+
+          companyLogoUrl: getCompanyLogoUrl(company?.logoFilekey),
 
           requestId: requestDonor.Request?.id ?? "",
         },

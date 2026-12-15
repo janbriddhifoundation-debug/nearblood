@@ -17,6 +17,7 @@ export const HOME_NAV = [
 	{href: "/ngos", label: "NGOs"},
 	{href: "/for-donors", label: "Donate Blood"},
 	{href: "/for-ngos", label: "For NGOs"},
+	{href: "/for-companies", label: "For Companies"},
 ];
 
 const HomeHeader = ({requestsEnabled = false}: {requestsEnabled?: boolean}) => {

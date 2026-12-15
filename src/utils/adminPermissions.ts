@@ -31,6 +31,7 @@ export const ADMIN_PAGE_PERMISSIONS: Record<string, TAdminPermission | null> = {
 	"/admin/dashboard": null,
 	"/admin/blood-request-monitoring": "requests",
 	"/admin/ngo-management": "ngos",
+	"/admin/company-management": "ngos",
 	"/admin/user-management": "users",
 	"/admin/donor-donation-oversight": "donors",
 	"/admin/proof-verification": "proofs",

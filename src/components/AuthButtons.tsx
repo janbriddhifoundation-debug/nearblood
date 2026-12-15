@@ -45,9 +45,23 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 			return;
 		}
 
+		// Workplace invite (/workplace/<code>): employees join as donors, so set that up and stay on the invite page
+		if (intent === "workplace") {
+			const cleanUrl = window.location.pathname;
+			if (!role) {
+				axios
+					.post("/api/auth/upsert-user", {role: "donor"})
+					.then(() => (window.location.href = cleanUrl))
+					.catch(() => setShowRoleModal(true));
+			} else {
+				router.replace(cleanUrl);
+			}
+			return;
+		}
+
 		if (!role) {
 			// Home page CTAs sign in with ?intent=<role> so the right role is preselected
-			if (intent === "donor" || intent === "user" || intent === "ngo") {
+			if (intent === "donor" || intent === "user" || intent === "ngo" || intent === "company") {
 				setIntentRole(intent);
 			}
 			setShowRoleModal(true);

@@ -10,6 +10,9 @@ declare module "next-auth" {
 		isApprovedNgo?: boolean | null;
 		donorId?: string | null;
 		donorStatus?: TDonorStatus | null;
+		companyId?: string | null;
+		hasCompany?: boolean | null;
+		isApprovedCompany?: boolean | null;
 	}
 
 	interface Session extends DefaultSession {
@@ -20,6 +23,9 @@ declare module "next-auth" {
 			isApprovedNgo?: boolean | null;
 			donorId?: string | null;
 			donorStatus?: TDonorStatus | null;
+			companyId?: string | null;
+			hasCompany?: boolean | null;
+			isApprovedCompany?: boolean | null;
 		} & DefaultSession["user"];
 	}
 }
@@ -32,5 +38,8 @@ declare module "next-auth/jwt" {
 		isApprovedNgo?: boolean | null;
 		donorId?: string | null;
 		donorStatus?: TDonorStatus | null;
+		companyId?: string | null;
+		hasCompany?: boolean | null;
+		isApprovedCompany?: boolean | null;
 	}
 }

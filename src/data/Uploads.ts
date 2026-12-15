@@ -18,6 +18,7 @@ export const UPLOAD_TYPE_KIND: Record<string, TUploadKind> = {
 	TEMP_DONOR_PHOTO: "image",
 	TEMP_NGO_EVENT_IMAGE: "image",
 	TEMP_NGO_LOGO: "image",
+	TEMP_COMPANY_LOGO: "image",
 	TEMP_SITE_IMAGE: "image",
 };
 

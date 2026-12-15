@@ -111,6 +111,9 @@ export const {handlers, signIn, signOut, auth} = NextAuth({
 								session.user.isApprovedNgo = userData.user.isApprovedNgo;
 								session.user.donorId = userData.user.donorId;
 								session.user.donorStatus = userData.user.donorStatus;
+								session.user.companyId = userData.user.companyId;
+								session.user.hasCompany = userData.user.hasCompany;
+								session.user.isApprovedCompany = userData.user.isApprovedCompany;
 							}
 						} else {
 							console.error(`Failed to fetch user role from ${fetchUrl} - status: ${response.status} ${response.statusText}`);

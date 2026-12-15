@@ -15,6 +15,7 @@ const ROLE_OPTIONS: {value: TRole; title: string; description: string}[] = [
 	{value: "user", title: "🩸 I Need Blood", description: "Request blood for a patient in hospital"},
 	{value: "donor", title: "❤️ I Want to Donate Blood", description: "Join a verified NGO near you as a donor"},
 	{value: "ngo", title: "🏥 I Represent an NGO or Blood Bank", description: "Register your organisation to find donors"},
+	{value: "company", title: "🏢 I Represent a Company", description: "Run a blood donor programme for your employees"},
 ];
 
 const RoleSelectModal: React.FC<RoleSelectModalProps> = ({isOpen, defaultRole, onRoleUpdated}) => {
