@@ -2,24 +2,27 @@
 
 import React, {useState} from "react";
 import axios from "axios";
-import {Alert, Button, Card, Input, Space, Spin, Switch, Tag, message} from "antd";
+import {Alert, Button, Card, Input, Select, Space, Spin, Switch, Tag, message} from "antd";
 import {SendOutlined} from "@ant-design/icons";
 import {SecretField, SettingField} from "./SettingField";
 import {useIntegration} from "./useIntegration";
 import {getErrorMessage} from "@/utils/getErrorMessage";
-import {TWhatsappConfig, WHATSAPP_EVENTS} from "@/validationSchema/integrationSchema";
+import {TWhatsappConfig, TWhatsappEvent, WHATSAPP_EVENTS} from "@/validationSchema/integrationSchema";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
 const WhatsappSettings = () => {
 	const {loading, saving, config, updateConfig, secretsSet, newSecrets, setSecret, save} = useIntegration<TWhatsappConfig>("whatsapp");
 	const [testTo, setTestTo] = useState("");
+	const [testEvent, setTestEvent] = useState<TWhatsappEvent | "">("");
 	const [testing, setTesting] = useState(false);
 	const origin = typeof window !== "undefined" ? window.location.origin : "";
+	// The sign-in code is an Authentication template and is tested through phone login instead
+	const testOptions = [{value: "", label: "Meta test (hello_world)"}, ...WHATSAPP_EVENTS.filter((event) => event.key !== "loginCode" && config?.templates[event.key]).map((event) => ({value: event.key, label: event.label}))];
 
 	const sendTest = async () => {
 		try {
 			setTesting(true);
-			await axios.post("/api/v1/admin/integrations/whatsapp/test", {to: testTo});
+			await axios.post("/api/v1/admin/integrations/whatsapp/test", {to: testTo, event: testEvent || undefined});
 			message.success("Test message sent. Check WhatsApp on that number.");
 		} catch (error) {
 			message.error(getErrorMessage(error));
@@ -90,6 +93,7 @@ const WhatsappSettings = () => {
 
 							<div className="md:col-span-2 flex flex-wrap justify-between gap-3 pt-2 border-t border-gray-100">
 								<Space.Compact>
+									<Select value={testEvent} onChange={setTestEvent} options={testOptions} className="!w-[300px]" aria-label="Test message" />
 									<Input value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="Test number, e.g. 9876543210" className="!w-[260px]" />
 									<Button icon={<SendOutlined />} loading={testing} disabled={!testTo} onClick={sendTest}>
 										Send Test
