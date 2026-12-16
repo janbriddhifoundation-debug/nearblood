@@ -7,6 +7,12 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://nearblood.c
 export const SITE_NAME = "NearBlood";
 export const SITE_DESCRIPTION = "Need blood urgently? NearBlood finds blood donors near the hospital through verified NGOs. Request blood free for a patient, become a blood donor, or join a blood donation camp near you.";
 
+// Official social media profiles (footer links and schema.org sameAs)
+export const SOCIAL_LINKS = [
+	{name: "Instagram", url: "https://www.instagram.com/near_blood/"},
+	{name: "Facebook", url: "https://www.facebook.com/61584354150574/"},
+];
+
 export const absoluteUrl = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`);
 
 // schema.org structured data (JSON-LD) builders
@@ -18,6 +24,7 @@ export const organizationJsonLd = (contact: {email?: string; phone?: string} = {
 	url: SITE_URL,
 	logo: absoluteUrl(BRAND_ASSETS.logoPng),
 	description: SITE_DESCRIPTION,
+	sameAs: SOCIAL_LINKS.map((link) => link.url),
 	areaServed: {"@type": "Country", name: "India"},
 	// NearBlood is an initiative of Jan Briddhi Foundation
 	parentOrganization: {"@type": "NGO", name: OPERATOR.name, url: OPERATOR.website},

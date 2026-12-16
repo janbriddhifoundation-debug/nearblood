@@ -3,8 +3,9 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {MailOutlined, PhoneOutlined} from "@ant-design/icons";
+import {FacebookFilled, InstagramOutlined, MailOutlined, PhoneOutlined} from "@ant-design/icons";
 import {BRAND_ASSETS} from "@/data/Brand";
+import {SOCIAL_LINKS} from "@/data/Seo";
 import {useJoinAs, useJoinCta} from "@/hooks/useJoinAs";
 
 const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; supportPhone: string}) => {
@@ -26,6 +27,13 @@ const HomeFooter = ({supportEmail, supportPhone}: {supportEmail: string; support
 						<p className="mt-4 text-sm text-gray-300">
 							An Initiative of <span className="font-semibold text-white">Jan Briddhi Foundation</span>
 						</p>
+						<div className="mt-5 flex gap-3">
+							{SOCIAL_LINKS.map((link) => (
+								<a key={link.name} href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`NearBlood on ${link.name}`} className="h-9 w-9 rounded-full !bg-white/10 hover:!bg-brand !text-white inline-flex items-center justify-center text-lg transition-colors">
+									{link.name === "Instagram" ? <InstagramOutlined /> : <FacebookFilled />}
+								</a>
+							))}
+						</div>
 					</div>
 
 					<div>
