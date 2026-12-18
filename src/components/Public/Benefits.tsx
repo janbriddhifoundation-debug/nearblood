@@ -20,11 +20,11 @@ export type TBenefit = {icon: React.ReactNode; title: string; text: string};
 
 // Shared by the public landing pages (/for-ngos, /for-donors) and the registration screens
 export const NGO_BENEFITS: TBenefit[] = [
+	{icon: <BankOutlined />, title: "Get Funded for the Work You Do", text: "When your NGO fulfils a blood request, the family is invited to send your NGO a thank-you donation. We pay it out to your bank account."},
 	{icon: <EnvironmentOutlined />, title: "Requests from Your Area", text: "Blood requests from hospitals in the locations you serve come straight to your dashboard."},
 	{icon: <TeamOutlined />, title: "Your Donor List, Organised", text: "Add donors, see who is eligible by blood group and last donation, and approve donors who sign up under you."},
-	{icon: <CalendarOutlined />, title: "Camps with RSVP", text: "Publish blood donation camps. Nearby donors see them on the home page and can RSVP."},
 	{icon: <SafetyCertificateOutlined />, title: "Certificates with Your Logo", text: "Every verified donation gets a QR certificate showing your logo next to NearBlood's."},
-	{icon: <BankOutlined />, title: "Receive Thank-You Donations", text: "Families can donate to your NGO after a request is fulfilled. We pay it out to your bank account."},
+	{icon: <CalendarOutlined />, title: "Camps with RSVP", text: "Publish blood donation camps. Nearby donors see them on the home page and can RSVP."},
 	{icon: <GlobalOutlined />, title: "A Public Profile", text: "A verified profile page and a place on the NGO leaderboard help people find and trust you."},
 	{icon: <BellOutlined />, title: "Alerts That Keep You Moving", text: "In-app, email and WhatsApp alerts for new requests, proofs and donor sign-ups."},
 	{icon: <LineChartOutlined />, title: "Reports", text: "See requests served, units collected and donor activity, ready for your annual report."},
