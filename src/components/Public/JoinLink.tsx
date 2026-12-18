@@ -10,13 +10,16 @@ type TJoinLinkProps = {
 	label: string; // signed-out wording
 	className?: string;
 	fallbackLabel?: string; // shown (linking to href) when the action doesn't apply to this account; without it the link is hidden
-	renderLabel?: (label: string) => React.ReactNode;
+	// Plain props (not a render function) so server pages can pass them to this client component
+	labelClassName?: string; // wraps the label in a div with these classes
+	labelSuffix?: string; // e.g. " →"
 	children?: React.ReactNode; // content shown before the label (e.g. a card heading)
 };
 
 // Join link for server-rendered public pages. Signed-in accounts get their own next step
 // ("Go to Donor Dashboard", "Check NGO Application") instead of "Register" links that no longer apply.
-const JoinLink = ({target, href, label, className, fallbackLabel, renderLabel = (text) => text, children}: TJoinLinkProps) => {
+const JoinLink = ({target, href, label, className, fallbackLabel, labelClassName, labelSuffix = "", children}: TJoinLinkProps) => {
+	const renderLabel = (text: string) => (labelClassName ? <div className={labelClassName}>{text}{labelSuffix}</div> : <>{text}{labelSuffix}</>);
 	const joinAs = useJoinAs();
 	const cta = useJoinCta()(target);
 

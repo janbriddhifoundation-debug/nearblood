@@ -99,11 +99,11 @@ export default async function AboutPage() {
 			{/* Join */}
 			<section className="py-16 sm:py-20">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-					<JoinLink target="donor" href="/for-donors" label="Become a Donor" fallbackLabel="Learn More" className="group block w-full rounded-3xl !bg-brand p-8 sm:p-10 !text-white hover:!bg-brand-dark transition-colors" renderLabel={(text) => <div className="mt-6 font-semibold group-hover:translate-x-1 transition-transform">{text} →</div>}>
+					<JoinLink target="donor" href="/for-donors" label="Become a Donor" fallbackLabel="Learn More" className="group block w-full rounded-3xl !bg-brand p-8 sm:p-10 !text-white hover:!bg-brand-dark transition-colors" labelClassName="mt-6 font-semibold group-hover:translate-x-1 transition-transform" labelSuffix=" →">
 						<div className="text-sm font-semibold uppercase tracking-wider text-red-100">For Donors</div>
 						<div className="mt-2 font-display text-2xl sm:text-3xl font-bold">Give Blood Where It&apos;s Needed Most</div>
 					</JoinLink>
-					<JoinLink target="ngo" href="/for-ngos" label="Register Your NGO" fallbackLabel="Learn More" className="group block w-full rounded-3xl !bg-ink p-8 sm:p-10 !text-white hover:!bg-night transition-colors" renderLabel={(text) => <div className="mt-6 font-semibold group-hover:translate-x-1 transition-transform">{text} →</div>}>
+					<JoinLink target="ngo" href="/for-ngos" label="Register Your NGO" fallbackLabel="Learn More" className="group block w-full rounded-3xl !bg-ink p-8 sm:p-10 !text-white hover:!bg-night transition-colors" labelClassName="mt-6 font-semibold group-hover:translate-x-1 transition-transform" labelSuffix=" →">
 						<div className="text-sm font-semibold uppercase tracking-wider text-gray-400">For NGOs</div>
 						<div className="mt-2 font-display text-2xl sm:text-3xl font-bold">Run Your Blood Donation Work in One Place</div>
 					</JoinLink>
