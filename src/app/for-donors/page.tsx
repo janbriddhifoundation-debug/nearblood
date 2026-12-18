@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const STEPS = [
 	{title: "Sign in with Google", text: "Use your personal Google account. The same account can also request blood if you ever need it."},
 	{title: "Add Your Details", text: "Blood group, date of birth, phone number and the area you live in."},
-	{title: "Choose a Nearby NGO", text: "Pick a verified NGO working near you. If there isn't one yet, tell an NGO you know about NearBlood."},
+	{title: "Choose a Nearby NGO", text: "Pick a verified NGO working near you. If none covers your area yet, you can send an NGO you know an invite in one tap."},
 	{title: "Get Approved and Help", text: "Your NGO approves you, then contacts you when someone nearby needs your blood group."},
 ];
 
@@ -34,7 +34,7 @@ export default function ForDonorsPage() {
 				title="Your blood can save a life near you"
 				description="Join a verified NGO in your area. They'll reach out only when someone nearby needs your blood group, and every donation earns a certificate anyone can verify."
 				cta="Register as a Donor"
-				highlights={["Free and voluntary", "Your contact details stay private"]}
+				highlights={["Takes 2 minutes", "Free and voluntary", "Your contact details stay private"]}
 				benefitsTitle="Why donate through NearBlood"
 				benefits={DONOR_BENEFITS}
 				steps={STEPS}

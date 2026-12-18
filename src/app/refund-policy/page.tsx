@@ -78,7 +78,7 @@ export default function RefundPolicyPage() {
 			title: "Contact",
 			content: (
 				<p>
-					{OPERATOR.name}, {OPERATOR.address}. Email {contact}, phone <a href={OPERATOR.phoneHref}>{OPERATOR.phone}</a>. See also our <Link href="/terms">terms of use</Link>.
+					{OPERATOR.name}, {OPERATOR.address}. Email {contact}. See also our <Link href="/terms">terms of use</Link>.
 				</p>
 			),
 		},

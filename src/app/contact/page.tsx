@@ -1,29 +1,28 @@
 import type {Metadata} from "next";
 import Link from "next/link";
-import {CustomerServiceOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined} from "@ant-design/icons";
+import {CustomerServiceOutlined, EnvironmentOutlined, MailOutlined} from "@ant-design/icons";
 import PublicShell from "@/components/Public/PublicShell";
 import PageHero from "@/components/Public/PageHero";
 import {OPERATOR} from "@/data/Operator";
 
 export const metadata: Metadata = {
 	title: "Contact Us",
-	description: `Contact the NearBlood team at ${OPERATOR.name}: email, phone and address for support, partnerships and payment questions.`,
+	description: `Contact the NearBlood team at ${OPERATOR.name}: email and address for support, partnerships and payment questions.`,
 	alternates: {canonical: "/contact"},
 };
 
 const CHANNELS = [
 	{icon: <MailOutlined />, title: "Email", value: OPERATOR.supportEmail, href: `mailto:${OPERATOR.supportEmail}`, hint: "Requests, donations, NGO and donor questions. We reply within 2 working days."},
-	{icon: <PhoneOutlined />, title: "Phone", value: OPERATOR.phone, href: OPERATOR.phoneHref, hint: "Monday to Saturday, 10 am to 6 pm IST."},
 	{icon: <EnvironmentOutlined />, title: "Address", value: OPERATOR.address, href: null, hint: OPERATOR.name},
 ];
 
 export default function ContactPage() {
 	return (
 		<PublicShell>
-			<PageHero eyebrow="Contact" title="We're Here to Help" description={`NearBlood is an initiative of ${OPERATOR.name}, ${OPERATOR.description}. Write or call us about requests, donations, payments or partnerships.`} />
+			<PageHero eyebrow="Contact" title="We're Here to Help" description={`NearBlood is an initiative of ${OPERATOR.name}, ${OPERATOR.description}. Write to us about requests, donations, payments or partnerships.`} />
 
 			<section className="py-14 sm:py-20">
-				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-5">
 					{CHANNELS.map((channel) => (
 						<div key={channel.title} className="rounded-2xl border border-gray-200 bg-white p-6">
 							<div className="h-11 w-11 rounded-full bg-brand-soft flex items-center justify-center text-lg !text-brand mb-4">{channel.icon}</div>

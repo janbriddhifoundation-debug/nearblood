@@ -35,7 +35,7 @@ export default function ForNgosPage() {
 				title="Get funded for the blood you arrange"
 				description="NearBlood sends you blood requests from your area. When your NGO fulfils one, the family can thank you with a donation paid to your bank account. Your donor list, camps and certificates live in one free dashboard."
 				cta="Register Your NGO"
-				highlights={["Free to join", "Thank-you donations paid to your bank", "Every NGO verified by our team"]}
+				highlights={["Free to join", "Registers in about 5 minutes", "Thank-you donations paid to your bank"]}
 				benefitsTitle="Everything your team needs"
 				benefits={NGO_BENEFITS}
 				steps={STEPS}
