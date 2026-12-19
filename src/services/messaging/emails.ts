@@ -3,6 +3,7 @@ import {prisma} from "../../../prisma/prisma";
 import {sendEmail} from "@/services/messaging/emailService";
 import {appUrl, emailButton, emailDetails, emailParagraph, escapeHtml} from "@/services/messaging/emailLayout";
 import {possessive} from "@/data/Company";
+import type {TContactMessage} from "@/validationSchema/contactSchema";
 
 // One function per important event. Each looks up who to send to and never throws.
 
@@ -355,4 +356,37 @@ export async function emailTest(to: string) {
 		},
 		{throwOnError: true},
 	);
+}
+
+// Contact form (/contact): the message to the support inbox, and a receipt to the visitor
+export async function emailContactMessage(contact: TContactMessage, teamEmail: string | null) {
+	if (teamEmail) {
+		await sendEmail({
+			to: teamEmail,
+			replyTo: contact.email,
+			template: "contact_message_team",
+			subject: `Contact form: ${contact.topic} - ${contact.name}`,
+			heading: "New message from the contact form",
+			bodyHtml: [
+				emailDetails([
+					["Topic", contact.topic],
+					["Name", contact.name],
+					["Email", contact.email],
+				]),
+				emailParagraph(escapeHtml(contact.message).replace(/\n/g, "<br>")),
+				emailParagraph("Reply to this email to answer them directly."),
+			].join(""),
+		});
+	}
+	await sendEmail({
+		to: contact.email,
+		template: "contact_message_received",
+		subject: "We received your message - NearBlood",
+		heading: "Thank you for writing to us",
+		bodyHtml: [
+			emailParagraph(`Hello ${escapeHtml(contact.name)},`),
+			emailParagraph(`We've received your message about <strong>${escapeHtml(contact.topic.toLowerCase())}</strong>. Our team will reply by email within 2 working days.`),
+			emailParagraph("In a medical emergency, please also contact the hospital and nearby blood banks directly."),
+		].join(""),
+	});
 }

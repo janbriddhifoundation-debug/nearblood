@@ -14,11 +14,13 @@ type TSendEmailInput = {
 	preheader?: string;
 	relatedType?: string;
 	relatedId?: string;
+	// Replies go here instead of the configured reply-to (e.g. the visitor who used the contact form)
+	replyTo?: string;
 };
 
 // Sends one branded email over the configured SMTP server and records it in MessageLog.
 // Never throws: email is a side effect of other actions. Returns whether it was sent.
-export async function sendEmail({to, template, subject, heading, bodyHtml, preheader, relatedType, relatedId}: TSendEmailInput, options: {throwOnError?: boolean} = {}): Promise<boolean> {
+export async function sendEmail({to, template, subject, heading, bodyHtml, preheader, relatedType, relatedId, replyTo}: TSendEmailInput, options: {throwOnError?: boolean} = {}): Promise<boolean> {
 	if (!to) return false;
 	// Phone-login accounts have a placeholder address that can't receive mail
 	if (isPlaceholderEmail(to)) return false;
@@ -47,7 +49,7 @@ export async function sendEmail({to, template, subject, heading, bodyHtml, prehe
 		const info = await transporter.sendMail({
 			from: {name: config.fromName, address: config.fromEmail},
 			to,
-			replyTo: config.replyTo || undefined,
+			replyTo: replyTo || config.replyTo || undefined,
 			subject,
 			html,
 			text: htmlToText(html),
