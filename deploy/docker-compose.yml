@@ -9,6 +9,8 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      # India time for dates the server writes (receipts, emails, certificates). The database keeps storing UTC.
+      TZ: Asia/Kolkata
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       S3_ENDPOINT: http://files:9000
       # The session looks up the user's role from this same server

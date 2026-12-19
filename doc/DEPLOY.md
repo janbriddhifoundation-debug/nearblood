@@ -25,7 +25,17 @@ From the project root on a PC with Docker running:
 bash deploy/build-and-ship.sh
 ```
 
-It builds the image (`NEXT_PUBLIC_*` values are baked in at build time), loads it on the server, copies the compose file and scripts, and restarts the app. The database and files are untouched.
+Always use this script; never run the build/load steps by hand. It:
+
+1. type-checks and lints;
+2. builds the image with `NEXT_PUBLIC_APP_URL=https://nearblood.com` hard-coded (`NEXT_PUBLIC_*` values are baked in at build time, and the local `.env` still has the old Vercel address), then scans the build and stops if it finds the old or a local address;
+3. backs up the live database and files (`backups/db_<stamp>_predeploy.dump`, `files_<stamp>_predeploy.tar.gz`) and copies them to this PC (`NearBlood/backups`, last 10 kept);
+4. tags the running image `nearblood-app:previous`, loads the new one and restarts the app;
+5. smoke-tests the public pages and private-file access, and rolls back to `previous` automatically if a check fails.
+
+To undo a deploy by hand: `ssh diagnosio-vps 'cd /srv/nearblood && sudo docker tag nearblood-app:previous nearblood-app:latest && sudo docker compose up -d app'`.
+
+**Time zone:** the server and the app run on India time (`TZ: Asia/Kolkata`), so backups, logs, emails and receipts use IST. The database stores timestamps in UTC (Prisma's default); add 5:30 when reading raw rows, or use `AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata'` in SQL.
 
 If the SSH connection drops during the upload, save the image to a file and `scp` it instead (`docker save nearblood-app:latest | gzip > app.tar.gz`, then on the server `gunzip -c app.tar.gz | sudo docker load` and `sudo docker compose up -d`). Never leave a half-finished `docker load` running: it locks the layers and every later load hangs.
 
