@@ -92,7 +92,7 @@ const AdminDonorsPanel: React.FC<AdminDonorsPanelProps> = ({organisations}) => {
 			),
 		},
 		{title: "Blood", dataIndex: "bloodGroup", width: 80, render: (value: string | null) => (value ? <Tag color="red">{value}</Tag> : "-")},
-		{title: "NGO", key: "organisation", width: 180, ellipsis: true, render: (_, record) => record.organisation?.name ?? "-"},
+		{title: "NGO", key: "organisation", width: 180, ellipsis: true, render: (_, record) => record.organisation?.name ?? (record.status === "PENDING" ? "Waiting list" : "-")},
 		{title: "Area", dataIndex: "locationName", width: 200, ellipsis: true, render: (value: string | null) => value || "-"},
 		{
 			title: "Status",
@@ -135,7 +135,7 @@ const AdminDonorsPanel: React.FC<AdminDonorsPanelProps> = ({organisations}) => {
 					optionFilterProp="label"
 					className="w-[220px]"
 					onChange={(value) => updateFilter("organisationId", value)}
-					options={organisations.map((organisation) => ({value: organisation.id, label: organisation.name ?? organisation.id}))}
+					options={[{value: "none", label: "Waiting list (no NGO yet)"}, ...organisations.map((organisation) => ({value: organisation.id, label: organisation.name ?? organisation.id}))]}
 				/>
 			</div>
 

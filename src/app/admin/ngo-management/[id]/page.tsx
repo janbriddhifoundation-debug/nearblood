@@ -13,6 +13,7 @@ import { useParams } from "next/navigation";
 import ApproveNgoButton from "@/components/ApproveNgoButton";
 import ResendApprovalEmailButton from "@/components/Admin/ResendApprovalEmailButton";
 import DocumentPreview from "@/components/DocumentPreview";
+import {formatNgoType} from "@/data/Ngo";
 
 type NGO = {
   id: string;
@@ -141,7 +142,7 @@ export default function NgoDetailsPage() {
           <div className="grid grid-cols-1 gap-3 p-6 md:grid-cols-2">
             <Info label="Name" value={ngo.name} />
 
-            <Info label="Type" value={ngo.type} />
+            <Info label="Type" value={formatNgoType(ngo.type)} />
 
             <Info label="Reg No" value={ngo.regNo} />
 

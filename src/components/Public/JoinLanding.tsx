@@ -2,7 +2,9 @@ import React from "react";
 import {CheckCircleFilled} from "@ant-design/icons";
 import PageHero from "@/components/Public/PageHero";
 import JoinButton from "@/components/Public/JoinButton";
-import {BenefitGrid, TBenefit} from "@/components/Public/Benefits";
+import {TBenefit} from "@/components/Public/Benefits";
+import CollapsibleBenefitGrid from "@/components/Public/CollapsibleBenefitGrid";
+import StickyJoinBar from "@/components/Public/StickyJoinBar";
 import JsonLd from "@/components/Seo/JsonLd";
 import {faqJsonLd} from "@/data/Seo";
 
@@ -47,7 +49,7 @@ const JoinLanding: React.FC<JoinLandingProps> = ({target, eyebrow, title, descri
 					<div className="text-sm font-semibold uppercase tracking-wider text-brand mb-2">Benefits</div>
 					<h2 className="text-3xl md:text-4xl font-bold tracking-tight text-ink">{benefitsTitle}</h2>
 				</div>
-				<BenefitGrid benefits={benefits} />
+				<CollapsibleBenefitGrid benefits={benefits} />
 			</div>
 		</section>
 
@@ -97,6 +99,8 @@ const JoinLanding: React.FC<JoinLandingProps> = ({target, eyebrow, title, descri
 				</div>
 			</div>
 		</section>
+
+		<StickyJoinBar target={target} label={cta} />
 	</>
 );
 

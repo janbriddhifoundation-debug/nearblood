@@ -11,6 +11,8 @@ import {useJoinCta} from "@/hooks/useJoinAs";
 const StickyRequestButton = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 	const pathname = usePathname();
 	const isHome = pathname === "/";
+	// The donor and NGO landing pages have their own sticky "Register" bar
+	const isJoinLanding = pathname === "/for-donors" || pathname === "/for-ngos";
 	const hidden = useJoinCta()("user").hidden;
 	const [scrolled, setScrolled] = useState(false);
 
@@ -22,7 +24,7 @@ const StickyRequestButton = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 		return () => window.removeEventListener("scroll", onScroll);
 	}, [isHome]);
 
-	if (!requestsEnabled || hidden || (isHome && !scrolled)) return null;
+	if (!requestsEnabled || hidden || isJoinLanding || (isHome && !scrolled)) return null;
 
 	return (
 		<>

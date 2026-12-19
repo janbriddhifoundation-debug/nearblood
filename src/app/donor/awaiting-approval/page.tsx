@@ -44,6 +44,8 @@ const Page = () => {
 	}
 
 	const isRejected = donor?.status === "REJECTED";
+	// Signed up where no NGO works yet
+	const isWaitingList = !isRejected && !!donor && !donor.Organisation;
 	const ngoName = donor?.Organisation?.name ?? "your NGO";
 
 	return (
@@ -58,7 +60,7 @@ const Page = () => {
 				</div>
 
 				<Tag color={isRejected ? "red" : "gold"} className="!mb-3">
-					{isRejected ? "Not Approved" : "Waiting for Approval"}
+					{isRejected ? "Not Approved" : isWaitingList ? "On the Waiting List" : "Waiting for Approval"}
 				</Tag>
 
 				<h1 className="text-2xl font-bold text-gray-900 mb-2">{isRejected ? "Application Not Approved" : "Thanks for Signing Up to Donate!"}</h1>
@@ -66,7 +68,9 @@ const Page = () => {
 				<p className="text-gray-600 mb-6">
 					{isRejected
 						? `${ngoName} could not approve your donor application. You can apply again through another NGO near you.`
-						: `Your details have been sent to ${ngoName}. They will verify them and may call you. Once approved, your donor dashboard will open here.`}
+						: isWaitingList
+							? "No verified NGO works in your area yet. As soon as one joins NearBlood, we'll send them your details and let you know. Once they approve you, your donor dashboard will open here."
+							: `Your details have been sent to ${ngoName}. They will verify them and may call you. Once approved, your donor dashboard will open here.`}
 				</p>
 
 				<div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">

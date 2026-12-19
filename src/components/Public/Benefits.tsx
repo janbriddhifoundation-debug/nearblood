@@ -16,15 +16,16 @@ import {
 	TrophyOutlined,
 } from "@ant-design/icons";
 
-export type TBenefit = {icon: React.ReactNode; title: string; text: string};
+// soon: not live yet; pages pass it through only while the feature is off, and the card shows an "Opening soon" tag
+export type TBenefit = {icon: React.ReactNode; title: string; text: string; soon?: boolean};
 
 // Shared by the public landing pages (/for-ngos, /for-donors) and the registration screens
 export const NGO_BENEFITS: TBenefit[] = [
 	{icon: <BankOutlined />, title: "Get Funded for the Work You Do", text: "When your NGO fulfils a blood request, the family is invited to send your NGO a thank-you donation. We pay it out to your bank account."},
-	{icon: <EnvironmentOutlined />, title: "Requests from Your Area", text: "Blood requests from hospitals in the locations you serve come straight to your dashboard."},
 	{icon: <TeamOutlined />, title: "Your Donor List, Organised", text: "Add donors, see who is eligible by blood group and last donation, and approve donors who sign up under you."},
 	{icon: <SafetyCertificateOutlined />, title: "Certificates with Your Logo", text: "Every verified donation gets a QR certificate showing your logo next to NearBlood's."},
 	{icon: <CalendarOutlined />, title: "Camps with RSVP", text: "Publish blood donation camps. Nearby donors see them on the home page and can RSVP."},
+	{icon: <EnvironmentOutlined />, title: "Requests from Your Area", text: "Blood requests from hospitals in the locations you serve come straight to your dashboard.", soon: true},
 	{icon: <GlobalOutlined />, title: "A Public Profile", text: "A verified profile page and a place on the NGO leaderboard help people find and trust you."},
 	{icon: <BellOutlined />, title: "Alerts That Keep You Moving", text: "In-app, email and WhatsApp alerts for new requests, proofs and donor sign-ups."},
 	{icon: <LineChartOutlined />, title: "Reports", text: "See requests served, units collected and donor activity, ready for your annual report."},
@@ -42,13 +43,17 @@ export const DONOR_BENEFITS: TBenefit[] = [
 ];
 
 // Large card grid for landing pages
-export const BenefitGrid = ({benefits}: {benefits: TBenefit[]}) => (
+// mobileLimit: on phones only the first few cards show (see CollapsibleBenefitGrid)
+export const BenefitGrid = ({benefits, mobileLimit}: {benefits: TBenefit[]; mobileLimit?: number}) => (
 	<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-		{benefits.map((benefit) => (
-			<div key={benefit.title} className="flex gap-4 sm:block rounded-2xl bg-white border border-gray-100 p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+		{benefits.map((benefit, index) => (
+			<div key={benefit.title} className={`${mobileLimit !== undefined && index >= mobileLimit ? "hidden" : "flex"} gap-4 sm:block rounded-2xl bg-white border border-gray-100 p-5 sm:p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all`}>
 				<div className="h-11 w-11 shrink-0 rounded-full bg-brand-soft flex items-center justify-center text-lg !text-brand sm:mb-4">{benefit.icon}</div>
 				<div>
-					<h3 className="text-base font-semibold text-ink">{benefit.title}</h3>
+					<h3 className="text-base font-semibold text-ink">
+						{benefit.title}
+						{benefit.soon && <span className="ml-2 align-middle whitespace-nowrap rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[11px] font-semibold">Opening soon</span>}
+					</h3>
 					<p className="mt-1 sm:mt-2 text-sm text-gray-600 leading-relaxed">{benefit.text}</p>
 				</div>
 			</div>

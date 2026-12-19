@@ -7,13 +7,14 @@ export const ngoRegSchema = Yup.object({
 	estDate: Yup.date().nullable().required("Pick the date your organisation started"),
 	address: Yup.string().required("Enter address"),
 	website: Yup.string().nullable(),
-	regCertFilename: Yup.string().required("Registration certificate is required"),
+	// Documents can follow after submitting (awaiting-approval page); approval needs both
+	regCertFilename: Yup.string().nullable(),
 	regionCovered: Yup.array().min(1, "Add at least one location you serve").required("Add at least one location you serve"),
 	contactName: Yup.string().required("Enter contact name"),
 	designation: Yup.string().required("Enter their role, e.g. Secretary"),
 	email: Yup.string().email("Enter valid email").required("Enter email"),
 	phone: Yup.string().required("Enter phone number"),
-	govtIdFilename: Yup.string().required("A valid Govt. ID is required"),
+	govtIdFilename: Yup.string().nullable(),
 	termsAccepted: Yup.boolean().oneOf([true], "Please accept the NGO partner terms"),
 	// Optional consent for WhatsApp updates to the contact number
 	whatsappOptIn: Yup.boolean(),

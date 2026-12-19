@@ -6,6 +6,7 @@ import {Button, Empty, Input, Radio, Spin, Tag, message} from "antd";
 import {CopyOutlined, EnvironmentOutlined, SearchOutlined, TeamOutlined, WhatsAppOutlined} from "@ant-design/icons";
 import Show from "@/components/Show";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import {formatNgoType} from "@/data/Ngo";
 
 export interface NearbyNgoRecord {
 	id: string;
@@ -24,6 +25,8 @@ interface NgoPickerProps {
 	area?: string;
 	value?: string;
 	onChange: (organisationId: string) => void;
+	// Tells the form whether any NGO covers the donor's area (false = the waiting list is offered)
+	onNearbyChange?: (hasNearby: boolean) => void;
 }
 
 // Shown when no NGO covers the donor's area: lets them invite an NGO they know
@@ -47,8 +50,9 @@ function InviteNgoMessage({city}: {city?: string | null}) {
 			</div>
 			<div className="font-semibold text-gray-900 text-lg">No NGO is working in your area yet</div>
 			<p className="text-gray-600 mt-2 max-w-md mx-auto">
-				Know a blood donation NGO, club or organisation{city ? ` in ${city}` : " near you"}? Ask them to sign up on NearBlood, then come back and pick them. You can also search for an NGO by name above.
+				You can still register: join the waiting list below and we&apos;ll connect you as soon as a verified NGO{city ? ` in ${city}` : " near you"} joins NearBlood.
 			</p>
+			<p className="text-gray-600 mt-2 max-w-md mx-auto text-sm">Know a blood donation NGO, club or organisation nearby? Invite them to speed it up.</p>
 			<div className="flex flex-col sm:flex-row justify-center gap-3 mt-5">
 				<a href={`https://wa.me/?text=${encodeURIComponent(inviteText)}`} target="_blank" rel="noopener noreferrer">
 					<Button type="primary" icon={<WhatsAppOutlined />} className="w-full">
@@ -64,7 +68,7 @@ function InviteNgoMessage({city}: {city?: string | null}) {
 }
 
 // Lists approved NGOs near the donor (within 25 km or in their city), with a name search across all approved NGOs
-const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, value, onChange}) => {
+const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, value, onChange, onNearbyChange}) => {
 	const [ngos, setNgos] = useState<NearbyNgoRecord[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [searchInput, setSearchInput] = useState("");
@@ -79,12 +83,14 @@ const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, v
 			const {data} = await axios.get("/api/v1/donor/nearby-ngos", {params: {lat: latitude, lon: longitude, city: city || undefined, area: area || undefined, search: search || undefined}});
 			setNgos(data?.data ?? []);
 			setRadiusKm(data?.radiusKm ?? null);
+			// Only the area list decides this; a name search with no match doesn't
+			if (!search) onNearbyChange?.((data?.data ?? []).length > 0);
 		} catch (error) {
 			message.error(getErrorMessage(error));
 		} finally {
 			setLoading(false);
 		}
-	}, [latitude, longitude, city, area, search]);
+	}, [latitude, longitude, city, area, search, onNearbyChange]);
 
 	useEffect(() => {
 		void fetchNgos();
@@ -126,7 +132,7 @@ const NgoPicker: React.FC<NgoPickerProps> = ({latitude, longitude, city, area, v
 									<div className="flex flex-wrap items-center gap-2">
 										<span className="font-semibold text-gray-900">{ngo.name}</span>
 										<Show IF={!!ngo.type}>
-											<Tag>{ngo.type}</Tag>
+											<Tag>{formatNgoType(ngo.type)}</Tag>
 										</Show>
 									</div>
 									<Show IF={!!ngo.address}>

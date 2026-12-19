@@ -1,12 +1,97 @@
 "use client";
 
-import React from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import Image from "next/image";
 import Link from "next/link";
+import axios from "axios";
 import {signOut} from "next-auth/react";
-import {Button, Card, Tag} from "antd";
-import {ClockCircleOutlined, CustomerServiceOutlined, HomeOutlined, LogoutOutlined, MailOutlined, SafetyCertificateOutlined} from "@ant-design/icons";
+import {Alert, Button, Card, Tag, Upload, UploadProps, message} from "antd";
+import {ClockCircleOutlined, CustomerServiceOutlined, HomeOutlined, LogoutOutlined, MailOutlined, SafetyCertificateOutlined, UploadOutlined} from "@ant-design/icons";
 import {BRAND_ASSETS} from "@/data/Brand";
+import {UPLOAD_RULES, uploadHint} from "@/data/Uploads";
+import {checkUploadFile} from "@/utils/checkUploadFile";
+import {getErrorMessage} from "@/utils/getErrorMessage";
+import {showValidationErrors} from "@/utils/showValidationErrors";
+
+type TDocument = "regCert" | "govtId";
+const DOCUMENTS: {key: TDocument; label: string; hint: string; uploadType: string}[] = [
+	{key: "regCert", label: "Registration certificate", hint: "Of your NGO, trust, society or club", uploadType: "TEMP_NGO_REG_CERTIFICATE"},
+	{key: "govtId", label: "Contact person's government ID", hint: "Aadhaar, PAN, Voter ID, Passport or Driving Licence", uploadType: "TEMP_NGO_CONTACT_ID_PROOF"},
+];
+
+// Documents left out at sign-up: upload each one here; approval needs both
+function MissingDocuments() {
+	const [missing, setMissing] = useState<Record<TDocument, boolean> | null>(null);
+
+	const fetchStatus = useCallback(async () => {
+		try {
+			const {data} = await axios.get("/api/v1/ngo/registration");
+			setMissing(data?.missing ?? null);
+		} catch (error) {
+			message.error(getErrorMessage(error));
+		}
+	}, []);
+
+	useEffect(() => {
+		void fetchStatus();
+	}, [fetchStatus]);
+
+	const uploadProps = (document: (typeof DOCUMENTS)[number]): UploadProps => ({
+		name: "file",
+		multiple: false,
+		maxCount: 1,
+		showUploadList: false,
+		accept: UPLOAD_RULES.document.accept,
+		beforeUpload: checkUploadFile("document"),
+		action: "/api/v1/upload-file",
+		data: {type: document.uploadType},
+		async onChange(info) {
+			if (info.file.status === "error") {
+				message.error(info.file.response?.error ?? `${info.file.name} could not be uploaded. Please try again.`);
+				return;
+			}
+			if (info.file.status !== "done" || !info.file.response?.filekey) return;
+			try {
+				await axios.patch("/api/v1/ngo/registration", {document: document.key, filekey: info.file.response.filekey});
+				message.success(`${document.label} uploaded`);
+				await fetchStatus();
+			} catch (error) {
+				showValidationErrors(error);
+			}
+		},
+	});
+
+	const stillMissing = DOCUMENTS.filter((document) => missing?.[document.key]);
+	if (!stillMissing.length) return null;
+
+	return (
+		<Alert
+			type="warning"
+			showIcon
+			className="!mb-6"
+			message="Upload your documents so we can approve you"
+			description={
+				<div className="mt-2 space-y-3">
+					{stillMissing.map((document) => (
+						<div key={document.key} className="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+							<div>
+								<div className="font-semibold text-gray-900">{document.label}</div>
+								<div className="text-xs text-gray-500">
+									{document.hint}. {uploadHint("document")}.
+								</div>
+							</div>
+							<Upload {...uploadProps(document)}>
+								<Button type="primary" icon={<UploadOutlined />}>
+									Upload
+								</Button>
+							</Upload>
+						</div>
+					))}
+				</div>
+			}
+		/>
+	);
+}
 
 const NEXT_STEPS = [
 	{icon: <SafetyCertificateOutlined />, title: "We Check Your Documents", text: "Our team verifies your registration documents and contact person."},
@@ -31,6 +116,8 @@ const Page = () => (
 				<h1 className="text-2xl font-bold text-gray-900 mb-2">Your NGO Is Awaiting Approval</h1>
 				<p className="text-gray-600 mb-6">Thank you for registering your organisation with NearBlood. We review every NGO before it goes live so patients and donors can trust the platform.</p>
 			</div>
+
+			<MissingDocuments />
 
 			<ul className="space-y-3 mb-6">
 				{NEXT_STEPS.map((step) => (

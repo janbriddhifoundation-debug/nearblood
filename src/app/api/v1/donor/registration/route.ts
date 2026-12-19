@@ -4,7 +4,7 @@ import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {isPersonalRole} from "@/utils/roleRoutes";
 import {donorSelfRegistrationSchema} from "@/validationSchema/donorSchema";
-import {notifyOrganisation} from "@/services/notificationService";
+import {notifyAdmins, notifyOrganisation} from "@/services/notificationService";
 import {runInBackground} from "@/services/messaging/background";
 import {waDonorSignupNgo} from "@/services/messaging/whatsappMessages";
 
@@ -42,7 +42,8 @@ export async function GET() {
 	}
 }
 
-// Self sign-up: creates a PENDING donor under the chosen NGO (or re-applies after a rejection)
+// Self sign-up: creates a PENDING donor under the chosen NGO (or re-applies after a rejection).
+// Without an NGO (none covers their area yet) the donor joins the waiting list; matchWaitingDonors() assigns them later.
 export async function POST(req: NextRequest) {
 	try {
 		const {error, response, user} = await getActiveUser();
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
 			prisma.donor.findUnique({where: {userId: user.id}, select: {id: true, status: true}}),
 			prisma.donor.findFirst({where: {email: {equals: user.email, mode: "insensitive"}, userId: null}, select: {id: true}}),
 			prisma.donor.findFirst({where: {phone: details.phone, NOT: {userId: user.id}}, select: {Organisation: {select: {name: true}}}}),
-			prisma.organisation.findFirst({where: {id: organisationId, approvedAt: {not: null}}, select: {id: true}}),
+			organisationId ? prisma.organisation.findFirst({where: {id: organisationId, approvedAt: {not: null}}, select: {id: true}}) : null,
 		]);
 
 		if (ownDonor && ownDonor.status !== "REJECTED") {
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json({error: `This phone number is already registered${ngoName ? ` with ${ngoName}` : ""}. Please contact them or use another number.`}, {status: 409});
 		}
 
-		if (!organisation) {
+		if (organisationId && !organisation) {
 			return NextResponse.json({error: "Selected NGO is not available"}, {status: 400});
 		}
 
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
 			dob: new Date(dob),
 			latitude,
 			longitude,
-			organisationId,
+			organisationId: organisationId || null,
 			status: "PENDING" as const,
 		};
 
@@ -111,6 +112,16 @@ export async function POST(req: NextRequest) {
 
 			return savedDonor;
 		});
+
+		if (!organisationId) {
+			await notifyAdmins({
+				type: "DONOR_WAITING",
+				title: "Donor on the waiting list",
+				message: `${details.name} (${details.bloodGroup}) in ${details.locationName} signed up, but no NGO covers their area yet.`,
+				link: "/admin/donor-donation-oversight",
+			});
+			return NextResponse.json({success: true, donor: {id: donor.id, status: donor.status}}, {status: 201});
+		}
 
 		runInBackground(() => waDonorSignupNgo(donor.id));
 

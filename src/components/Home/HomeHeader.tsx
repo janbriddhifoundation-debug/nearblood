@@ -3,7 +3,7 @@
 import React, {useEffect, useState} from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {Button, Drawer, Grid, message} from "antd";
+import {Button, Drawer, message} from "antd";
 import {HeartFilled, MenuOutlined} from "@ant-design/icons";
 import AuthButtons from "@/components/AuthButtons";
 import LocationButton from "@/components/Home/LocationButton";
@@ -34,9 +34,8 @@ const HomeHeader = ({requestsEnabled = false}: {requestsEnabled?: boolean}) => {
 		}
 		joinAs("user");
 	};
-	// AuthButtons holds the "choose your role" pop-up, so it must be mounted exactly once
-	const screens = Grid.useBreakpoint();
-	const isMobile = screens.sm === false;
+	// AuthButtons holds the "choose your role" pop-up, so it must be mounted exactly once: always in the header,
+	// so phones also see "Sign In" (or their avatar) without opening the menu
 	// The drawer portal only exists in the browser; mounting it after hydration avoids a server/client mismatch
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
@@ -45,7 +44,7 @@ const HomeHeader = ({requestsEnabled = false}: {requestsEnabled?: boolean}) => {
 		<header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-100">
 			<div className="max-w-7xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
 				<Link href="/" aria-label="NearBlood Home" className="flex-none">
-					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[140px] sm:w-[160px] h-auto" priority />
+					<Image src={BRAND_ASSETS.logo} alt="NearBlood" width={411} height={100} className="w-[120px] sm:w-[160px] h-auto" priority />
 				</Link>
 
 				<nav className="hidden xl:flex items-center gap-6" aria-label="Main">
@@ -61,9 +60,9 @@ const HomeHeader = ({requestsEnabled = false}: {requestsEnabled?: boolean}) => {
 					))}
 				</nav>
 
-				<div className="flex items-center gap-2">
+				<div className="flex items-center gap-1.5 sm:gap-2">
 					<LocationButton compact />
-					{!isMobile && <AuthButtons />}
+					<AuthButtons />
 					<Button type="text" className="xl:!hidden" icon={<MenuOutlined className="text-lg" />} onClick={() => setMenuOpen(true)} aria-label="Open Menu" />
 				</div>
 			</div>
@@ -82,11 +81,6 @@ const HomeHeader = ({requestsEnabled = false}: {requestsEnabled?: boolean}) => {
 							</a>
 						))}
 					</nav>
-					{isMobile && (
-						<div className="mt-6 pt-6 border-t border-gray-100">
-							<AuthButtons variant="stacked" />
-						</div>
-					)}
 				</Drawer>
 			)}
 		</header>

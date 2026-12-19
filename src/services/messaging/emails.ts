@@ -227,9 +227,30 @@ export async function emailNgoRegistrationReminder(userId: string) {
 		relatedId: userId,
 		bodyHtml: [
 			emailParagraph(`Hello ${escapeHtml(user.name ?? "")},`),
-			emailParagraph("You signed up on NearBlood to register an organisation, but the NGO registration form hasn't been submitted yet. It takes about 5 minutes; keep your registration certificate and the contact person's ID ready."),
+			emailParagraph("You signed up on NearBlood to register an organisation, but the NGO registration form hasn't been submitted yet. It takes about 5 minutes, and you can upload the documents later if they aren't handy."),
 			emailButton("Finish NGO registration", appUrl("/ngo/registration")),
 			emailParagraph("Signed up for yourself rather than for an organisation? Open the same page and choose <strong>Sign Up as a Donor or Requester Instead</strong>."),
+		].join(""),
+	});
+}
+
+// Picked "Become a donor" at sign-up but never submitted the donor form (daily cron, see api/cron/daily)
+export async function emailDonorRegistrationReminder(userId: string) {
+	const user = await prisma.user.findUnique({where: {id: userId}, select: {email: true, name: true}});
+	if (!user) return false;
+	return sendEmail({
+		to: user.email,
+		template: "donor_registration_reminder",
+		subject: "Finish your donor sign-up on NearBlood",
+		heading: "You're one step away from becoming a donor",
+		preheader: "It takes 2 minutes. We only contact you when someone near you needs your blood group.",
+		relatedType: "User",
+		relatedId: userId,
+		bodyHtml: [
+			emailParagraph(`Hello ${escapeHtml(user.name ?? "")},`),
+			emailParagraph("You signed up on NearBlood to donate blood, but your donor details haven't been submitted yet. It takes about 2 minutes: your blood group, phone number and area."),
+			emailParagraph("If no NGO works in your area yet, you can still finish: you'll join the waiting list and we'll connect you as soon as one joins."),
+			emailButton("Finish donor sign-up", appUrl("/donor/registration")),
 		].join(""),
 	});
 }

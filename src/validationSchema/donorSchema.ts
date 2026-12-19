@@ -28,7 +28,8 @@ export const donorSelfRegistrationSchema = z.object({
 	bloodGroup: z.enum(BLOOD_GROUPS as [string, ...string[]], {errorMap: () => ({message: "Blood group is required"})}),
 	address: z.string().trim().min(10, "Address must be at least 10 characters"),
 	photo: z.string().optional(),
-	organisationId: z.string().min(1, "Please select an NGO"),
+	// Empty when no NGO covers the donor's area yet: they join the waiting list and are matched when one joins
+	organisationId: z.string().optional().default(""),
 	whatsappOptIn: z.boolean().optional(),
 	...location,
 });

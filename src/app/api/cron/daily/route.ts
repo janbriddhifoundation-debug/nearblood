@@ -4,12 +4,13 @@ import {prisma} from "../../../../../prisma/prisma";
 import {notifyUsers} from "@/services/notificationService";
 import {waCampReminder, waProofReminder} from "@/services/messaging/whatsappMessages";
 import {safeEqual} from "@/utils/encryption";
-import {emailNgoRegistrationReminder} from "@/services/messaging/emails";
+import {emailDonorRegistrationReminder, emailNgoRegistrationReminder} from "@/services/messaging/emails";
 
 // Proof reminders stop after this many per request
 const MAX_PROOF_REMINDERS = 3;
-// Unfinished NGO sign-ups get a reminder this many days after signing up (one each, then they stop)
+// Unfinished NGO and donor sign-ups get a reminder this many days after signing up (one each, then they stop)
 const NGO_REMINDER_DAYS = [1, 7];
+const DONOR_REMINDER_DAYS = [1, 7];
 
 // Daily reminders. Called once a day by the server's cron (see doc/DEPLOY.md) with "Authorization: Bearer <CRON_SECRET>".
 // Safe to call more than once a day: every reminder is de-duplicated through the Notification table.
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
 		return NextResponse.json({error: "Unauthorized"}, {status: 401});
 	}
 
-	const result = {proofReminders: 0, campReminders: 0, ngoRegistrationReminders: 0};
+	const result = {proofReminders: 0, campReminders: 0, ngoRegistrationReminders: 0, donorRegistrationReminders: 0};
 
 	try {
 		// 1. Donors were assigned and the donation date has passed, but no proof yet
@@ -74,6 +75,25 @@ export async function GET(req: NextRequest) {
 
 			await emailNgoRegistrationReminder(user.id);
 			result.ngoRegistrationReminders++;
+		}
+
+		// 4. Picked "Become a donor" at sign-up but never submitted the donor form
+		const unfinishedDonors = await prisma.user.findMany({
+			where: {role: "donor", OR: [{status: null}, {status: {not: "suspended"}}], Donor: {is: null}, createdAt: {lte: dayjs().subtract(DONOR_REMINDER_DAYS[0], "day").toDate(), gte: dayjs().subtract(30, "day").toDate()}},
+			select: {id: true, createdAt: true},
+		});
+
+		for (const user of unfinishedDonors) {
+			const [sent, recent] = await Promise.all([
+				prisma.messageLog.count({where: {template: "donor_registration_reminder", relatedType: "User", relatedId: user.id}}),
+				// At least 6 days between reminders, also for people who signed up before reminders existed
+				prisma.messageLog.count({where: {template: "donor_registration_reminder", relatedType: "User", relatedId: user.id, createdAt: {gte: dayjs().subtract(6, "day").toDate()}}}),
+			]);
+			const dueDay = DONOR_REMINDER_DAYS[sent];
+			if (dueDay === undefined || recent > 0 || dayjs().diff(user.createdAt, "day") < dueDay) continue;
+
+			await emailDonorRegistrationReminder(user.id);
+			result.donorRegistrationReminders++;
 		}
 
 		return NextResponse.json({success: true, ...result}, {status: 200});

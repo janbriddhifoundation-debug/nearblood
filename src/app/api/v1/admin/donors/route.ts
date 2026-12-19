@@ -43,7 +43,10 @@ export async function GET(req: NextRequest) {
 			where.bloodGroup = bloodGroup;
 		}
 
-		if (organisationId) {
+		if (organisationId === "none") {
+			// Waiting list: signed up where no NGO works yet
+			where.organisationId = null;
+		} else if (organisationId) {
 			where.organisationId = organisationId;
 		}
 

@@ -12,6 +12,7 @@ import {BLOOD_GROUPS} from "@/data/Others";
 import {getPublicNgo} from "@/services/publicNgoService";
 import JsonLd from "@/components/Seo/JsonLd";
 import {absoluteUrl, breadcrumbJsonLd, SITE_URL} from "@/data/Seo";
+import {formatNgoType} from "@/data/Ngo";
 
 export const dynamic = "force-dynamic";
 
@@ -46,12 +47,14 @@ export default async function NgoProfilePage({params}: PageProps) {
 	const ngo = await loadNgo(id);
 	if (!ngo) notFound();
 
+	// Zeros read as "inactive", so only numbers above zero are shown; a new NGO gets a "New partner" badge instead
 	const stats = [
 		{label: "Active Donors", value: ngo.stats.activeDonors},
 		{label: "Requests Served", value: ngo.stats.requestsServed},
 		{label: "Certified Donations", value: ngo.stats.donations},
 		{label: "Camps Held", value: ngo.stats.campsHeld},
-	];
+	].filter((stat) => stat.value > 0);
+	const hasDonorChart = Object.values(ngo.bloodGroups).some((count) => count > 0);
 	const maxBloodGroup = Math.max(1, ...Object.values(ngo.bloodGroups));
 	const websiteUrl = ngo.website ? (ngo.website.startsWith("http") ? ngo.website : `https://${ngo.website}`) : null;
 
@@ -96,7 +99,8 @@ export default async function NgoProfilePage({params}: PageProps) {
 								<span className="inline-flex items-center gap-1.5 text-green-700 font-medium">
 									<CheckCircleFilled /> Verified by NearBlood
 								</span>
-								{ngo.type && <span>{ngo.type}</span>}
+								{stats.length === 0 && <span className="rounded-full bg-brand-soft text-brand px-2.5 py-0.5 text-xs font-semibold">New partner</span>}
+								{ngo.type && <span>{formatNgoType(ngo.type)}</span>}
 								{ngo.established && <span>Est. {ngo.established}</span>}
 								{ngo.memberSince && <span>On NearBlood since {dayjs(ngo.memberSince).format("MMM YYYY")}</span>}
 							</div>
@@ -122,9 +126,9 @@ export default async function NgoProfilePage({params}: PageProps) {
 				</div>
 			</section>
 
-			{/* Numbers */}
-			<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-				<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+			{/* Numbers (only the ones above zero) */}
+			<section className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 ${stats.length ? "" : "hidden"}`}>
+				<div className={`grid grid-cols-2 gap-4 ${stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : ""}`}>
 					{stats.map((stat) => (
 						<div key={stat.label} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
 							<div className="text-3xl font-bold font-display text-ink">{stat.value}</div>
@@ -135,9 +139,9 @@ export default async function NgoProfilePage({params}: PageProps) {
 			</section>
 
 			{/* Areas + donors by blood group */}
-			<section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+			<section className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 ${stats.length ? "" : "pt-10"}`}>
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-					<div className="lg:col-span-2 rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-6">
+					<div className={`${hasDonorChart ? "lg:col-span-2" : "lg:col-span-3"} rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-6`}>
 						<h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
 							<EnvironmentOutlined className="!text-brand" /> Areas covered
 						</h2>
@@ -157,9 +161,10 @@ export default async function NgoProfilePage({params}: PageProps) {
 								<AreasMap points={ngo.mapPoints} />
 							</div>
 						)}
+						{!hasDonorChart && ngo.address && <p className="mt-5 pt-4 border-t border-gray-100 text-sm text-gray-500">{ngo.address}</p>}
 					</div>
 
-					<div className="rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-6">
+					<div className={`${hasDonorChart ? "" : "hidden"} rounded-2xl border border-gray-100 bg-white shadow-sm p-5 sm:p-6`}>
 						<h2 className="text-lg font-semibold text-ink mb-4">Donors by Blood Group</h2>
 						<ul className="space-y-2.5">
 							{BLOOD_GROUPS.map((group) => {

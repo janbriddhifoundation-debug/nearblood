@@ -60,6 +60,8 @@ const DonorRegistrationView = () => {
 	const [onboarding, setOnboarding] = useState<TOnboardingState>({donor: null, claimable: null});
 	const [invitedNgo, setInvitedNgo] = useState<TInvitedNgo | null>(null);
 	const [choosingOtherNgo, setChoosingOtherNgo] = useState(false);
+	// False once the picker finds no NGO covering the donor's area: they can join the waiting list
+	const [hasNearbyNgo, setHasNearbyNgo] = useState(true);
 
 	const formik = useFormik<TFormValues>({
 		initialValues: {
@@ -82,7 +84,7 @@ const DonorRegistrationView = () => {
 			try {
 				await axios.post("/api/v1/donor/registration", values);
 				forgetJoinNgo();
-				message.success("Registration submitted to the NGO");
+				message.success(values.organisationId ? "Registration submitted to the NGO" : "You're on the waiting list");
 				// Custom event so ad optimisation on CompleteRegistration stays NGO-only
 				await trackPixel("DonorRegistration", {content_name: "donor"}, {custom: true});
 				// Full reload so the session picks up the new donor profile
@@ -360,6 +362,7 @@ const DonorRegistrationView = () => {
 											area={formik.values.locationName}
 											value={formik.values.organisationId}
 											onChange={(id) => formik.setFieldValue("organisationId", id)}
+											onNearbyChange={setHasNearbyNgo}
 										/>
 									</Show>
 									{getError("organisationId")}
@@ -368,8 +371,8 @@ const DonorRegistrationView = () => {
 										<Button size="large" icon={<ArrowLeftOutlined />} onClick={() => setStep(0)}>
 											Back
 										</Button>
-										<Button type="primary" size="large" htmlType="submit" loading={formik.isSubmitting} disabled={!formik.values.organisationId}>
-											Submit to NGO
+										<Button type="primary" size="large" htmlType="submit" loading={formik.isSubmitting} disabled={!formik.values.organisationId && hasNearbyNgo}>
+											{formik.values.organisationId ? "Submit to NGO" : "Join the Waiting List"}
 										</Button>
 									</div>
 								</Show>

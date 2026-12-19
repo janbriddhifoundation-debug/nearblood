@@ -7,6 +7,7 @@ import {Empty, Input, Select} from "antd";
 import {CalendarOutlined, EnvironmentOutlined, SearchOutlined, TeamOutlined} from "@ant-design/icons";
 import NgoLogo from "@/components/Home/NgoLogo";
 import type {TPublicNgo} from "@/services/publicNgoService";
+import {formatNgoType} from "@/data/Ngo";
 
 // Searchable list of verified NGOs, filterable by area
 const NgoDirectory = ({ngos}: {ngos: TPublicNgo[]}) => {
@@ -41,7 +42,7 @@ const NgoDirectory = ({ngos}: {ngos: TPublicNgo[]}) => {
 									<NgoLogo name={ngo.name} logoUrl={ngo.logoUrl} size={56} />
 									<div className="min-w-0 flex-1">
 										<h2 className="text-lg font-semibold text-ink group-hover:text-brand transition-colors truncate">{ngo.name}</h2>
-										{ngo.type && <div className="text-sm text-gray-500">{ngo.type}</div>}
+										{ngo.type && <div className="text-sm text-gray-500">{formatNgoType(ngo.type)}</div>}
 									</div>
 								</div>
 								<div className="mt-4 flex items-start gap-2 text-sm text-gray-600">
@@ -49,9 +50,13 @@ const NgoDirectory = ({ngos}: {ngos: TPublicNgo[]}) => {
 									<span className="line-clamp-2">{ngo.areas.length ? ngo.areas.join(", ") : "Area not listed"}</span>
 								</div>
 								<div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-500">
-									<span className="flex items-center gap-1.5">
-										<TeamOutlined /> {ngo.activeDonors} donors
-									</span>
+									{ngo.activeDonors > 0 ? (
+										<span className="flex items-center gap-1.5">
+											<TeamOutlined /> {ngo.activeDonors} {ngo.activeDonors === 1 ? "donor" : "donors"}
+										</span>
+									) : (
+										ngo.camps === 0 && <span className="rounded-full bg-brand-soft text-brand px-2.5 py-0.5 text-xs font-semibold">New partner</span>
+									)}
 									{ngo.camps > 0 && (
 										<span className="flex items-center gap-1.5">
 											<CalendarOutlined /> {ngo.camps} camps

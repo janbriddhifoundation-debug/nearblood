@@ -276,7 +276,7 @@ const Page: React.FC = () => {
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
 										label="Registration Certificate"
-										extra={`Registration certificate of your NGO, trust, society or club. ${uploadHint("document")}.`}
+										extra={`Registration certificate of your NGO, trust, society or club. ${uploadHint("document")}. Not handy? Submit now and upload it later; we need it before approval.`}
 										help={getError("regCertFilename") ? (formik.errors.regCertFilename as string) : undefined}
 										validateStatus={getError("regCertFilename") ? "error" : undefined}>
 										<Upload {...regCertificateUploadProps} className="!w-full">
@@ -344,7 +344,7 @@ const Page: React.FC = () => {
 								<Col xs={24} md={12} lg={12}>
 									<Form.Item
 										label="Contact Person's Government ID"
-										extra={`Aadhaar, PAN, Voter ID, Passport or Driving Licence. ${uploadHint("document")}.`}
+										extra={`Aadhaar, PAN, Voter ID, Passport or Driving Licence. ${uploadHint("document")}. You can also upload it after submitting.`}
 										help={getError("govtIdFilename") ? (formik.errors.govtIdFilename as string) : undefined}
 										validateStatus={getError("govtIdFilename") ? "error" : undefined}>
 										<Upload {...govtIdUploadProps}>
