@@ -64,7 +64,7 @@ done
 code=$(curl -s -o /dev/null -w '%{http_code}' "$APP_URL/api/s3/ngo-reg-certificate/smoke-test.pdf")
 [ "$code" = 401 ] || rollback "private file check returned $code instead of 401"
 curl -s "$APP_URL/" | grep -qE "floating-blood-bank|localhost:3002" && rollback "home page links to a wrong address"
-ssh "$HOST" 'sudo docker exec nearblood-app node -e "console.log(Intl.DateTimeFormat().resolvedOptions().timeZone)"' | grep -q Asia/Kolkata || echo "Warning: the app is not on India time"
+ssh "$HOST" 'sudo docker exec nearblood-app node -e "console.log(Intl.DateTimeFormat().resolvedOptions().timeZone)"' | grep -qE "Asia/(Kolkata|Calcutta)" || echo "Warning: the app is not on India time"
 ssh "$HOST" 'sudo docker image prune -f >/dev/null'
 echo
 echo "Deployed and checked. Backup from just before: $stamp (server: /srv/nearblood/backups, PC: $LOCAL_BACKUPS)."
