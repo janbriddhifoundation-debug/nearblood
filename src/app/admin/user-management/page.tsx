@@ -37,9 +37,10 @@ const ROLE_LABELS: Record<string, {label: string; color: string}> = {
 };
 
 // Not a role: NGO accounts whose NGO form was never submitted (filter + count only)
-const FILTER_OPTIONS = [...Object.entries(ROLE_LABELS).map(([value, {label}]) => ({value, label})), {value: "ngo_unfinished", label: "NGO Form Not Submitted"}];
+const FILTER_OPTIONS = [...Object.entries(ROLE_LABELS).map(([value, {label}]) => ({value, label})), {value: "ngo_unfinished", label: "NGO Form Not Submitted"}, {value: "donor_unfinished", label: "Donor Form Not Submitted"}];
 
 const isUnfinishedNgo = (record: UserRecord) => record.role === "ngo" && !record.organisation;
+const isUnfinishedDonor = (record: UserRecord) => record.role === "donor" && !record.donor;
 
 type TUserAction = {status?: "active" | "suspended"; role?: "user" | "donor" | null};
 
@@ -151,7 +152,12 @@ const Page = () => {
 							<Tag color="orange">NGO Form Not Submitted</Tag>
 						</Tooltip>
 					)}
-					{!record.organisation && !record.donor && record.requestCount === 0 && !isUnfinishedNgo(record) && <span className="text-gray-400">-</span>}
+					{isUnfinishedDonor(record) && (
+						<Tooltip title="Picked “Become a donor” at sign-up but never submitted the donor form. They get reminder emails on day 1 and day 7.">
+							<Tag color="orange">Donor Form Not Submitted</Tag>
+						</Tooltip>
+					)}
+					{!record.organisation && !record.donor && record.requestCount === 0 && !isUnfinishedNgo(record) && !isUnfinishedDonor(record) && <span className="text-gray-400">-</span>}
 				</div>
 			),
 		},
@@ -185,6 +191,11 @@ const Page = () => {
 				<Show IF={(roleCounts.ngo_unfinished ?? 0) > 0}>
 					<Tag color="orange" className="!text-sm !px-3 !py-1">
 						NGO Form Not Submitted: {roleCounts.ngo_unfinished}
+					</Tag>
+				</Show>
+				<Show IF={(roleCounts.donor_unfinished ?? 0) > 0}>
+					<Tag color="orange" className="!text-sm !px-3 !py-1">
+						Donor Form Not Submitted: {roleCounts.donor_unfinished}
 					</Tag>
 				</Show>
 			</div>

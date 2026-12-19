@@ -9,6 +9,7 @@ import {Alert, Button, Empty, Skeleton, message} from "antd";
 import {
 	BankOutlined,
 	CheckCircleOutlined,
+	ClockCircleOutlined,
 	CustomerServiceOutlined,
 	FileSearchOutlined,
 	HeartOutlined,
@@ -30,7 +31,7 @@ dayjs.extend(relativeTime);
 type TOverview = {
 	ngos: {approved: number; pending: number; pendingList: {id: string; name: string | null; type: string | null; createdAt: string | null}[]} | null;
 	requests: {open: number; ongoing: number; awaitingClose: number; closed: number} | null;
-	people: {donors: number; pendingDonors: number; users: number; certificates: number} | null;
+	people: {donors: number; pendingDonors: number; users: number; certificates: number; waitingListDonors: number; unfinishedDonors: number} | null;
 	money: {totalPaise: number; count: number; monthPaise: number} | null;
 	queue: {bankAccounts: number | null; proofs: number | null; tickets: number | null};
 	activity: {id: string; summary: string; actorEmail: string | null; createdAt: string; entityType: string}[] | null;
@@ -66,6 +67,7 @@ export default function AdminDashboardPage() {
 	const queueItems: TQueueItem[] = data
 		? ([
 				data.ngos && {key: "ngos", icon: <TeamOutlined />, label: "NGOs Waiting for Approval", count: data.ngos.pending, href: "/admin/ngo-management?status=pending"},
+				!!data.people?.waitingListDonors && {key: "waitlist", icon: <ClockCircleOutlined />, label: "Donors Waiting for an NGO in Their Area", count: data.people.waitingListDonors, href: "/admin/donor-donation-oversight"},
 				data.queue.bankAccounts !== null && {key: "bank", icon: <BankOutlined />, label: "NGO Bank Accounts to Verify", count: data.queue.bankAccounts, href: "/admin/payments"},
 				data.queue.proofs !== null && {key: "proofs", icon: <FileSearchOutlined />, label: "Donation Proofs to Review", count: data.queue.proofs, href: "/admin/proof-verification"},
 				data.queue.tickets !== null && {key: "tickets", icon: <CustomerServiceOutlined />, label: "Open Support Tickets", count: data.queue.tickets, href: "/admin/support-grievance"},
@@ -94,7 +96,7 @@ export default function AdminDashboardPage() {
 								<StatCard icon={<TeamOutlined />} title="Verified NGOs" value={data.ngos?.approved ?? 0} hint={`${data.ngos?.pending ?? 0} waiting for approval`} href="/admin/ngo-management" />
 							</Show>
 							<Show IF={!!data.people}>
-								<StatCard icon={<HeartOutlined />} title="Active Donors" value={data.people?.donors ?? 0} hint={`${data.people?.pendingDonors ?? 0} waiting for their NGO · ${data.people?.users ?? 0} accounts`} href="/admin/donor-donation-oversight" />
+								<StatCard icon={<HeartOutlined />} title="Active Donors" value={data.people?.donors ?? 0} hint={`${data.people?.pendingDonors ?? 0} waiting for their NGO · ${data.people?.waitingListDonors ?? 0} on the waiting list · ${data.people?.unfinishedDonors ?? 0} didn't finish sign-up`} href="/admin/donor-donation-oversight" />
 							</Show>
 							<Show IF={!!data.requests}>
 								<StatCard
@@ -106,16 +108,16 @@ export default function AdminDashboardPage() {
 								/>
 							</Show>
 							<Show IF={!!data.money}>
-								<StatCard icon={<WalletOutlined />} title="Donations to NGOs" value={rupees(data.money?.totalPaise ?? 0)} hint={`${rupees(data.money?.monthPaise ?? 0)} this month · ${data.money?.count ?? 0} payments`} href="/admin/payments" />
+								<StatCard icon={<WalletOutlined />} title="Donations to NGOs" value={rupees(data.money?.totalPaise ?? 0)} hint={`${rupees(data.money?.monthPaise ?? 0)} this month · ${data.money?.count ?? 0} ${data.money?.count === 1 ? "payment" : "payments"}`} href="/admin/payments" />
 							</Show>
 							<Show IF={!data.money && !!data.people}>
 								<StatCard icon={<SafetyCertificateOutlined />} title="Certificates Issued" value={data.people?.certificates ?? 0} href="/admin/certificates-branding" />
 							</Show>
 						</div>
 
-						<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+						<div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 							{/* What's waiting */}
-							<section className="lg:col-span-2 rounded-xl border border-gray-200 bg-white">
+							<section className="xl:col-span-2 rounded-xl border border-gray-200 bg-white">
 								<div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
 									<h2 className="text-base font-semibold text-ink m-0">Needs Your Attention</h2>
 									<span className="text-sm text-gray-500">{waiting ? `${waiting} item${waiting === 1 ? "" : "s"}` : "All clear"}</span>

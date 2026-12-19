@@ -31,7 +31,7 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 	const setUser = useUserStore((state) => state.setUser);
 	const [loading, setLoading] = useState(false);
 
-	const menuItems = [
+	const allItems = [
 		{
 			key: "/ngo/dashboard",
 			icon: <DashboardOutlined />,
@@ -97,6 +97,15 @@ export default function NgoLayout({children}: {children: React.ReactNode}) {
 			icon: <CustomerServiceOutlined />,
 			label: "Help & Support",
 		},
+	];
+	// Grouped so the 13 pages are easy to scan
+	const pick = (...keys: string[]) => allItems.filter((item) => keys.includes(item.key));
+	const menuItems = [
+		...pick("/ngo/dashboard", "/ngo/guide"),
+		{type: "group" as const, key: "g-blood", label: "Blood", children: pick("/ngo/requests", "/ngo/donation-verification", "/ngo/certificate-management", "/ngo/blood-donation-events")},
+		{type: "group" as const, key: "g-donors", label: "Donors", children: pick("/ngo/donors", "/ngo/communication-notification")},
+		{type: "group" as const, key: "g-money", label: "Money & Insights", children: pick("/ngo/donations", "/ngo/reports-analytics", "/ngo/impact-dashboard")},
+		{type: "group" as const, key: "g-org", label: "Organisation", children: pick("/ngo/profile-settings", "/ngo/support-helpdesk")},
 	];
 
 	const fetchUser = useCallback(async () => {

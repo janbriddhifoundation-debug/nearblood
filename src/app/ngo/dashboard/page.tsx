@@ -115,10 +115,10 @@ const Page = () => {
 				<StatCard icon={<SafetyCertificateOutlined />} title="Blood Donations This Month" value={stats.donationsThisMonth} hint={`${stats.totalCertificates} certificates in total · ₹${(dashboard.money.receivedThisMonthPaise / 100).toLocaleString("en-IN")} received`} href="/ngo/donations" />
 			</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+			<div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 				{/* Nearby open requests */}
 				<Card
-					className="lg:col-span-2 !rounded-xl"
+					className="xl:col-span-2 !rounded-xl"
 					title="Open Blood Requests Near You"
 					extra={
 						<Link href="/ngo/requests" className="!text-red-600">
@@ -186,7 +186,7 @@ const Page = () => {
 
 				{/* Upcoming camps */}
 				<Card
-					className="lg:col-span-2 !rounded-xl"
+					className="xl:col-span-2 !rounded-xl"
 					title="Upcoming Camps"
 					extra={
 						<Link href="/ngo/blood-donation-events/add-event">

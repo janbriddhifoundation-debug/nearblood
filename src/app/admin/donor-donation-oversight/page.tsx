@@ -50,7 +50,7 @@ const Page = () => {
 			<PageHeader title="Donors & Donations" description={<>All donors across NGOs, how they joined, and every donation from assignment to certificate.</>} />
 
 			<Spin spinning={loading}>
-				<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4 mb-6">
 					<StatCard icon={<TeamOutlined />} title="Total Donors" value={summary?.totalDonors ?? 0} hint={`${summary?.source?.SELF ?? 0} self sign-ups · ${summary?.donorsWithAccount ?? 0} with login`} />
 					<StatCard icon={<ClockCircleOutlined />} title="Waiting for NGO Approval" value={summary?.status?.PENDING ?? 0} />
 					<StatCard icon={<CheckCircleOutlined />} title="Available Now" value={summary?.availableDonors ?? 0} hint="Approved and not paused" />

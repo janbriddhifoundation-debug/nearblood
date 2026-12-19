@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useMemo, useState} from "react";
+import React, {useEffect, useMemo, useState} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
@@ -29,6 +29,7 @@ const LOGOUT_KEY = "/logout";
 // Longest menu key that prefixes the path, so detail pages keep their section highlighted
 const findSelectedKey = (items: TMenuItem[], pathname: string) =>
 	items
+		.flatMap((item) => (item && "type" in item && item.type === "group" ? (item.children ?? []) : [item]))
 		.map((item) => (item && "key" in item && typeof item.key === "string" ? item.key : null))
 		.filter((key): key is string => !!key && key !== LOGOUT_KEY && (pathname === key || pathname.startsWith(`${key}/`)))
 		.sort((a, b) => b.length - a.length)[0];
@@ -41,6 +42,23 @@ const DashboardShell: React.FC<DashboardShellProps> = ({areaLabel, items, userNa
 
 	const menuItems = useMemo<TMenuItem[]>(() => [...items, {type: "divider"}, {key: LOGOUT_KEY, icon: <LogoutOutlined />, label: "Log Out", danger: true}], [items]);
 	const selectedKey = findSelectedKey(items, pathname);
+
+	// Name the browser tab after the open page, so several dashboard tabs can be told apart
+	useEffect(() => {
+		const flat = items.flatMap((item) => (item && "type" in item && item.type === "group" ? (item.children ?? []) : [item]));
+		const current = flat.find((item) => item && "key" in item && item.key === selectedKey);
+		const label = current && "label" in current && typeof current.label === "string" ? current.label : null;
+		if (!label) return;
+		// Next.js streams the site-wide title in after render, so put ours back whenever it changes
+		const title = `${label} · ${areaLabel} · NearBlood`;
+		const apply = () => {
+			if (document.title !== title) document.title = title;
+		};
+		apply();
+		const observer = new MutationObserver(apply);
+		observer.observe(document.head, {childList: true, subtree: true, characterData: true});
+		return () => observer.disconnect();
+	}, [items, selectedKey, areaLabel, pathname]);
 
 	const handleMenuClick = ({key}: {key: string}) => {
 		setDrawerOpen(false);

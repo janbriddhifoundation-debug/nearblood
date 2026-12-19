@@ -10,6 +10,7 @@ import { InfoCircleOutlined } from "@ant-design/icons";
 import { IOrganisation } from "@/types/organisationTypes";
 import PageHeader from "@/components/PageHeader";
 import ResponsiveTable from "@/components/ResponsiveTable";
+import { formatNgoType } from "@/data/Ngo";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -124,10 +125,10 @@ const Page: React.FC = () => {
       key: "type",
       width: 120,
       render: (type: string) => (
-        <Tooltip title={type}>
+        <Tooltip title={formatNgoType(type)}>
           <div className="w-full overflow-hidden">
             <Tag className="px-2 py-0 block text-xs max-w-full truncate whitespace-nowrap">
-              {type}
+              {formatNgoType(type)}
             </Tag>
           </div>
         </Tooltip>

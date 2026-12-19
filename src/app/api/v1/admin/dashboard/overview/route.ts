@@ -43,10 +43,14 @@ export async function GET() {
 			can("donors") || can("users")
 				? Promise.all([
 						prisma.donor.count({where: {status: "APPROVED"}}),
-						prisma.donor.count({where: {status: "PENDING"}}),
+						prisma.donor.count({where: {status: "PENDING", organisationId: {not: null}}}),
 						prisma.user.count({where: {role: {not: "admin"}}}),
 						prisma.donationCertificate.count({where: {revokedAt: null}}),
-					]).then(([donors, pendingDonors, users, certificates]) => ({donors, pendingDonors, users, certificates}))
+						// Waiting list: signed up where no NGO works yet
+						prisma.donor.count({where: {status: "PENDING", organisationId: null}}),
+						// Picked "Become a donor" but never submitted the donor form
+						prisma.user.count({where: {role: "donor", Donor: {is: null}}}),
+					]).then(([donors, pendingDonors, users, certificates, waitingListDonors, unfinishedDonors]) => ({donors, pendingDonors, users, certificates, waitingListDonors, unfinishedDonors}))
 				: null,
 			can("payments")
 				? Promise.all([

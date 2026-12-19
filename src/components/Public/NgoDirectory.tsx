@@ -41,7 +41,7 @@ const NgoDirectory = ({ngos}: {ngos: TPublicNgo[]}) => {
 								<div className="flex items-start gap-4">
 									<NgoLogo name={ngo.name} logoUrl={ngo.logoUrl} size={56} />
 									<div className="min-w-0 flex-1">
-										<h2 className="text-lg font-semibold text-ink group-hover:text-brand transition-colors truncate">{ngo.name}</h2>
+										<h2 className="text-lg font-semibold text-ink group-hover:text-brand transition-colors line-clamp-2" title={ngo.name}>{ngo.name}</h2>
 										{ngo.type && <div className="text-sm text-gray-500">{formatNgoType(ngo.type)}</div>}
 									</div>
 								</div>

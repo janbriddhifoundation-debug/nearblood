@@ -29,7 +29,7 @@ const DonorDonationsTable: React.FC<DonorDonationsTableProps> = ({data, loading,
 			width: 130,
 			render: (_, record) => {
 				const date = record.certificate?.generatedAt ?? record.requirementDate ?? record.assignedAt;
-				return date ? dayjs(date).format("DD MMM YYYY") : "-";
+				return date ? <span className="whitespace-nowrap">{dayjs(date).format("DD MMM YYYY")}</span> : "-";
 			},
 		},
 		{

@@ -85,8 +85,10 @@ const DonorDashboardView = () => {
 					<div className="flex items-center gap-3">
 						<Switch checked={donor.isAvailable} loading={savingAvailability} onChange={handleAvailabilityChange} aria-label="Available to Donate" />
 						<div>
-							<div className="font-medium">{donor.isAvailable ? "Available to donate" : "Paused"}</div>
-							<div className="text-xs text-gray-500">{donor.isAvailable ? "Your NGO can contact you for requests" : "Your NGO won't contact you for now"}</div>
+							<div className="font-medium">{!donor.isAvailable ? "Paused" : !stats.isEligibleNow ? `Resting until ${dayjs(stats.nextEligibleAt).format("D MMM")}` : "Available to donate"}</div>
+							<div className="text-xs text-gray-500">
+								{!donor.isAvailable ? "Your NGO won't contact you for now" : !stats.isEligibleNow ? "Your body needs this gap. You can donate again from then" : "Your NGO can contact you for requests"}
+							</div>
 						</div>
 					</div>
 				</Card>
@@ -105,10 +107,10 @@ const DonorDashboardView = () => {
 				<StatCard icon={<TeamOutlined />} title="Times Called" value={stats.timesAssigned} hint="Requests your NGO assigned you to" />
 			</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+			<div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 				{/* Recent donations */}
 				<Card
-					className="lg:col-span-2 !rounded-xl"
+					className="xl:col-span-2 !rounded-xl"
 					title="Recent Donations"
 					extra={
 						<Link href="/donor/donations" className="!text-red-600">
