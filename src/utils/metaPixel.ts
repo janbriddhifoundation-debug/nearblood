@@ -61,6 +61,8 @@ export function disableMetaPixel() {
 }
 
 // Standard events (PageView, Lead, CompleteRegistration) or a custom event name.
+// Meta restricts Lead and CompleteRegistration for this site (health category) and drops them, so sign-ups are also
+// sent as custom events (data/PixelEvents.ts) that ads can count and optimise on.
 // Resolves after a short wait when something was sent, so a full-page redirect right after doesn't cut the request off.
 export function trackPixel(event: string, params?: Record<string, unknown>, {custom = false}: {custom?: boolean} = {}): Promise<void> {
 	if (typeof window === "undefined" || state === "off") return Promise.resolve();
@@ -82,13 +84,14 @@ export function trackPageView(pathname: string) {
 }
 
 // Fire an event at most once per browser (e.g. reaching the NGO form)
-export function trackPixelOnce(key: string, event: string, params?: Record<string, unknown>) {
+// Resolves like trackPixel, so a redirect right after (e.g. to Google sign-in) can wait for it
+export function trackPixelOnce(key: string, event: string, params?: Record<string, unknown>, options: {custom?: boolean} = {}): Promise<void> {
 	try {
 		const storageKey = `nb-pixel-${key}`;
-		if (localStorage.getItem(storageKey)) return;
+		if (localStorage.getItem(storageKey)) return Promise.resolve();
 		localStorage.setItem(storageKey, "1");
 	} catch {
 		// storage blocked: still send
 	}
-	void trackPixel(event, params);
+	return trackPixel(event, params, options);
 }

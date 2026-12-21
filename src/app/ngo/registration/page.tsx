@@ -16,6 +16,7 @@ import LocationAutoComplete from "@/components/LocationAutoComplete";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {useRouter} from "next/navigation";
 import {trackPixel, trackPixelOnce} from "@/utils/metaPixel";
+import {NGO_PIXEL_EVENTS} from "@/data/PixelEvents";
 
 const {Option} = Select;
 
@@ -39,7 +40,10 @@ const Page: React.FC = () => {
 	};
 
 	// Signed in and reached the NGO form: counts as a lead for the ads (once per session)
-	useEffect(() => trackPixelOnce("ngo-form", "Lead", {content_name: "ngo_registration_form"}), []);
+	useEffect(() => {
+		void trackPixelOnce("ngo-form", "Lead", {content_name: "ngo_registration_form"});
+		void trackPixelOnce("ngo-form-view", NGO_PIXEL_EVENTS.formView, {}, {custom: true});
+	}, []);
 
 	useEffect(() => {
 		axios
@@ -72,6 +76,7 @@ const Page: React.FC = () => {
 				await axios.post(`/api/v1/ngo/registration`, {...values});
 				message.success("Registration successful!");
 				void trackPixel("CompleteRegistration", {content_name: "ngo", status: "submitted"});
+				void trackPixel(NGO_PIXEL_EVENTS.done, {}, {custom: true});
 				formik.resetForm();
 				router.push("/ngo/awaiting-approval");
 			} catch (error) {

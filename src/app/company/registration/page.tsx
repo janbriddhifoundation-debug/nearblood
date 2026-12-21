@@ -22,7 +22,9 @@ const Page = () => {
 	const [switchOpen, setSwitchOpen] = useState(false);
 	const [switching, setSwitching] = useState<string | null>(null);
 
-	useEffect(() => trackPixelOnce("company-form", "Lead", {content_name: "company_registration_form"}), []);
+	useEffect(() => {
+		void trackPixelOnce("company-form", "Lead", {content_name: "company_registration_form"});
+	}, []);
 
 	useEffect(() => {
 		axios

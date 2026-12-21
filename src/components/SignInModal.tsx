@@ -9,6 +9,7 @@ import Show from "@/components/Show";
 import {useSignInStore} from "@/stores/useSignInStore";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {LOGIN_CODE_RESEND_SECONDS} from "@/data/PhoneLogin";
+import {isInAppBrowser} from "@/utils/inAppBrowser";
 
 const ERROR_MESSAGES: Record<string, string> = {
 	wrong_code: "Wrong code. Check the WhatsApp message and try again.",
@@ -20,7 +21,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 // Mounted once (app/providers.tsx). Opened by hooks/useSignIn when WhatsApp phone login is switched on.
 const SignInModal = () => {
-	const {open, callbackUrl, hide, setPhoneLoginEnabled} = useSignInStore();
+	const {open, callbackUrl, hide, showInApp, setPhoneLoginEnabled} = useSignInStore();
 	const [step, setStep] = useState<"phone" | "code">("phone");
 	const [phone, setPhone] = useState("");
 	const [code, setCode] = useState("");
@@ -102,7 +103,7 @@ const SignInModal = () => {
 			title={<div className="font-display text-lg">Sign In to NearBlood</div>}>
 			<p className="text-sm text-gray-500 mb-4">New here? Signing in creates your free account.</p>
 
-			<Button size="large" block icon={<GoogleOutlined />} onClick={() => signIn("google", callbackUrl ? {callbackUrl} : undefined)}>
+			<Button size="large" block icon={<GoogleOutlined />} onClick={() => (isInAppBrowser() ? showInApp() : signIn("google", callbackUrl ? {callbackUrl} : undefined))}>
 				Continue with Google
 			</Button>
 

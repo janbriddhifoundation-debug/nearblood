@@ -6,6 +6,8 @@ import {useSignIn} from "@/hooks/useSignIn";
 import {useRouter} from "next/navigation";
 import {message} from "antd";
 import {getDashboardPath, isPersonalRole} from "@/utils/roleRoutes";
+import {trackPixelOnce} from "@/utils/metaPixel";
+import {NGO_PIXEL_EVENTS} from "@/data/PixelEvents";
 
 export type TJoinTarget = "donor" | "ngo" | "user" | "company";
 
@@ -79,7 +81,12 @@ export function useJoinAs() {
 					else router.push("/#request");
 					return;
 				}
-				startSignIn(`/?intent=${target}`);
+				// Ads optimise on this: the first sign of interest before the sign-in step (same key as reaching the NGO form)
+				if (target === "ngo") {
+					const sent = [trackPixelOnce("ngo-form", "Lead", {content_name: "ngo_register_click"}), trackPixelOnce("ngo-start", NGO_PIXEL_EVENTS.start, {page: window.location.pathname}, {custom: true})];
+					void Promise.all(sent).then(() => startSignIn(`/?intent=${target}`));
+				}
+				else startSignIn(`/?intent=${target}`);
 				return;
 			}
 
