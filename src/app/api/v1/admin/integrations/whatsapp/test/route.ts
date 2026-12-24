@@ -20,6 +20,7 @@ const SAMPLES: Partial<Record<TWhatsappEvent, {params: string[]; buttonUrlSuffix
 	certificateIssued: {params: ["Test Donor", "TEST-CERTIFICATE"], buttonUrlSuffix: "donor/certificates"},
 	campReminder: {params: ["Test Donor", "Test Blood Donation Camp", "01 Jan 2027", "Guwahati"], buttonUrlSuffix: "donor/camps"},
 	proofRejected: {params: ["Test User", "TEST-REQUEST", "This is a test message"]},
+	donorAsk: {params: ["Test Donor", "Jan Briddhi Foundation", "B+", "Test Hospital, Guwahati", "1 Jan, 11:30 AM"], buttonUrlSuffix: "respond/test"},
 };
 
 const testSchema = z.object({
