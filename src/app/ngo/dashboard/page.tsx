@@ -143,7 +143,7 @@ const Page = () => {
 								<Show IF={!!request.urgency}>
 									<UrgencyTag urgency={request.urgency} />
 								</Show>
-								<Tag color={request.lastActivity === "DONORS_ASSIGNED" ? "processing" : "gold"}>{request.lastActivity === "DONORS_ASSIGNED" ? "Donors Assigned" : "Needs Donors"}</Tag>
+								<Tag color={request.lastActivity === "DONORS_ASSIGNED" ? "processing" : "gold"}>{request.lastActivity === "DONORS_ASSIGNED" ? "Donor Confirmed" : "Needs Donors"}</Tag>
 							</div>
 						))}
 					</div>

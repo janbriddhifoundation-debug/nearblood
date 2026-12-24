@@ -89,6 +89,15 @@ function Page() {
     }
   };
 
+  const handleDonatedChange = async (request: CertificateManagementRecord, donated: boolean | null) => {
+    try {
+      await axios.patch(`/api/v1/ngo/request-donors/${request.id}`, {donated});
+      await fetchRequests();
+    } catch (error) {
+      message.error(getErrorMessage(error));
+    }
+  };
+
   useEffect(() => {
     void fetchRequests();
   }, [fetchRequests]);
@@ -119,7 +128,7 @@ function Page() {
 
   return (
     <div className="dashboard-page">
-      <PageHeader title="Certificates" description={<>Generate, manage and verify blood donation certificates.</>} />
+      <PageHeader title="Certificates" description={<>After the donation, say which donors gave blood, then generate their certificates.</>} />
 
       <div className="flex flex-wrap gap-3 mb-6">
         <Input
@@ -168,6 +177,7 @@ function Page() {
 
           setRequestDetailsModalOpen(true);
         }}
+        onDonatedChange={handleDonatedChange}
         onGenerateCertificateClick={handleGenerateCertificate}
         onViewCertificateClick={(request) => {
           router.push(`/ngo/certificate/${request.id}`);

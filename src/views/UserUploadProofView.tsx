@@ -8,7 +8,8 @@ const {TextArea} = Input;
 import type {UploadFile, UploadProps} from "antd";
 import axios from "axios";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
-import {useRouter} from "next/navigation";
+import {useRouter, useSearchParams} from "next/navigation";
+import {getErrorMessage} from "@/utils/getErrorMessage";
 import {UPLOAD_RULES} from "@/data/Uploads";
 import {checkUploadFile} from "@/utils/checkUploadFile";
 
@@ -22,6 +23,8 @@ type CustomUploadFile = UploadFile<UploadResponse>;
 
 const UserUploadProofView = () => {
 	const router = useRouter();
+	// Links in reminders open the page with their request chosen
+	const requestIdFromUrl = useSearchParams().get("request");
 	const maxLength = 600;
 	const [requests, setRequests] = useState<IBloodRequest[]>([]);
 	const [fileList, setFileList] = useState<CustomUploadFile[]>([]);
@@ -29,7 +32,7 @@ const UserUploadProofView = () => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const [formData, setFormData] = useState({
-		requestId: undefined,
+		requestId: undefined as string | undefined,
 		feedback: "",
 		fileNames: [] as string[],
 	});
@@ -91,8 +94,11 @@ const UserUploadProofView = () => {
 	const fetchRequests = async () => {
 		try {
 			setIsLoadingRequests(true);
-			const {data} = await axios.get(`/api/v1/user/requests?status=open`);
-			setRequests(data.requests || []);
+			const {data} = await axios.get(`/api/v1/user/requests?status=needs-proof`);
+			const list: IBloodRequest[] = data.requests || [];
+			setRequests(list);
+			const chosen = list.find((item) => String(item.id) === requestIdFromUrl) ?? (list.length === 1 ? list[0] : undefined);
+			if (chosen) setFormData((prev) => ({...prev, requestId: String(chosen.id)}));
 		} catch (error) {
 			console.error("Error fetching requests:", error);
 		} finally {
@@ -126,8 +132,7 @@ const UserUploadProofView = () => {
 			// Next screen after fulfilment: thank the NGO that helped
 			router.push(`/user/request/${requestId}/donate`);
 		} catch (error) {
-			console.error("Error submitting proof:", error);
-			message.error("Failed to submit proof. Please try again.");
+			message.error(getErrorMessage(error));
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -136,6 +141,7 @@ const UserUploadProofView = () => {
 	// -----------------------------------
 	useEffect(() => {
 		fetchRequests();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 	//------------------------------------
 
@@ -167,20 +173,13 @@ const UserUploadProofView = () => {
 						}}
 						value={formData.requestId}
 						loading={isloadingRequests}
-						style={{width: 400}}
+						className="!w-full sm:!w-[400px]"
+						notFoundContent="No request is waiting for proof. You can upload it once an NGO confirms a donor."
 						size="large"
 						options={requests?.map((item) => {
 							return {
 								value: item.id,
-								label: (
-									<div style={{display: "flex", gap: 16, alignItems: "center"}}>
-										<div style={{width: "120px"}}>#{item.id}</div>
-										<div style={{flex: 1, display: "flex", gap: 16, alignItems: "center", justifyContent: "space-between"}}>
-											<div>{item.patientName}</div>
-											<div>{item.hospital}</div>
-										</div>
-									</div>
-								),
+								label: `${item.patientName ?? "Patient"}, ${item.hospital ?? ""} (${item.id})`,
 							};
 						})}
 					/>
@@ -206,7 +205,8 @@ const UserUploadProofView = () => {
 
 						<TextArea
 							rows={5}
-							placeholder="Max Mustermann"
+							maxLength={maxLength}
+							placeholder="How was the NGO and the donor?"
 							style={{marginBottom: 4}}
 							value={formData.feedback}
 							onChange={(e) => {

@@ -52,6 +52,18 @@ export async function GET(request: NextRequest) {
       `;
     }
 
+    if (status === "EXPIRED") {
+      statusCondition = `
+        AND ra.activity = 'REQUEST_EXPIRED'
+      `;
+    }
+
+    if (status === "CANCELLED") {
+      statusCondition = `
+        AND ra.activity = 'REQUEST_CANCELLED'
+      `;
+    }
+
     let searchCondition = "";
 
     if (search.trim()) {
@@ -80,6 +92,12 @@ export async function GET(request: NextRequest) {
 
           WHEN ra.activity = 'REQUEST_CLOSED'
             THEN 'CLOSED'
+
+          WHEN ra.activity = 'REQUEST_EXPIRED'
+            THEN 'EXPIRED'
+
+          WHEN ra.activity = 'REQUEST_CANCELLED'
+            THEN 'CANCELLED'
 
           ELSE 'ACTIVE'
         END AS status

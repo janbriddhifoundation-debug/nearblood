@@ -30,7 +30,9 @@ const STAGES = [
 	{key: "REQUEST_SENT", label: "Waiting for Donors"},
 	{key: "DONORS_ASSIGNED", label: "Donors Assigned"},
 	{key: "DONATION_PROOF_SUBMITTED", label: "Proof Submitted"},
-	{key: "REQUEST_CLOSED", label: "Closed"},
+	{key: "REQUEST_CLOSED", label: "Fulfilled"},
+	{key: "REQUEST_EXPIRED", label: "Expired, No Donor"},
+	{key: "REQUEST_CANCELLED", label: "Closed by Requester"},
 ];
 
 const monthLabel = (month: string) => dayjs(`${month}-01`).format("MMM YY");

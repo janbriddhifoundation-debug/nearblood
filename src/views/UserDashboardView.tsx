@@ -4,7 +4,8 @@ import {HistoryIcon} from "@/components/Icons";
 import RequestHistoryTable from "@/components/RequestHistoryTable";
 import Show from "@/components/Show";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
-import {Button, Empty, message, Steps} from "antd";
+import {Alert, Button, Empty, message, Steps} from "antd";
+import {getRequestStatus} from "@/data/RequestStatus";
 import axios from "axios";
 import {useRouter} from "next/navigation";
 import React, {useEffect, useState} from "react";
@@ -42,6 +43,9 @@ const UserDashboardView = () => {
 		}
 	};
 
+	const latest = requests[0];
+	const endedEarly = latest?.status === "REQUEST_EXPIRED" || latest?.status === "REQUEST_CANCELLED";
+
 	const stepsItems = [
 		{
 			title: "Request Sent",
@@ -77,7 +81,10 @@ const UserDashboardView = () => {
 			</div>
 
 			{/* Responsive Steps */}
-			<div className="w-full">
+			<Show IF={endedEarly}>
+				<Alert type="info" showIcon message={`#${latest?.id}: ${getRequestStatus(latest?.status).label}`} action={<Button size="small" onClick={() => router.push(`/user/request/${latest?.id}`)}>Open</Button>} />
+			</Show>
+			<div className={endedEarly ? "hidden" : "w-full"}>
 				{/* Horizontal Steps */}
 				<div className="hidden lg:block">
 					<Steps direction="horizontal" current={getCurrentStep(requests[0]?.status)} items={stepsItems} />

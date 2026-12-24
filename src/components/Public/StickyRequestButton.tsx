@@ -5,6 +5,7 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {HeartFilled} from "@ant-design/icons";
 import {useJoinCta} from "@/hooks/useJoinAs";
+import {getLinkedNgoId} from "@/utils/requestLink";
 
 // Phones: a "Request Blood" bar fixed to the bottom of public pages, so it's always one tap away.
 // On the home page it appears once the hero form has scrolled out of view.
@@ -13,6 +14,10 @@ const StickyRequestButton = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 	const isHome = pathname === "/";
 	// The donor and NGO landing pages have their own sticky "Register" bar
 	const isJoinLanding = pathname === "/for-donors" || pathname === "/for-ngos";
+	// An NGO's own request page: requests from there go to that NGO, not to everyone nearby
+	const isNgoRequest = !!getLinkedNgoId(pathname);
+	// A donor answering "Can you donate?"
+	const isDonorAnswer = pathname.startsWith("/respond/");
 	const hidden = useJoinCta()("user").hidden;
 	const [scrolled, setScrolled] = useState(false);
 
@@ -24,7 +29,7 @@ const StickyRequestButton = ({requestsEnabled}: {requestsEnabled: boolean}) => {
 		return () => window.removeEventListener("scroll", onScroll);
 	}, [isHome]);
 
-	if (!requestsEnabled || hidden || isJoinLanding || (isHome && !scrolled)) return null;
+	if (!requestsEnabled || hidden || isJoinLanding || isNgoRequest || isDonorAnswer || (isHome && !scrolled)) return null;
 
 	return (
 		<>

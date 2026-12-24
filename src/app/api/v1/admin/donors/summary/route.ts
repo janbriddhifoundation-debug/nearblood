@@ -17,7 +17,7 @@ export async function GET() {
 			prisma.donor.count({where: {userId: {not: null}}}),
 			prisma.donationCertificate.count({where: {revokedAt: null}}),
 			// Closed requests whose donors have no certificate yet
-			prisma.requestDonors.count({where: {DonationCertificate: null, Request: {RequestActivity: {some: {activity: "REQUEST_CLOSED"}}}}}),
+			prisma.requestDonors.count({where: {DonationCertificate: null, OR: [{donated: null}, {donated: true}], Request: {RequestActivity: {some: {activity: "REQUEST_CLOSED"}}}}}),
 			prisma.organisation.findMany({where: {approvedAt: {not: null}}, select: {id: true, name: true}, orderBy: {name: "asc"}}),
 		]);
 

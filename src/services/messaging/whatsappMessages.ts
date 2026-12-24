@@ -49,6 +49,26 @@ export function waDonorsAssigned(requestId: string, donorIds: string[], organisa
 	});
 }
 
+// "Can you donate?" with a link to answer. Sent only once its template is approved and chosen in Settings.
+export function waDonorAsk(askId: string) {
+	return safely(async () => {
+		const ask = await prisma.donorAsk.findUnique({
+			where: {id: askId},
+			select: {id: true, token: true, Donor: {select: {name: true, phone: true, User: {select: {whatsappOptIn: true}}}}, Organisation: {select: {name: true}}, Request: {select: {bloodGroup: true, hospital: true, requirementDate: true}}},
+		});
+		if (!ask?.Donor.User?.whatsappOptIn) return;
+		const {requirementDate} = ask.Request;
+		await sendWhatsapp({
+			to: ask.Donor.phone,
+			event: "donorAsk",
+			params: [ask.Donor.name ?? "donor", ask.Organisation.name ?? "Your NGO", ask.Request.bloodGroup ?? "-", ask.Request.hospital ?? "-", requirementDate ? dayjs(requirementDate).format("D MMM, h:mm A") : "as soon as possible"],
+			buttonUrlSuffix: `respond/${ask.token}`,
+			relatedType: "DonorAsk",
+			relatedId: ask.id,
+		});
+	});
+}
+
 export function waProofReminder(requestId: string) {
 	return safely(async () => {
 		const request = await prisma.request.findUnique({where: {id: requestId}, select: {id: true, contact: true, user: {select: {name: true, whatsappOptIn: true}}}});

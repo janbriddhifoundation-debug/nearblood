@@ -46,7 +46,7 @@ echo "Backup $stamp saved on the server and in $LOCAL_BACKUPS"
 step "4/5 Ship"
 ssh "$HOST" 'sudo docker image inspect nearblood-app:latest >/dev/null 2>&1 && sudo docker tag nearblood-app:latest nearblood-app:previous || true'
 docker save nearblood-app:latest | gzip -1 | ssh "$HOST" 'gunzip | sudo docker load'
-scp -q deploy/docker-compose.yml deploy/backup.sh deploy/daily-cron.sh "$HOST":/srv/nearblood/
+scp -q deploy/docker-compose.yml deploy/backup.sh deploy/daily-cron.sh deploy/hourly-cron.sh "$HOST":/srv/nearblood/
 ssh "$HOST" 'cd /srv/nearblood && chmod +x *.sh && sudo docker compose up -d'
 
 step "5/5 Smoke test"

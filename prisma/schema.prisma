@@ -67,11 +67,17 @@ model Request {
   units           Int?
   location        Unsupported("geography")?
   feedback        String?
+  // Set when sent through an NGO's own link: only that NGO gets it. Null = every NGO near the hospital.
+  organisationId  String?
   DonationProof   DonationProof[]
   Donations       Donation[]
   user            User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   RequestActivity RequestActivity[]
   RequestDonors   RequestDonors[]
+  DonorAsks       DonorAsk[]
+  Organisation    Organisation?             @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+
+  @@index([organisationId])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -141,6 +147,8 @@ model Organisation {
   OrganisationContact OrganisationContact[]
   OrganisationRegion  OrganisationRegion[]
   RequestDonors       RequestDonors[]
+  DirectRequests      Request[]
+  DonorAsks           DonorAsk[]
   NgoEvents           NgoEvent[]
   NgoBroadcasts       NgoBroadcast[]
   SupportTickets      SupportTicket[]
@@ -212,6 +220,7 @@ model Donor {
   Organisation       Organisation?             @relation(fields: [organisationId], references: [id], onDelete: Cascade)
   User               User?                     @relation(fields: [userId], references: [id], onDelete: SetNull)
   RequestDonors      RequestDonors[]
+  DonorAsks          DonorAsk[]
   EventRegistrations EventRegistration[]
 
   @@index([organisationId, status])
@@ -224,6 +233,8 @@ model RequestDonors {
   createdAt      DateTime?
   updatedAt      DateTime?
   organisationId String?
+  // Set by the NGO after the donation; null = not said yet. Certificates need true.
+  donated        Boolean?
 
   Donor        Donor?        @relation(fields: [donorId], references: [id], onDelete: Cascade)
   Organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: Cascade)
@@ -232,6 +243,32 @@ model RequestDonors {
   DonationCertificate DonationCertificate?
 
   @@unique([requestId, donorId], map: "requestdonors_requestid_donorid_unique")
+}
+
+enum DonorAskStatus {
+  ASKED
+  ACCEPTED
+  DECLINED
+}
+
+// A donor an NGO asked about a request. They answer through the emailed link (token); the NGO then confirms them,
+// which creates the RequestDonors row.
+model DonorAsk {
+  id             String         @id @default(cuid())
+  requestId      String
+  donorId        String
+  organisationId String
+  token          String         @unique
+  status         DonorAskStatus @default(ASKED)
+  askedAt        DateTime       @default(now())
+  respondedAt    DateTime?
+
+  Request      Request      @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  Donor        Donor        @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  Organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, donorId])
+  @@index([organisationId])
 }
 
 model DonationCertificate {

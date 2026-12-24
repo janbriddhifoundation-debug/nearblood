@@ -32,29 +32,30 @@ export async function GET(req: Request) {
 			}))
 			.filter((c): c is { lat: number; lon: number } => c.lat != null && c.lon != null);
 
-		if (coordinates.length === 0) {
-			return NextResponse.json({success: true, requests: []}, {status: 200});
-		}
-
 		// Get search param
 		const {searchParams} = new URL(req.url);
 		const search = searchParams.get("search")?.trim();
 
-		// Build the WHERE clause dynamically
-		const geoConditions = coordinates
-			.map((_, index) => {
-				const base = index * 2 + 1;
-				return `ST_DWithin(r.location::geography, ST_SetSRID(ST_Point($${base}, $${base + 1}), 4326)::geography, $${coordinates.length * 2 + 1})`;
-			})
-			.join(" OR ");
+		// Requests sent through this NGO's own link are always theirs; open ones show when near a served area.
+		// Ones sent to another NGO never show here.
+		const values: (string | number)[] = [user.organisationId];
+		let ownConditions = `r."organisationId" = $1`;
+		if (coordinates.length) {
+			values.push((await getPlatformSettings()).requestRadiusKm * 1000); // $2: radius in metres
+			const geoConditions = coordinates
+				.map(({lat, lon}) => {
+					values.push(lon, lat);
+					return `ST_DWithin(r.location::geography, ST_SetSRID(ST_Point($${values.length - 1}, $${values.length}), 4326)::geography, $2)`;
+				})
+				.join(" OR ");
+			ownConditions = `(${ownConditions} OR (r."organisationId" IS NULL AND (${geoConditions})))`;
+		}
 
 		// Add search filter if present
-		let whereConditions = geoConditions;
-	const values: (string | number)[] = coordinates.flatMap(({lon, lat}) => [lon, lat]);
-	values.push((await getPlatformSettings()).requestRadiusKm * 1000); // radius in metres
+		let whereConditions = ownConditions;
 		const paramIdx = values.length + 1;
 		if (search) {
-			whereConditions = `(${geoConditions}) AND (
+			whereConditions = `${ownConditions} AND (
 				r."patientName" ILIKE $${paramIdx}
 				OR r.hospital ILIKE $${paramIdx}
 			)`;
@@ -84,6 +85,10 @@ export async function GET(req: Request) {
 			r.latitude,
 			r.longitude,
 			r.units,
+			r."organisationId" IS NOT NULL AS "sentToYou",
+			(SELECT COUNT(*)::int FROM "DonorAsk" a WHERE a."requestId" = r.id AND a."organisationId" = $1) AS "askedCount",
+			(SELECT COUNT(*)::int FROM "DonorAsk" a WHERE a."requestId" = r.id AND a."organisationId" = $1 AND a.status = 'ACCEPTED'
+				AND NOT EXISTS (SELECT 1 FROM "RequestDonors" x WHERE x."requestId" = a."requestId" AND x."donorId" = a."donorId")) AS "saidYesCount",
 			COALESCE(
 				json_agg(d) FILTER (WHERE d.id IS NOT NULL),
 				'[]'
@@ -96,7 +101,7 @@ export async function GET(req: Request) {
 				FROM "RequestActivity"
 				ORDER BY "requestId", "createdAt" DESC
 			) ra ON ra."requestId" = r.id
-			LEFT JOIN "RequestDonors" rd ON rd."requestId" = r.id
+			LEFT JOIN "RequestDonors" rd ON rd."requestId" = r.id AND rd."organisationId" = $1
 			LEFT JOIN "Donor" d ON d.id = rd."donorId"
 			WHERE ${whereConditions}
 			GROUP BY

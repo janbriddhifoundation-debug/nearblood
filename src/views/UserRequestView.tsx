@@ -1,13 +1,15 @@
 "use client";
 
 import PageHeader from "@/components/PageHeader";
-import React, {useEffect, useState} from "react";
+import React, {useCallback, useEffect, useRef, useState} from "react";
 import dayjs from "dayjs";
 import styled from "styled-components";
 import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Checkbox, Alert} from "antd";
 import {clearRequestDraft, loadRequestDraft, type TRequestDraft} from "@/utils/requestDraft";
 import ApprovalWaitingModal from "@/components/ApprovalWaitingModal";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
+import NoNgoNotice from "@/components/NoNgoNotice";
+import Show from "@/components/Show";
 import axios from "axios";
 import showValidationErrors from "@/utils/showValidationErrors";
 import {useRouter} from "next/navigation";
@@ -27,7 +29,7 @@ interface LocationData {
 	lon: string;
 }
 
-const UserRequestView = () => {
+const UserRequestView = ({ngoId = null}: {ngoId?: string | null}) => {
 	const router = useRouter();
 	const [form] = Form.useForm();
 	const [submitting, setSubmitting] = useState(false);
@@ -36,12 +38,47 @@ const UserRequestView = () => {
 	// Filled in from the home page quick request (kept in the browser across sign-in)
 	const [draft, setDraft] = useState<TRequestDraft | null>(null);
 
+	// Set when the person came from an NGO's own request link. The id is sent even if the name hasn't loaded, so the request never goes elsewhere unnoticed.
+	const [ngo, setNgo] = useState<{id: string; name: string} | null>(ngoId ? {id: ngoId, name: "the NGO you chose"} : null);
+	const [ngoProblem, setNgoProblem] = useState(false);
+	const [noNgoNearby, setNoNgoNearby] = useState(false);
+	const [sent, setSent] = useState<{noNgo: boolean; ngoName: string | null}>({noNgo: false, ngoName: null});
+	const latestPlace = useRef("");
+
+	useEffect(() => {
+		if (!ngoId) return;
+		axios
+			.get(`/api/v1/public/ngos/${encodeURIComponent(ngoId)}`)
+			.then(({data}) => setNgo((current) => current && {id: data.ngo.id, name: data.ngo.name}))
+			.catch((error) => {
+				// Only when the NGO really isn't there; on a network problem the server still checks the id
+				if (!axios.isAxiosError(error) || error.response?.status !== 404) return;
+				setNgo(null);
+				setNgoProblem(true);
+			});
+	}, [ngoId]);
+
+	// Only a hint: if the check fails the person can still send the request
+	const checkCoverage = useCallback(async (lat?: string, lon?: string) => {
+		const place = `${lat},${lon}`;
+		latestPlace.current = place;
+		setNoNgoNearby(false);
+		if (!lat || !lon) return;
+		try {
+			const {data} = await axios.get("/api/v1/user/requests/coverage", {params: {lat, lon}});
+			if (latestPlace.current === place) setNoNgoNearby(data.ngos === 0);
+		} catch {
+			// Shown again after sending
+		}
+	}, []);
+
 	useEffect(() => {
 		const saved = loadRequestDraft();
 		if (!saved) return;
 		setDraft(saved);
 		form.setFieldsValue({bloodGroup: saved.bloodGroup, units: saved.units, urgency: saved.urgency, locationName: saved.locationName, latitude: saved.latitude, longitude: saved.longitude, requirementDate: dayjs(saved.requirementDate)});
-	}, [form]);
+		void checkCoverage(saved.latitude, saved.longitude);
+	}, [form, checkCoverage]);
 
 	interface FormValues {
 		patientName: string;
@@ -68,11 +105,13 @@ const UserRequestView = () => {
 		const v = values as FormValues;
 		setSubmitting(true);
 		try {
-			const {data} = await axios.post("/api/v1/user/requests", {...v, age: Number(v.age), latitude: Number(v.latitude as unknown as string), longitude: Number(v.longitude as unknown as string)});
+			const {data} = await axios.post("/api/v1/user/requests", {...v, age: Number(v.age), latitude: Number(v.latitude as unknown as string), longitude: Number(v.longitude as unknown as string), organisationId: ngo?.id});
+			setSent({noNgo: data.ngoCount === 0, ngoName: ngo?.name ?? null});
 			setRequestId(data.request.id);
 			form.resetFields();
 			clearRequestDraft();
 			setDraft(null);
+			setNoNgoNearby(false);
 			setIsModalVisible(true);
 		} catch (error) {
 			console.error("Errr----", error);
@@ -84,11 +123,23 @@ const UserRequestView = () => {
 
 	return (
 		<>
-			<PageHeader title="Request Blood" description="Tell us about the patient and the hospital. Verified NGOs near the hospital will find matching donors and contact you." />
+			<PageHeader title="Request Blood" description={ngo ? `Tell us about the patient and the hospital. ${ngo.name} will look for matching donors and contact you.` : "Tell us about the patient and the hospital. Verified NGOs near the hospital will find matching donors and contact you."} />
 			<div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 lg:p-8">
 				<h2 className="text-lg font-semibold text-ink mb-5 pb-3 border-b border-gray-200">Patient & Hospital Details</h2>
 
 				{draft && <Alert type="success" showIcon className="!mb-5" message="We've filled in the blood group, units, location and date from the home page. Add the patient's details below." />}
+
+				<Show IF={!!ngo}>
+					<Alert
+						type="info"
+						showIcon
+						className="!mb-5"
+						message={`This request goes only to ${ngo?.name}`}
+					/>
+				</Show>
+				<Show IF={ngoProblem}>
+					<Alert type="warning" showIcon className="!mb-5" message="We couldn't find the NGO from this link. Your request will go to the NGOs near the hospital." />
+				</Show>
 
 				<StyledForm form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
 					<Row gutter={16}>
@@ -264,6 +315,7 @@ const UserRequestView = () => {
 									defaultLocation={draft ? {location: draft.locationName, lat: draft.latitude, lon: draft.longitude} : null}
 									onSelectLocation={(locationData: LocationData | LocationData[]) => {
 										const location = Array.isArray(locationData) ? locationData[0] : locationData;
+										void checkCoverage(location?.lat, location?.lon);
 										if (!location) return;
 										form.setFieldsValue({
 											locationName: location?.location,
@@ -283,6 +335,10 @@ const UserRequestView = () => {
 							</Form.Item>
 						</Col>
 					</Row>
+
+					<Show IF={noNgoNearby && !ngo}>
+						<NoNgoNotice className="!mb-6" />
+					</Show>
 
 					<Row gutter={16}>
 						<Col xs={24} sm={12} lg={8}>
@@ -340,7 +396,7 @@ const UserRequestView = () => {
 					</Form.Item>
 				</StyledForm>
 			</div>
-			<ApprovalWaitingModal open={isModalVisible} onCancel={() => setIsModalVisible(false)} onSeeOverview={() => router.push(`/user/request/${requestId}`)} />
+			<ApprovalWaitingModal noNgo={sent.noNgo} ngoName={sent.ngoName} open={isModalVisible} onCancel={() => setIsModalVisible(false)} onSeeOverview={() => router.push(`/user/request/${requestId}`)} />
 		</>
 	);
 };

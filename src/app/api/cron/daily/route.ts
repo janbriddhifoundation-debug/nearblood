@@ -2,12 +2,11 @@ import {NextRequest, NextResponse} from "next/server";
 import dayjs from "dayjs";
 import {prisma} from "../../../../../prisma/prisma";
 import {notifyUsers} from "@/services/notificationService";
-import {waCampReminder, waProofReminder} from "@/services/messaging/whatsappMessages";
+import {waCampReminder} from "@/services/messaging/whatsappMessages";
+import {processExpiredRequests, remindBankDetails, remindMissingProof} from "@/services/requestLifecycleService";
 import {safeEqual} from "@/utils/encryption";
 import {emailDonorRegistrationReminder, emailNgoRegistrationReminder} from "@/services/messaging/emails";
 
-// Proof reminders stop after this many per request
-const MAX_PROOF_REMINDERS = 3;
 // Unfinished NGO and donor sign-ups get a reminder this many days after signing up (one each, then they stop)
 const NGO_REMINDER_DAYS = [1, 7];
 const DONOR_REMINDER_DAYS = [1, 7];
@@ -20,29 +19,11 @@ export async function GET(req: NextRequest) {
 		return NextResponse.json({error: "Unauthorized"}, {status: 401});
 	}
 
-	const result = {proofReminders: 0, campReminders: 0, ngoRegistrationReminders: 0, donorRegistrationReminders: 0};
+	const result = {proofReminders: 0, campReminders: 0, ngoRegistrationReminders: 0, donorRegistrationReminders: 0, bankReminders: 0, stillNeededAsked: 0, expired: 0};
 
 	try {
 		// 1. Donors were assigned and the donation date has passed, but no proof yet
-		const waitingForProof = await prisma.$queryRaw<{id: string; userId: string}[]>`
-			SELECT r.id, r."userId"
-			FROM "Request" r
-			JOIN LATERAL (SELECT activity FROM "RequestActivity" WHERE "requestId" = r.id ORDER BY "createdAt" DESC LIMIT 1) ra ON true
-			WHERE ra.activity = 'DONORS_ASSIGNED' AND r."requirementDate" < ${dayjs().subtract(12, "hour").toDate()}
-		`;
-
-		for (const request of waitingForProof) {
-			const link = `/user/upload-proof?request=${request.id}`;
-			const [recent, total] = await Promise.all([
-				prisma.notification.count({where: {userId: request.userId, type: "PROOF_REMINDER", link, createdAt: {gte: dayjs().subtract(44, "hour").toDate()}}}),
-				prisma.notification.count({where: {userId: request.userId, type: "PROOF_REMINDER", link}}),
-			]);
-			if (recent > 0 || total >= MAX_PROOF_REMINDERS) continue;
-
-			await notifyUsers([request.userId], {type: "PROOF_REMINDER", title: `Please upload donation proof for ${request.id}`, message: "Once you upload proof, your request is closed and the donors get their certificates.", link});
-			await waProofReminder(request.id);
-			result.proofReminders++;
-		}
+		result.proofReminders = await remindMissingProof();
 
 		// 2. Camps happening tomorrow: remind registered donors
 		const tomorrow = dayjs().add(1, "day");
@@ -95,6 +76,12 @@ export async function GET(req: NextRequest) {
 			await emailDonorRegistrationReminder(user.id);
 			result.donorRegistrationReminders++;
 		}
+
+		// 5. Approved NGOs that can't receive donations yet
+		result.bankReminders = await remindBankDetails();
+
+		// 6. Also done every hour (api/cron/hourly); here in case that job isn't running
+		Object.assign(result, await processExpiredRequests());
 
 		return NextResponse.json({success: true, ...result}, {status: 200});
 	} catch (error) {

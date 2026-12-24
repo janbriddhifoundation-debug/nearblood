@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import Show from "./Show";
 import ResponsiveTable from "@/components/ResponsiveTable";
 import UrgencyTag from "@/components/UrgencyTag";
+import {getRequestStatus, isOpenRequest} from "@/data/RequestStatus";
 
 type Request = {
 	key?: React.Key;
@@ -16,6 +17,9 @@ type Request = {
 	locationName?: string;
 	lastActivity?: string;
 	urgency?: string;
+	sentToYou?: boolean;
+	askedCount?: number;
+	saidYesCount?: number;
 	donors?: Record<string, unknown>[];
 	[key: string]: unknown;
 };
@@ -25,13 +29,6 @@ type NgoRequestsTableProps = {
 	requests: Request[];
 	onViewDetailsClick: (request: Request) => void;
 	onAssignDonorClick: (request: Request) => void;
-};
-
-const STATUS: Record<string, {color: string; text: string}> = {
-	REQUEST_SENT: {color: "volcano", text: "Request Sent"},
-	DONORS_ASSIGNED: {color: "blue", text: "Donors Assigned"},
-	DONATION_PROOF_SUBMITTED: {color: "gold", text: "Proof Submitted"},
-	REQUEST_CLOSED: {color: "green", text: "Request Closed"},
 };
 
 const NgoRequestsTable: React.FC<NgoRequestsTableProps> = ({loading, requests, onViewDetailsClick, onAssignDonorClick}) => {
@@ -45,6 +42,11 @@ const NgoRequestsTable: React.FC<NgoRequestsTableProps> = ({loading, requests, o
 			render: (patientName: string, record: Request) => (
 				<div>
 					<div className="font-medium text-gray-900">{patientName}</div>
+					<Show IF={!!record.sentToYou}>
+						<Tag color="purple" className="!m-0">
+							Sent to you
+						</Tag>
+					</Show>
 					{record.contact && (
 						<a href={`tel:${record.contact}`} className="text-xs whitespace-nowrap">
 							{record.contact}
@@ -59,11 +61,17 @@ const NgoRequestsTable: React.FC<NgoRequestsTableProps> = ({loading, requests, o
 		{
 			title: "Status",
 			render: (_: unknown, record: Request) => {
-				const status = STATUS[record.lastActivity ?? ""] ?? {color: "default", text: "Unknown"};
+				const status = getRequestStatus(record.lastActivity);
+				const open = isOpenRequest(record.lastActivity);
 				return (
-					<Tag color={status.color} className="!m-0">
-						{status.text}
-					</Tag>
+					<div>
+						<Tag color={status.color} className="!m-0">
+							{status.label}
+						</Tag>
+						<Show IF={open && !!record.askedCount}>
+							<div className="mt-1 text-xs text-gray-500 whitespace-nowrap">{record.saidYesCount ? <strong className="text-blue-600">{record.saidYesCount} said yes, please confirm</strong> : `${record.askedCount} asked`}</div>
+						</Show>
+					</div>
 				);
 			},
 		},
@@ -75,9 +83,9 @@ const NgoRequestsTable: React.FC<NgoRequestsTableProps> = ({loading, requests, o
 					<Button size="small" onClick={() => onViewDetailsClick(record)}>
 						View Details
 					</Button>
-					<Show IF={record.lastActivity === "REQUEST_SENT"}>
+					<Show IF={isOpenRequest(record.lastActivity)}>
 						<Button size="small" type="primary" onClick={() => onAssignDonorClick(record)}>
-							Assign Donor
+							Find Donors
 						</Button>
 					</Show>
 				</div>

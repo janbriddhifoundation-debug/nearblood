@@ -12,6 +12,7 @@ NearBlood runs on the VPS `189.72.155.160` (SSH host `diagnosio-vps`, user `depl
 | Settings and secrets | `/srv/nearblood/.env` (mode 600; never commit) |
 | Backups | `/srv/nearblood/backups` (02:30 daily, kept 14 days) |
 | Daily reminders | `daily-cron.sh` at 09:00 from the `deploy` user's crontab |
+| Overdue requests, donation reminders | `hourly-cron.sh` at 17 minutes past every hour (`17 * * * *`), same crontab |
 | SEO | nginx sends `www.nearblood.com` to `https://nearblood.com` (301) and adds HSTS; the app serves `sitemap.xml`, `robots.txt`, `manifest.webmanifest` and the share image (`opengraph-image`). |
 | DNS | Hostinger (nameservers `ns1/ns2.dns-parking.com`): `A @ → 189.72.155.160`, `www` CNAME → `nearblood.com`. Hostinger email records (MX, SPF, DKIM, DMARC) are kept for `@nearblood.com` mail. |
 
@@ -72,7 +73,7 @@ sudo docker compose start app
 
 1. On the new server: install Docker, create `/srv/nearblood`, copy `.env`, `docker-compose.yml`, the scripts and the latest backup.
 2. `sudo docker compose up -d db files`, restore the backup (above), load the app image and `sudo docker compose up -d`.
-3. Add the nginx site from `deploy/nginx-nearblood.conf`, run `sudo certbot --nginx -d nearblood.com -d www.nearblood.com`, add the two cron lines, then point the `A` record at the new server.
+3. Add the nginx site from `deploy/nginx-nearblood.conf`, run `sudo certbot --nginx -d nearblood.com -d www.nearblood.com`, add the three cron lines, then point the `A` record at the new server.
 
 ## History
 

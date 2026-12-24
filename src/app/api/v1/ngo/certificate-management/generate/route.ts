@@ -106,6 +106,7 @@ export async function POST(req: NextRequest) {
 
         Request: {
           include: {
+            DonationProof: {select: {reviewStatus: true}},
             RequestActivity: {
               orderBy: {
                 createdAt: "desc",
@@ -150,6 +151,21 @@ export async function POST(req: NextRequest) {
         {
           status: 400,
         },
+      );
+    }
+
+    if (requestDonor.donated !== true) {
+      return NextResponse.json(
+        {error: "First mark that this donor gave blood."},
+        {status: 400},
+      );
+    }
+
+    const proofs = requestDonor.Request?.DonationProof ?? [];
+    if (proofs.length > 0 && proofs.every((proof) => proof.reviewStatus === "REJECTED")) {
+      return NextResponse.json(
+        {error: "The donation proof was rejected. Upload a new one first."},
+        {status: 400},
       );
     }
 

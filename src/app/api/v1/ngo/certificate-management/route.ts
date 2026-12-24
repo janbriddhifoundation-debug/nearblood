@@ -101,6 +101,11 @@ export async function GET(req: NextRequest) {
               ? "REQUEST_CLOSED"
               : "DONOR_ASSIGNED",
 
+          donated: requestDonor.donated,
+
+          // Expired, or closed by the requester without a donation
+          isAbandoned: ["REQUEST_EXPIRED", "REQUEST_CANCELLED"].includes(latestActivity),
+
           hasCertificate: !!requestDonor.DonationCertificate,
 
           certificateNumber:
@@ -135,7 +140,7 @@ export async function GET(req: NextRequest) {
 
         const matchesStatus = status ? item.status === status : true;
 
-        return matchesAllowedStatus && matchesStatus;
+        return matchesAllowedStatus && matchesStatus && !item.isAbandoned;
       });
 
     const total = transformedData.length;

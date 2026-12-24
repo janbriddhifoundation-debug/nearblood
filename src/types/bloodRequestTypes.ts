@@ -63,4 +63,8 @@ export interface IBloodRequest {
 	DonationProof: IDonationProof[];
 	RequestDonors?: IRequestDonor[];
 	status?: string;
+	// Set when the request was sent through this NGO's own link
+	Organisation?: {name: string | null} | null;
+	noNgoNearby?: boolean;
+	proofRejected?: boolean;
 }

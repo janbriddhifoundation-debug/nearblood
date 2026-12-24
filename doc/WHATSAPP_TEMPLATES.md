@@ -89,6 +89,12 @@ Hi {{1}}, the donation proof for request {{2}} could not be accepted. Reason: {{
 ```
 Variables: name (requester or NGO), request ID, reason. No button.
 
+### 14. `nb_donor_ask` — Can you donate? (to donor)
+```
+Hi {{1}}, {{2}} is looking for a donor. {{3}} blood is needed at {{4}} by {{5}}. Can you donate?
+```
+Variables: donor name, NGO name, blood group, hospital, date and time. Button: Visit website → `https://nearblood.com/{{1}}` (text: "Answer").
+
 ### 13. `nb_login_code` — Sign-in code (phone login)
 Category: **Authentication** (not Utility). In WhatsApp Manager choose Authentication → "Copy code" button; Meta writes the text itself:
 ```

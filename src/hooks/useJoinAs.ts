@@ -6,6 +6,7 @@ import {useSignIn} from "@/hooks/useSignIn";
 import {useRouter} from "next/navigation";
 import {message} from "antd";
 import {getDashboardPath, isPersonalRole} from "@/utils/roleRoutes";
+import {getLinkedNgoId, getNgoRequestSignInPath, getRequestFormPath} from "@/utils/requestLink";
 import {trackPixelOnce} from "@/utils/metaPixel";
 import {NGO_PIXEL_EVENTS} from "@/data/PixelEvents";
 
@@ -76,6 +77,11 @@ export function useJoinAs() {
 			if (status !== "authenticated") {
 				// Requesting blood starts on the home page quick request form (it signs in once the basics are filled)
 				if (target === "user") {
+					const linkedNgo = getLinkedNgoId(window.location.pathname);
+					if (linkedNgo) {
+						startSignIn(getNgoRequestSignInPath(linkedNgo));
+						return;
+					}
 					const form = window.location.pathname === "/" ? document.getElementById("request") : null;
 					if (form) form.scrollIntoView({behavior: "smooth", block: "start"});
 					else router.push("/#request");
@@ -100,7 +106,8 @@ export function useJoinAs() {
 
 			if (target === "user") {
 				if (isPersonalRole(role)) {
-					router.push("/user/request");
+					const linkedNgo = getLinkedNgoId(window.location.pathname);
+					router.push(linkedNgo ? getRequestFormPath(linkedNgo) : "/user/request");
 				} else {
 					message.info("Please sign in with a personal Google account to request blood.");
 				}

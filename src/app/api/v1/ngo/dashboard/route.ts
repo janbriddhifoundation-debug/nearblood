@@ -40,11 +40,11 @@ export async function GET() {
 				LEFT JOIN LATERAL (
 					SELECT activity FROM "RequestActivity" WHERE "requestId" = r.id ORDER BY "createdAt" DESC LIMIT 1
 				) ra ON true
-				WHERE EXISTS (
+				WHERE (r."organisationId" = ${organisationId} OR (r."organisationId" IS NULL AND EXISTS (
 					SELECT 1 FROM "OrganisationRegion" g
 					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${requestRadiusMeters})
-				)
-				AND ra.activity IS DISTINCT FROM 'REQUEST_CLOSED'
+				)))
+				AND ra.activity IN ('REQUEST_SENT', 'DONORS_ASSIGNED')
 				ORDER BY r."createdAt" DESC
 				LIMIT 5
 			`,
@@ -54,11 +54,11 @@ export async function GET() {
 				LEFT JOIN LATERAL (
 					SELECT activity FROM "RequestActivity" WHERE "requestId" = r.id ORDER BY "createdAt" DESC LIMIT 1
 				) ra ON true
-				WHERE EXISTS (
+				WHERE (r."organisationId" = ${organisationId} OR (r."organisationId" IS NULL AND EXISTS (
 					SELECT 1 FROM "OrganisationRegion" g
 					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${requestRadiusMeters})
-				)
-				AND ra.activity IS DISTINCT FROM 'REQUEST_CLOSED'
+				)))
+				AND ra.activity IN ('REQUEST_SENT', 'DONORS_ASSIGNED')
 			`,
 			prisma.donor.groupBy({by: ["status"], where: {organisationId}, _count: {_all: true}}),
 			prisma.donor.count({where: {organisationId, status: "APPROVED", isAvailable: true}}),

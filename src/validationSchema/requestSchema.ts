@@ -34,4 +34,6 @@ export const requestSchema = z.object({
 			message: "Invalid Indian phone number",
 		}),
 	notes: z.string().optional(),
+	// NGO whose own request link was used
+	organisationId: z.string().trim().min(1).nullish(),
 });

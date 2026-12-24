@@ -107,6 +107,11 @@ export async function GET(req: NextRequest) {
           return null;
         }
 
+        // Expired, or closed by the requester without a donation
+        if (["REQUEST_EXPIRED", "REQUEST_CANCELLED"].includes(latestActivity)) {
+          return null;
+        }
+
         const assignedAt = donorAssignedActivity.createdAt;
 
         const derivedStatus =

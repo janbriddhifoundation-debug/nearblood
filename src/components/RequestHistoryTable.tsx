@@ -4,6 +4,7 @@ import {Button, Tag} from "antd";
 import {useRouter} from "next/navigation";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
 import {CaretRightOutlined} from "@ant-design/icons";
+import {getRequestStatus} from "@/data/RequestStatus";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
 interface RequestHistoryTableProps {
@@ -23,31 +24,6 @@ const RequestHistoryTable: React.FC<RequestHistoryTableProps> = ({requests, load
 			case "low":
 			default:
 				return "bg-green-100 text-green-700";
-		}
-	};
-
-	const getStatusStyles = (status: string | undefined) => {
-		switch (status) {
-			case "DONORS_ASSIGNED":
-				return "text-green-600";
-			case "REQUEST_CLOSED":
-				return "text-orange-500";
-			case "REQUEST_SENT":
-			default:
-				return "text-gray-600";
-		}
-	};
-
-	const getStatusText = (status: string | undefined) => {
-		switch (status) {
-			case "REQUEST_SENT":
-				return "Request Sent";
-			case "DONORS_ASSIGNED":
-				return "Donors Assigned";
-			case "REQUEST_CLOSED":
-				return "Request Closed";
-			default:
-				return "Unknown";
 		}
 	};
 
@@ -98,26 +74,8 @@ const RequestHistoryTable: React.FC<RequestHistoryTableProps> = ({requests, load
 			key: "status",
 			dataIndex: "status",
 			render: (status: string) => {
-				let color = "";
-				let text = "-";
-				switch (status) {
-					case "REQUEST_SENT":
-						color = "text-gray-500";
-						text = "Request Sent";
-						break;
-					case "DONORS_ASSIGNED":
-						color = "text-green-600";
-						text = "Donors Assigned";
-						break;
-					case "REQUEST_CLOSED":
-						color = "text-orange-500";
-						text = "Request Closed";
-						break;
-					default:
-						color = "text-gray-400";
-						text = "Unknown";
-				}
-				return <span className={color}>{text}</span>;
+				const {color, label} = getRequestStatus(status);
+				return <Tag color={color}>{label}</Tag>;
 			},
 		},
 		{
@@ -181,7 +139,7 @@ const RequestHistoryTable: React.FC<RequestHistoryTableProps> = ({requests, load
 
 								<div>
 									<p className="text-sm text-gray-500">Status</p>
-									<p className={`font-medium ${getStatusStyles(item.status)}`}>{getStatusText(item.status)}</p>
+									<Tag color={getRequestStatus(item.status).color}>{getRequestStatus(item.status).label}</Tag>
 								</div>
 							</div>
 

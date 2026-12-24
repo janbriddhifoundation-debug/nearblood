@@ -13,6 +13,8 @@ const REQUEST_STATUS_TAGS: Record<string, {label: string; color: string}> = {
 	DONORS_ASSIGNED: {label: "Assigned", color: "processing"},
 	DONATION_PROOF_SUBMITTED: {label: "Proof Submitted", color: "purple"},
 	REQUEST_CLOSED: {label: "Completed", color: "success"},
+	REQUEST_CANCELLED: {label: "No Longer Needed", color: "default"},
+	REQUEST_EXPIRED: {label: "Expired", color: "default"},
 };
 
 interface DonorDonationsTableProps {

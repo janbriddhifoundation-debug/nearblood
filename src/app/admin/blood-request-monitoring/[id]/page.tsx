@@ -1,5 +1,6 @@
 "use client";
 
+import {getRequestStatus} from "@/data/RequestStatus";
 import { useCallback, useEffect, useState } from "react";
 
 import axios from "axios";
@@ -239,6 +240,10 @@ export default function BloodRequestDetailsPage() {
             Track the current request progress
           </Text>
         </div>
+
+        {(latestActivity === "REQUEST_EXPIRED" || latestActivity === "REQUEST_CANCELLED") && (
+          <Tag className="!mb-4">{getRequestStatus(latestActivity).label}</Tag>
+        )}
 
         <div className="hidden lg:block">
           <Steps current={getCurrentStep(latestActivity)} items={stepsItems} />

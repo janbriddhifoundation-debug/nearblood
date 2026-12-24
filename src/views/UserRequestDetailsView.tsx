@@ -1,10 +1,13 @@
 "use client";
 
+import NoNgoNotice from "@/components/NoNgoNotice";
+import RequestStatusActions from "@/components/RequestStatusActions";
+import {getRequestStatus} from "@/data/RequestStatus";
 import Show from "@/components/Show";
 import UrgencyTag from "@/components/UrgencyTag";
 import {IBloodRequest} from "@/types/bloodRequestTypes";
 import {LeftOutlined, UserOutlined, HeartOutlined} from "@ant-design/icons";
-import {Alert, Avatar, Badge, Button, Card, Divider, Image} from "antd";
+import {Alert, Avatar, Button, Card, Divider, Image, Tag} from "antd";
 import axios from "axios";
 import dayjs from "dayjs";
 import {useRouter} from "next/navigation";
@@ -53,14 +56,8 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 					<div className="font-semibold text-md md:text-lg">Request Details (#{requestData.id})</div>
 
 					<div>
-						<Show IF={requestData?.status === "REQUEST_SENT"}>
-							<Badge status="warning" text={<>Finding donor</>} />
-						</Show>
-						<Show IF={requestData?.status === "DONORS_ASSIGNED"}>
-							<Badge status="processing" text={<>Donors Assigned</>} />
-						</Show>
-						<Show IF={requestData?.status === "REQUEST_CLOSED"}>
-							<Badge status="success" text={<>Request Closed</>} />
+						<Show IF={!!requestData?.status}>
+							<Tag color={getRequestStatus(requestData.status).color}>{getRequestStatus(requestData.status).label}</Tag>
 						</Show>
 					</div>
 				</div>
@@ -76,6 +73,17 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 					</Button>
 				</div>
 			</div>
+
+			<Show IF={!!requestData.noNgoNearby}>
+				<NoNgoNotice sent className="!mb-6" />
+			</Show>
+			<Show IF={!!requestData.Organisation?.name}>
+				<Alert type="info" showIcon className="!mb-6" message={`Sent directly to ${requestData.Organisation?.name}`} />
+			</Show>
+
+			<Show IF={!!requestData.id}>
+				<RequestStatusActions requestId={String(requestData.id)} status={requestData.status} requirementDate={requestData.requirementDate} proofRejected={requestData.proofRejected} onChanged={fetchData} />
+			</Show>
 
 			{/* Patient Information */}
 			<Divider orientation="left">Patient Information</Divider>
@@ -147,6 +155,9 @@ const UserRequestDetailsView = ({id}: {id: string}) => {
 				Donors
 			</Divider>
 
+			<Show IF={!requestData.RequestDonors?.length}>
+				<Alert message="No donor confirmed yet. Their details appear here once the NGO confirms them." type="info" />
+			</Show>
 			{requestData.RequestDonors?.map((item, idx) => (
 				<Card type="inner" key={idx} className="mb-3">
 					<div className="flex flex-col md:flex-row justify-between gap-4">

@@ -160,7 +160,9 @@ export default function BloodRequestMonitoringPage() {
             ? "blue"
             : statusValue === "ONGOING"
               ? "orange"
-              : "green";
+              : statusValue === "CLOSED"
+                ? "green"
+                : "default";
 
         return <Tag color={color}>{statusValue || "-"}</Tag>;
       },
@@ -228,6 +230,16 @@ export default function BloodRequestMonitoringPage() {
               {
                 label: "Closed",
                 value: "CLOSED",
+              },
+
+              {
+                label: "Expired",
+                value: "EXPIRED",
+              },
+
+              {
+                label: "Closed by requester",
+                value: "CANCELLED",
               },
             ]}
           />

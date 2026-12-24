@@ -1,157 +1,33 @@
-import { getActiveUser } from "@/services/userService";
-import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "../../../../../../prisma/prisma";
-import { getErrorMessage } from "@/utils/getErrorMessage";
-import { notifyRequestFulfilled } from "@/services/messaging/requestMessages";
+import {NextRequest, NextResponse} from "next/server";
+import {prisma} from "../../../../../../prisma/prisma";
+import {getActiveUser} from "@/services/userService";
+import {saveDonationProof} from "@/services/proofService";
+import {notifyRequestFulfilled} from "@/services/messaging/requestMessages";
+import {proofUploadSchema} from "@/validationSchema/donorAskSchema";
+import {getErrorMessage} from "@/utils/getErrorMessage";
 
+// An NGO with a donor on the request uploads the donation proof, which closes the request
 export async function POST(req: NextRequest) {
-  try {
-    const { error, response, user } = await getActiveUser();
+	try {
+		const {error, response, user} = await getActiveUser();
+		if (error) return response;
+		if (!user.organisationId) return NextResponse.json({error: "Unauthorized request"}, {status: 403});
 
-    if (error) {
-      return response;
-    }
+		const validationResult = proofUploadSchema.safeParse(await req.json());
+		if (!validationResult.success) return NextResponse.json({error: validationResult.error.issues[0].message}, {status: 400});
+		const {requestId, fileNames, feedback} = validationResult.data;
 
-    if (!user?.organisationId) {
-      return NextResponse.json(
-        {
-          error: "Unauthorized request",
-        },
-        {
-          status: 403,
-        },
-      );
-    }
+		const helping = await prisma.requestDonors.count({where: {requestId, organisationId: user.organisationId}});
+		if (!helping) return NextResponse.json({error: "You do not have permission to upload proof for this request."}, {status: 403});
 
-    const parsedData = await req.json();
+		const saved = await saveDonationProof({requestId, fileNames, feedback, userId: user.id});
+		if (saved.error !== null) return NextResponse.json({error: saved.error}, {status: 409});
 
-    if (!parsedData?.requestId) {
-      return NextResponse.json(
-        {
-          error: "Request ID is required.",
-        },
-        {
-          status: 400,
-        },
-      );
-    }
+		// Requester's next step: thank the NGO (in-app now; email/WhatsApp when configured)
+		if (saved.closedNow) await notifyRequestFulfilled(requestId);
 
-    if (!parsedData?.fileNames?.length) {
-      return NextResponse.json(
-        {
-          error: "Please upload at least one file.",
-        },
-        {
-          status: 400,
-        },
-      );
-    }
-
-    const requestDonor = await prisma.requestDonors.findFirst({
-      where: {
-        requestId: parsedData.requestId,
-        organisationId: user.organisationId,
-      },
-    });
-
-    if (!requestDonor) {
-      return NextResponse.json(
-        {
-          error: "You do not have permission to upload proof for this request.",
-        },
-        {
-          status: 403,
-        },
-      );
-    }
-
-    const existingProof = await prisma.donationProof.findFirst({
-      where: {
-        requestId: parsedData.requestId,
-      },
-    });
-
-    if (existingProof) {
-      return NextResponse.json(
-        {
-          error: "Donation proof already uploaded for this request.",
-        },
-        {
-          status: 400,
-        },
-      );
-    }
-
-    const donationProofData = parsedData.fileNames.map((fileName: string) => ({
-      requestId: parsedData.requestId,
-      filekey: fileName,
-    }));
-
-    const [insertedData] = await Promise.all([
-      prisma.donationProof.createManyAndReturn({
-        data: donationProofData,
-      }),
-
-      prisma.upload.updateMany({
-        where: {
-          filekey: {
-            in: parsedData.fileNames,
-          },
-        },
-        data: {
-          type: "BLOOD_DONATION_PROOF",
-        },
-      }),
-    ]);
-
-    if (parsedData.feedback) {
-      await prisma.request.update({
-        where: {
-          id: parsedData.requestId,
-        },
-        data: {
-          feedback: parsedData.feedback,
-          updatedAt: new Date(),
-        },
-      });
-    }
-
-    await prisma.requestActivity.create({
-      data: {
-        requestId: parsedData.requestId,
-        activity: "DONATION_PROOF_SUBMITTED",
-      },
-    });
-
-    await prisma.requestActivity.create({
-      data: {
-        requestId: parsedData.requestId,
-        activity: "REQUEST_CLOSED",
-      },
-    });
-
-    // Requester's next step: thank the NGO (in-app now; email/WhatsApp when configured)
-    await notifyRequestFulfilled(parsedData.requestId);
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: insertedData,
-      },
-      {
-        status: 200,
-      },
-    );
-  } catch (error) {
-    const errorMessage = getErrorMessage(error);
-
-    return NextResponse.json(
-      {
-        error: errorMessage,
-      },
-      {
-        status: 500,
-      },
-    );
-  }
+		return NextResponse.json({success: true}, {status: 200});
+	} catch (error) {
+		return NextResponse.json({error: getErrorMessage(error)}, {status: 500});
+	}
 }

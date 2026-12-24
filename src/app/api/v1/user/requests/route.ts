@@ -5,8 +5,10 @@ import {requestSchema} from "@/validationSchema/requestSchema";
 import dayjs from "dayjs";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {createRequestActivity} from "@/services/requestActivityService";
-import {notifyNearbyNgosOfRequest} from "@/services/messaging/requestMessages";
+import {notifyNearbyNgosOfRequest, notifyNoNgoForRequest} from "@/services/messaging/requestMessages";
+import {getNgoIdsNear} from "@/services/requestCoverageService";
 import {runInBackground} from "@/services/messaging/background";
+import {emailRequestReceived} from "@/services/messaging/requestEmails";
 
 // Get all request & activities for the authenticated user
 export async function GET(request: NextRequest) {
@@ -27,6 +29,7 @@ export async function GET(request: NextRequest) {
 						createdAt: "desc",
 					},
 				},
+				DonationProof: {select: {reviewStatus: true}},
 			},
 			orderBy: {
 				createdAt: "desc",
@@ -40,9 +43,12 @@ export async function GET(request: NextRequest) {
 			};
 		});
 
-		// If status=open, filter out requests that contain any REQUEST_CLOSED activity
-		if (statusQuery === "open") {
-			requestsWithActivities = requestsWithActivities.filter((item) => !item.RequestActivity.some((activity) => activity.activity === "REQUEST_CLOSED"));
+		// needs-proof: a donor is confirmed, or the uploaded proof was rejected and a new one is needed
+		if (statusQuery === "needs-proof") {
+			requestsWithActivities = requestsWithActivities.filter((item) => {
+				const latest = item.RequestActivity[0]?.activity;
+				return latest === "DONORS_ASSIGNED" || (latest === "REQUEST_CLOSED" && item.DonationProof.length > 0 && item.DonationProof.every((proof) => proof.reviewStatus === "REJECTED"));
+			});
 		}
 
 		return NextResponse.json({success: true, requests: requestsWithActivities}, {status: 200});
@@ -86,6 +92,18 @@ export async function POST(req: NextRequest) {
 			);
 		}
 
+		// An hour of slack for "needed now"
+		if (dayjs(requirementDateTime).isBefore(dayjs().subtract(1, "hour"))) {
+			return NextResponse.json({error: "The date and time needed have already passed. Please choose a later time."}, {status: 400});
+		}
+
+		// Sent through an NGO's own link: it goes to that NGO only
+		const {organisationId} = validationResult.data;
+		if (organisationId) {
+			const ngo = await prisma.organisation.findFirst({where: {id: organisationId, approvedAt: {not: null}}, select: {id: true}});
+			if (!ngo) return NextResponse.json({error: "This NGO can't take requests right now. Please send your request to the NGOs near the hospital instead."}, {status: 400});
+		}
+
 		// WhatsApp consent from the request form (sent to the contact number)
 		if (typeof parsedData?.whatsappOptIn === "boolean" && parsedData.whatsappOptIn !== user.whatsappOptIn) {
 			await prisma.user.update({where: {id: user.id}, data: {whatsappOptIn: parsedData.whatsappOptIn, whatsappOptInAt: parsedData.whatsappOptIn ? new Date() : null}});
@@ -108,10 +126,12 @@ export async function POST(req: NextRequest) {
 		const {error: activityError, response: activityResponse} = await createRequestActivity({requestId: newRequest.id, activity: "REQUEST_SENT"});
 		if (activityError) return activityResponse;
 
-		// Alert NGOs covering this area (after the location is saved)
-		runInBackground(() => notifyNearbyNgosOfRequest(newRequest.id));
+		// Alert the chosen NGO, or those covering this area (after the location is saved). Nobody there: our team is told instead.
+		const ngoCount = organisationId ? 1 : (await getNgoIdsNear(validationResult.data.latitude, validationResult.data.longitude)).length;
+		runInBackground(() => (ngoCount ? notifyNearbyNgosOfRequest(newRequest.id) : notifyNoNgoForRequest(newRequest.id)));
+		runInBackground(() => emailRequestReceived(newRequest.id, ngoCount));
 
-		return NextResponse.json({success: true, request: newRequest}, {status: 201});
+		return NextResponse.json({success: true, request: newRequest, ngoCount}, {status: 201});
 	} catch (error) {
 		const errorMessage = getErrorMessage(error);
 		return NextResponse.json({error: errorMessage}, {status: 500});

@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { UploadFile, UploadProps } from "antd";
 import axios from "axios";
+import {getErrorMessage} from "@/utils/getErrorMessage";
 import {UPLOAD_RULES} from "@/data/Uploads";
 import {checkUploadFile} from "@/utils/checkUploadFile";
 
@@ -146,9 +147,7 @@ const NgoUploadProofView = () => {
 
       router.push("/ngo/donation-verification");
     } catch (error) {
-      console.error(error);
-
-      message.error("Failed to submit proof. Please try again.");
+      message.error(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }

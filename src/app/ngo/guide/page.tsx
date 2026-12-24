@@ -49,7 +49,9 @@ const SECTIONS: TSection[] = [
 		intro: "Requests from hospitals in the locations you serve come straight to you.",
 		steps: [
 			<>Open <strong>Blood requests</strong> to see requests near you with the blood group, units, hospital and date needed.</>,
-			<>If you have suitable donors, <strong>assign</strong> them to the request and contact the requester. Donors with a NearBlood login are notified too.</>,
+			<>Choose <strong>Find Donors</strong>. Your matching donors are picked for you: ask them all by email with one click.</>,
+			<>Donors answer with one tap, without signing in. Call the ones who say yes, then <strong>confirm</strong> them. Only then does the family see their details.</>,
+			<>Share <strong>your request link</strong> so families can send a request only to you.</>,
 			<>Act quickly: patients usually need blood within hours.</>,
 		],
 		link: {href: "/ngo/requests", label: "Go to Blood Requests"},
@@ -61,7 +63,8 @@ const SECTIONS: TSection[] = [
 		intro: "Proof closes the request and earns your donors their certificates.",
 		steps: [
 			<>After the donation, the family uploads proof (for example the blood bank slip). You can also upload it yourself from <strong>Donation verification</strong>.</>,
-			<>Our team checks the proof. Once it is approved, the request is closed and your donors&apos; certificates are issued.</>,
+			<>The proof closes the request. Our team checks it; if it isn&apos;t clear, you&apos;ll be asked for a new one.</>,
+			<>Under <strong>Certificates</strong>, mark which donors gave blood and issue their certificates.</>,
 		],
 		link: {href: "/ngo/donation-verification", label: "Go to Confirm Donations"},
 	},

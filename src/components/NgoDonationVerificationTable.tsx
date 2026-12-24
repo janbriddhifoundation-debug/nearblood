@@ -10,6 +10,7 @@ export type DonationVerificationRecord = {
   patientName?: string;
   status?: string;
   hasProof?: boolean;
+  proofRejected?: boolean;
   proofId?: string | null;
   proofFileKey?: string | null;
   request?: Record<string, unknown>;
@@ -91,7 +92,7 @@ const NgoDonationVerificationTable: React.FC<
               color: isClosed ? "green" : "blue",
             }}
           >
-            {isClosed ? "Request Closed" : "Donors Assigned"}
+            {isClosed ? "Fulfilled" : "Donor Confirmed"}
           </span>
         );
       },
@@ -104,7 +105,7 @@ const NgoDonationVerificationTable: React.FC<
             View Details
           </Button>
 
-          {record.hasProof ? (
+          {record.hasProof && !record.proofRejected ? (
             <Button
               size="small"
               type="primary"
@@ -119,7 +120,7 @@ const NgoDonationVerificationTable: React.FC<
               loading={uploadingRequestId === record.id}
               onClick={() => onUploadProofClick(record)}
             >
-              Upload Proof
+              {record.proofRejected ? "Upload New Proof" : "Upload Proof"}
             </Button>
           )}
         </div>

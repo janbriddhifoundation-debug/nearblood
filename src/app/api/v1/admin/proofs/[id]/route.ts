@@ -5,6 +5,7 @@ import {logAudit} from "@/services/auditService";
 import {notifyOrganisation, notifyUsers} from "@/services/notificationService";
 import {runInBackground} from "@/services/messaging/background";
 import {waProofRejected} from "@/services/messaging/whatsappMessages";
+import {emailProofRejected} from "@/services/messaging/requestEmails";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {proofReviewSchema} from "@/validationSchema/adminSchema";
 
@@ -52,12 +53,13 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 			const notification = {
 				type: "PROOF_REJECTED",
 				title: `Donation proof rejected for request ${proof.requestId}`,
-				message: reviewNote ?? "Please contact NearBlood support.",
+				message: `${reviewNote ? `${reviewNote}. ` : ""}Please upload a new proof.`,
 			};
-			await notifyUsers([proof.Request.userId], {...notification, link: `/user/request/${proof.requestId}`});
+			await notifyUsers([proof.Request.userId], {...notification, link: `/user/upload-proof?request=${proof.requestId}`});
 			const organisationIds = [...new Set(proof.Request.RequestDonors.map((rd) => rd.organisationId).filter((value): value is string => !!value))];
 			await Promise.all(organisationIds.map((organisationId) => notifyOrganisation(organisationId, {...notification, link: "/ngo/donation-verification"})));
 			runInBackground(() => waProofRejected(proof.requestId, reviewNote ?? "Please contact NearBlood support", organisationIds));
+			runInBackground(() => emailProofRejected(proof.requestId, reviewNote ?? "The proof couldn't be checked", organisationIds));
 		}
 
 		return NextResponse.json({success: true}, {status: 200});

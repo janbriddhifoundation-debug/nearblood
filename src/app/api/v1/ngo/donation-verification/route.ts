@@ -103,6 +103,10 @@ export async function GET(req: NextRequest) {
             latestActivity === "REQUEST_CLOSED" ||
             latestActivity === "DONATION_PROOF_SUBMITTED",
 
+          proofRejected:
+            !!requestDonor.Request?.DonationProof?.length &&
+            requestDonor.Request.DonationProof.every((proof) => proof.reviewStatus === "REJECTED"),
+
           proofId: donationProof?.id ?? null,
 
           proofFileKey: donationProof?.filekey

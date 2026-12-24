@@ -96,7 +96,7 @@ const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({data, isModalO
 					</div>
 					<div>
 						<span className="text-gray-500">Requirement Date:</span>
-						<span className="ml-2 text-gray-400">{data?.requirementDate ? new Date(data.requirementDate).toLocaleDateString() : "-"}</span>
+						<span className="ml-2 text-gray-400">{data?.requirementDate ? dayjs(data.requirementDate).format("D MMMM, YYYY h:mm A") : "-"}</span>
 					</div>
 					<div>
 						<span className="text-gray-500">Created At:</span>
@@ -110,7 +110,7 @@ const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({data, isModalO
 			</div>
 
 			<Divider orientation="left" className="py-6">
-				Assigned Donors
+				Confirmed Donors
 			</Divider>
 
 			<div className="min-w-full overflow-x-auto pb-2">

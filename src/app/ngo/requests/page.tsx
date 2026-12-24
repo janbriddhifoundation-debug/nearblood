@@ -10,6 +10,7 @@ import NgoRequestsTable from "@/components/NgoRequestsTable";
 import RequestDetailsModal from "@/components/RequestDetailsModal";
 import AssignDonorModal from "@/components/AssignDonorModal";
 import PageHeader from "@/components/PageHeader";
+import RequestLinkCard from "@/components/Ngo/RequestLinkCard";
 
 const Page = () => {
 	const [loading, setLoading] = useState(false);
@@ -58,7 +59,9 @@ const Page = () => {
 
 	return (
 		<div className="dashboard-page">
-			<PageHeader title="Blood Requests" description="Blood requests from hospitals in the areas your NGO covers. If you have a donor with the needed blood group, assign them and contact the requester." />
+			<PageHeader title="Blood Requests" description="Blood requests from hospitals in the areas your NGO covers, and those sent to you through your link. Choose Find Donors to ask your matching donors by email, then confirm the ones who say yes." />
+
+			<RequestLinkCard />
 
 			<div className="flex flex-wrap gap-2 mb-6 items-center">
 				<Input placeholder="Search by patient name" value={searchValue} onChange={(e) => setSearchValue(e.target.value)} allowClear className="!w-full sm:!w-[280px]" />
@@ -87,6 +90,7 @@ const Page = () => {
 			<AssignDonorModal
 				requestData={assignDonorModalData}
 				isModalOpen={isAssignDonorModalOpen}
+				onChanged={() => fetchRequests(debouncedSearchValue)}
 				handleCancel={() => {
 					setIsAssignDonorModalOpen(false);
 					setAssignDonorModalData(null);

@@ -12,6 +12,7 @@ import RoleSelectModal from "./RoleSelectModal";
 import axios from "axios";
 import {getDashboardPath, isPersonalRole, TRole} from "@/utils/roleRoutes";
 import {accountLabel} from "@/data/PhoneLogin";
+import {getLinkedNgoId, getRequestFormPath} from "@/utils/requestLink";
 
 // Sign-in / account controls for the public header. "stacked" is the full-width layout used in the mobile menu.
 const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => {
@@ -24,7 +25,8 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 
 	// Full reload so the session picks up the new role, then middleware routes to the right onboarding step
 	const handleRoleUpdated = (role: TRole) => {
-		window.location.href = getDashboardPath(role);
+		const linkedNgo = getLinkedNgoId(window.location.pathname);
+		window.location.href = role === "user" && linkedNgo ? getRequestFormPath(linkedNgo) : getDashboardPath(role);
 	};
 
 	useEffect(() => {
@@ -34,13 +36,15 @@ const AuthButtons = ({variant = "header"}: {variant?: "header" | "stacked"}) => 
 
 		// Home page quick request: someone who needs blood skips the role picker and continues on the full form
 		if (intent === "request") {
+			// ngo = came from that NGO's own request link
+			const formPath = getRequestFormPath(new URLSearchParams(window.location.search).get("ngo"));
 			if (!role) {
 				axios
 					.post("/api/auth/upsert-user", {role: "user"})
-					.then(({data}) => (window.location.href = isPersonalRole(data.user?.role) ? "/user/request?draft=1" : getDashboardPath(data.user?.role)))
+					.then(({data}) => (window.location.href = isPersonalRole(data.user?.role) ? formPath : getDashboardPath(data.user?.role)))
 					.catch(() => setShowRoleModal(true));
 			} else if (isPersonalRole(role)) {
-				router.replace("/user/request?draft=1");
+				router.replace(formPath);
 			}
 			return;
 		}

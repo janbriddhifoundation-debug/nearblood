@@ -8,6 +8,7 @@ import {HeartFilled, MenuOutlined} from "@ant-design/icons";
 import AuthButtons from "@/components/AuthButtons";
 import LocationButton from "@/components/Home/LocationButton";
 import {BRAND_ASSETS} from "@/data/Brand";
+import {getLinkedNgoId} from "@/utils/requestLink";
 import {useJoinAs, useJoinCta} from "@/hooks/useJoinAs";
 
 // Only the main tasks live in the header; About, Verify a certificate, FAQ and legal pages are in the footer.
@@ -28,7 +29,7 @@ const HomeHeader = ({requestsEnabled = false}: {requestsEnabled?: boolean}) => {
 	// Same behaviour as the "Request blood" card on the home page
 	const requestBlood = () => {
 		setMenuOpen(false);
-		if (!requestsEnabled) {
+		if (!requestsEnabled && !getLinkedNgoId(window.location.pathname)) {
 			message.info("Blood requests open soon. NGOs and donors can join now.");
 			return;
 		}
