@@ -5,6 +5,7 @@ import React, {useCallback, useEffect, useRef, useState} from "react";
 import dayjs from "dayjs";
 import styled from "styled-components";
 import {Form, Input, Button, Select, DatePicker, TimePicker, Row, Col, Checkbox, Alert} from "antd";
+import {REQUEST_BLOOD_GROUPS} from "@/data/Others";
 import {clearRequestDraft, loadRequestDraft, type TRequestDraft} from "@/utils/requestDraft";
 import ApprovalWaitingModal from "@/components/ApprovalWaitingModal";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
@@ -219,17 +220,9 @@ const UserRequestView = ({ngoId = null}: {ngoId?: string | null}) => {
 										Blood Group<span style={{color: "red", marginLeft: 4}}>*</span>
 									</span>
 								}
+								extra="Choose Any Group only if the hospital accepts donors of any group."
 								rules={[{required: true}]}>
-								<Select placeholder="Blood Group">
-									<Option value="A+">A+</Option>
-									<Option value="A-">A-</Option>
-									<Option value="B+">B+</Option>
-									<Option value="B-">B-</Option>
-									<Option value="O+">O+</Option>
-									<Option value="O-">O-</Option>
-									<Option value="AB+">AB+</Option>
-									<Option value="AB-">AB-</Option>
-								</Select>
+								<Select placeholder="Blood Group" options={REQUEST_BLOOD_GROUPS.map((group) => ({label: group, value: group}))} />
 							</Form.Item>
 						</Col>
 

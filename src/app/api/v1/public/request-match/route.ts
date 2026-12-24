@@ -1,7 +1,7 @@
 import {NextRequest, NextResponse} from "next/server";
 import {prisma} from "../../../../../../prisma/prisma";
 import {getPlatformSettings} from "@/services/settingsService";
-import {BLOOD_GROUPS, COMPATIBLE_DONOR_GROUPS} from "@/data/Others";
+import {COMPATIBLE_DONOR_GROUPS, REQUEST_BLOOD_GROUPS} from "@/data/Others";
 import {clientIp, rateLimit} from "@/utils/rateLimit";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 		if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
 			return NextResponse.json({error: "Choose the hospital or area"}, {status: 400});
 		}
-		if (!BLOOD_GROUPS.includes(bloodGroup)) {
+		if (!REQUEST_BLOOD_GROUPS.includes(bloodGroup)) {
 			return NextResponse.json({error: "Choose the blood group"}, {status: 400});
 		}
 		if (!rateLimit(`request-match:${clientIp(req.headers)}`, 30, 10 * 60 * 1000)) {

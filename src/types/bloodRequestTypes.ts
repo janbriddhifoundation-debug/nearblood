@@ -44,7 +44,7 @@ export interface IBloodRequest {
 	patientAddress: string;
 	relWRequester: string;
 	hospitalRegNo: string;
-	bloodGroup: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+	bloodGroup: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-" | "Any Group";
 	urgency: "low" | "medium" | "high";
 	reason: string;
 	hospital: string;

@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {REQUEST_BLOOD_GROUPS} from "@/data/Others";
 
 export const requestSchema = z.object({
 	patientName: z.string().min(2, "Patient name is required"),
@@ -9,7 +10,7 @@ export const requestSchema = z.object({
 	patientAddress: z.string().optional(),
 	relWRequester: z.string().optional(),
 	hospitalRegNo: z.string().optional(),
-	bloodGroup: z.enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], {
+	bloodGroup: z.enum(REQUEST_BLOOD_GROUPS as [string, ...string[]], {
 		errorMap: () => ({message: "Blood group is required and must be valid"}),
 	}),
 	units: z.number().min(1, "Units must be greater than zero"),

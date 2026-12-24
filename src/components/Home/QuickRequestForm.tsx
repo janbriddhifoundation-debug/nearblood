@@ -9,7 +9,7 @@ import {useSession} from "next-auth/react";
 import {useRouter} from "next/navigation";
 import LocationAutoComplete from "@/components/LocationAutoComplete";
 import Show from "@/components/Show";
-import {BLOOD_GROUPS} from "@/data/Others";
+import {ANY_BLOOD_GROUP, REQUEST_BLOOD_GROUPS} from "@/data/Others";
 import {useSignIn} from "@/hooks/useSignIn";
 import {saveRequestDraft} from "@/utils/requestDraft";
 import {getErrorMessage} from "@/utils/getErrorMessage";
@@ -73,7 +73,10 @@ const QuickRequestForm = () => {
 			setMatch(null);
 		};
 
-	const compatibleOthers = match ? match.compatibleDonors - match.sameGroupDonors : 0;
+	const anyGroup = bloodGroup === ANY_BLOOD_GROUP;
+	const exactDonors = match ? (anyGroup ? match.compatibleDonors : match.sameGroupDonors) : 0;
+	const groupLabel = anyGroup ? "" : `${bloodGroup} `;
+	const compatibleOthers = match ? match.compatibleDonors - exactDonors : 0;
 
 	return (
 		<div id="request" className="rounded-2xl bg-white p-5 sm:p-6 shadow-2xl scroll-mt-24">
@@ -84,14 +87,14 @@ const QuickRequestForm = () => {
 				<div>
 					<div className="text-sm font-medium text-gray-700 mb-2">Blood Group Needed</div>
 					<div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Blood Group Needed">
-						{BLOOD_GROUPS.map((group) => (
+						{REQUEST_BLOOD_GROUPS.map((group) => (
 							<button
 								key={group}
 								type="button"
 								role="radio"
 								aria-checked={bloodGroup === group}
 								onClick={() => edit(setBloodGroup)(group)}
-								className={`h-10 rounded-lg border text-sm font-semibold transition-colors cursor-pointer ${bloodGroup === group ? "border-brand bg-brand text-white" : "border-gray-200 bg-white text-ink hover:border-brand hover:text-brand"}`}>
+								className={`${group === ANY_BLOOD_GROUP ? "col-span-4 " : ""}h-10 rounded-lg border text-sm font-semibold transition-colors cursor-pointer ${bloodGroup === group ? "border-brand bg-brand !text-white" : "border-gray-200 bg-white text-ink hover:border-brand hover:text-brand"}`}>
 								{group}
 							</button>
 						))}
@@ -166,7 +169,7 @@ const QuickRequestForm = () => {
 									</span>
 								</div>
 								<p className="text-sm text-gray-600 mt-1 ml-6 mb-0">
-									{match.sameGroupDonors > 0 ? `${match.sameGroupDonors} ${bloodGroup} donor${match.sameGroupDonors > 1 ? "s" : ""}` : `No ${bloodGroup} donors listed yet`}
+									{exactDonors > 0 ? `${exactDonors} ${groupLabel}donor${exactDonors > 1 ? "s" : ""}` : `No ${groupLabel}donors listed yet`}
 									{compatibleOthers > 0 ? `, plus ${compatibleOthers} donor${compatibleOthers > 1 ? "s" : ""} of other groups who can give to ${bloodGroup}` : ""}. The NGO
 									{match.ngos > 1 ? "s" : ""} will call the right donors for you.
 								</p>

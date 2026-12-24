@@ -9,7 +9,7 @@ import {Button, Card, DatePicker, Spin, message} from "antd";
 import {BankOutlined, CalendarOutlined, CheckCircleOutlined, DownloadOutlined, FileTextOutlined, HeartOutlined, TeamOutlined} from "@ant-design/icons";
 import StatCard from "@/components/StatCard";
 import ChartCard, {CHART_AXIS_PROPS, CHART_COLORS} from "@/components/ChartCard";
-import {BLOOD_GROUPS} from "@/data/Others";
+import {REQUEST_BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
@@ -72,7 +72,7 @@ const Page = () => {
 	}, [fetchReport]);
 
 	const monthly = (report?.monthly ?? []).map((row) => ({...row, label: monthLabel(row.month)}));
-	const bloodGroups = BLOOD_GROUPS.map((group) => ({bloodGroup: group, count: report?.requestsByBloodGroup.find((row) => row.bloodGroup === group)?.count ?? 0}));
+	const bloodGroups = REQUEST_BLOOD_GROUPS.map((group) => ({bloodGroup: group, count: report?.requestsByBloodGroup.find((row) => row.bloodGroup === group)?.count ?? 0}));
 	const stages = STAGES.map((stage) => ({stage: stage.label, count: report?.outcomes[stage.key] ?? 0}));
 	const totals = report?.totals;
 
