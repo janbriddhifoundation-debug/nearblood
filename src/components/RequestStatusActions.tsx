@@ -23,6 +23,14 @@ const RequestStatusActions: React.FC<RequestStatusActionsProps> = ({requestId, s
 	// Two fields: one combined picker is wider than a phone
 	const [day, setDay] = useState<Dayjs | null>(null);
 	const [time, setTime] = useState<Dayjs | null>(null);
+	const openDate = () => {
+		// Still in the future (closed by mistake): keep it
+		if (!day && requirementDate && dayjs(requirementDate).isAfter(dayjs())) {
+			setDay(dayjs(requirementDate));
+			setTime(dayjs(requirementDate));
+		}
+		setDateOpen(true);
+	};
 	const newDate = day && time ? day.hour(time.hour()).minute(time.minute()).second(0) : null;
 	const [busy, setBusy] = useState(false);
 
@@ -44,7 +52,7 @@ const RequestStatusActions: React.FC<RequestStatusActionsProps> = ({requestId, s
 	const overdue = status === "REQUEST_SENT" && !!requirementDate && dayjs(requirementDate).isBefore(dayjs());
 	const expired = status === "REQUEST_EXPIRED";
 	const newDateButton = (
-		<Button type="primary" onClick={() => setDateOpen(true)}>
+		<Button type="primary" onClick={openDate}>
 			Choose a New Date
 		</Button>
 	);
@@ -83,6 +91,22 @@ const RequestStatusActions: React.FC<RequestStatusActionsProps> = ({requestId, s
 						<div>
 							<p className="mb-3">We&apos;re sorry. If you still need blood, choose a new date and we&apos;ll send your request again. Please also ask the hospital&apos;s blood bank.</p>
 							{newDateButton}
+						</div>
+					}
+				/>
+			</Show>
+			<Show IF={status === "REQUEST_CANCELLED"}>
+				<Alert
+					type="info"
+					showIcon
+					className="!mb-6"
+					message="This request is closed"
+					description={
+						<div>
+							<p className="mb-3">NGOs have stopped looking for a donor. Closed by mistake, or still need blood? Choose when you need it and we&apos;ll send your request again.</p>
+							<Button type="primary" onClick={openDate}>
+								Reopen This Request
+							</Button>
 						</div>
 					}
 				/>

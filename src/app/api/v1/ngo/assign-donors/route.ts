@@ -8,6 +8,7 @@ import {createRequestActivity} from "@/services/requestActivityService";
 import {getDonorOptions, getLatestActivity, getNgoRequest} from "@/services/ngoRequestService";
 import {standDownDonors} from "@/services/requestLifecycleService";
 import {notifyDonors, notifyUsers} from "@/services/notificationService";
+import {recordRequestEvent, recordRequestEvents} from "@/services/requestEventService";
 import {runInBackground} from "@/services/messaging/background";
 import {emailDonorConfirmed, emailDonorsConfirmed} from "@/services/messaging/requestEmails";
 import {waDonorsAssigned} from "@/services/messaging/whatsappMessages";
@@ -48,6 +49,8 @@ export async function POST(req: NextRequest) {
 		const now = new Date();
 		await prisma.requestDonors.createMany({data: newIds.map((donorId) => ({donorId, requestId, organisationId, createdAt: now, updatedAt: now})), skipDuplicates: true});
 
+		await recordRequestEvents(newIds.map((donorId) => ({requestId, type: "DONOR_CONFIRMED", actor: {type: "NGO", id: user.id}, organisationId, donorId})));
+
 		if (found.status === "REQUEST_SENT") {
 			const {error: activityError, response: activityResponse} = await createRequestActivity({requestId, activity: "DONORS_ASSIGNED"});
 			if (activityError) return activityResponse;
@@ -59,13 +62,14 @@ export async function POST(req: NextRequest) {
 			for (const donorId of newIds) await emailDonorConfirmed(requestId, donorId);
 		});
 
-		await notifyDonors(newIds, {type: "DONOR_ASSIGNED", title: "You're confirmed to donate", message: `At ${found.request.hospital ?? "the hospital"}. Your NGO will contact you with the details.`, link: "/donor/donations"});
+		await notifyDonors(newIds, {type: "DONOR_ASSIGNED", title: "You're confirmed to donate", message: `At ${found.request.hospital ?? "the hospital"}. Your NGO will contact you with the details.`, link: "/donor/donations", requestId});
 		// The requester hears even when WhatsApp is off
 		await notifyUsers([found.request.userId], {
 			type: "DONORS_FOUND",
 			title: `${newIds.length} donor${newIds.length > 1 ? "s" : ""} confirmed for your request`,
 			message: "The NGO will contact you. After the donation, upload the proof so the donors get their certificates.",
 			link: `/user/request/${requestId}`,
+			requestId,
 		});
 
 		return NextResponse.json({success: true}, {status: 201});
@@ -92,13 +96,14 @@ export async function DELETE(req: NextRequest) {
 
 		const {count} = await prisma.requestDonors.deleteMany({where: {requestId, donorId, organisationId: user.organisationId, DonationCertificate: {is: null}}});
 		if (!count) return NextResponse.json({error: "This donor isn't on the request"}, {status: 404});
+		await recordRequestEvent({requestId, type: "DONOR_REMOVED", actor: {type: "NGO", id: user.id}, organisationId: user.organisationId, donorId});
 		// So they aren't shown as "said yes"
 		await prisma.donorAsk.updateMany({where: {requestId, donorId}, data: {status: "DECLINED", respondedAt: new Date()}});
 
 		const left = await prisma.requestDonors.count({where: {requestId}});
 		if (!left && (await getLatestActivity(requestId)) === "DONORS_ASSIGNED") {
 			await createRequestActivity({requestId, activity: "REQUEST_SENT"});
-			await notifyUsers([found.request.userId], {type: "DONOR_REMOVED", title: "Your donor can't come", message: "The NGO is looking for another donor for your request.", link: `/user/request/${requestId}`});
+			await notifyUsers([found.request.userId], {type: "DONOR_REMOVED", title: "Your donor can't come", message: "The NGO is looking for another donor for your request.", link: `/user/request/${requestId}`, requestId});
 		}
 		runInBackground(() => standDownDonors(requestId, [donorId]));
 

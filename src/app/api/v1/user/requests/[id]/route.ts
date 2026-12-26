@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {prisma} from "../../../../../../../prisma/prisma";
-import {getNgoIdsNear} from "@/services/requestCoverageService";
+import {getRequestNgoIds} from "@/services/requestCoverageService";
 
 // Get all request
 export async function GET(_request: Request, props: {params: Promise<{id: string}>}) {
@@ -65,10 +65,13 @@ export async function GET(_request: Request, props: {params: Promise<{id: string
 
 		// Still waiting and sent to the area: is there any NGO there to answer it?
 		const waiting = requestWithActivity?.RequestActivity?.[0]?.activity === "REQUEST_SENT" && !requestWithActivity.organisationId;
-		const noNgoNearby = waiting && requestWithActivity.latitude != null && requestWithActivity.longitude != null ? (await getNgoIdsNear(requestWithActivity.latitude, requestWithActivity.longitude)).length === 0 : false;
+		const noNgoNearby = waiting && requestWithActivity.latitude != null && requestWithActivity.longitude != null ? (await getRequestNgoIds(requestWithActivity)).length === 0 : false;
 
 		const transformedRequest = {
 			...requestWithActivity,
+			// For our team only
+			sharedNgoIds: undefined,
+			assignedToId: undefined,
 			noNgoNearby,
 			proofRejected: !!requestWithActivity?.DonationProof?.length && requestWithActivity.DonationProof.every((proof) => proof.reviewStatus === "REJECTED"),
 			DonationProof: requestWithActivity?.DonationProof?.map((proof) => ({

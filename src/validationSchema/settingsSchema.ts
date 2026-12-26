@@ -1,7 +1,18 @@
 import {z} from "zod";
 
+// "a@x.com, b@y.com" -> list
+export const parseEmailList = (value: string) => value.split(/[\s,;]+/).filter(Boolean);
+
 export const platformSettingsSchema = z.object({
 	requestsEnabled: z.boolean(),
+	// Emails for new, closed and expired requests go here, separated by commas ("" = every staff member who handles requests)
+	requestAlertEmails: z
+		.string()
+		.trim()
+		.max(500)
+		.refine((value) => parseEmailList(value).every((email) => z.string().email().safeParse(email).success), "Enter valid emails, separated by commas"),
+	// A request is marked for the team when no NGO has opened it after this long
+	ngoResponseMinutes: z.number().int().min(5, "At least 5 minutes").max(1440, "At most 1440 minutes (a day)"),
 	// "Continue with WhatsApp" sign-in (one-time code on WhatsApp). Needs the WhatsApp login-code template approved first.
 	phoneLoginEnabled: z.boolean(),
 	nearbyNgoRadiusKm: z.number().int().min(1, "At least 1 km").max(200, "At most 200 km"),
@@ -31,6 +42,8 @@ export const platformSettingsRefined = platformSettingsSchema.refine((value) => 
 
 export const DEFAULT_PLATFORM_SETTINGS: TPlatformSettings = {
 	requestsEnabled: false,
+	requestAlertEmails: "",
+	ngoResponseMinutes: 30,
 	phoneLoginEnabled: false,
 	nearbyNgoRadiusKm: 25,
 	requestRadiusKm: 10,

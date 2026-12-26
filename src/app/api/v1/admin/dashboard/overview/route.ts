@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import {prisma} from "../../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {hasAdminPermission} from "@/utils/adminPermissions";
+import {countRequestsNeedingAttention} from "@/services/requestMonitorService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {DEMO_REQUEST_MARKER} from "@/data/Reviewer";
 
@@ -62,7 +63,8 @@ export async function GET() {
 				can("payments") ? prisma.organisationBankAccount.count({where: {status: "PENDING"}}) : Promise.resolve(null),
 				can("proofs") ? prisma.donationProof.count({where: {reviewStatus: "PENDING"}}) : Promise.resolve(null),
 				can("support") ? prisma.supportTicket.count({where: {status: {in: ["OPEN", "IN_PROGRESS"]}}}) : Promise.resolve(null),
-			]).then(([bankAccounts, proofs, tickets]) => ({bankAccounts, proofs, tickets})),
+				can("requests") ? countRequestsNeedingAttention() : Promise.resolve(null),
+			]).then(([bankAccounts, proofs, tickets, requests]) => ({bankAccounts, proofs, tickets, requests})),
 			can("logs") ? prisma.auditLog.findMany({orderBy: {createdAt: "desc"}, take: 8, select: {id: true, summary: true, actorEmail: true, createdAt: true, entityType: true}}) : null,
 		]);
 

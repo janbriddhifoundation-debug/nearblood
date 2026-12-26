@@ -1,262 +1,212 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-
-import { useRouter, useSearchParams } from "next/navigation";
-
-import { Button, Input, Select, Space, Tag } from "antd";
-
-import { SearchOutlined } from "@ant-design/icons";
-
+import React, {useCallback, useEffect, useState} from "react";
+import {useSearchParams} from "next/navigation";
+import Link from "next/link";
 import axios from "axios";
+import dayjs from "dayjs";
+import {Badge, Button, Checkbox, Input, Segmented, Select, Tag, message} from "antd";
+import type {ColumnsType} from "antd/es/table";
 import PageHeader from "@/components/PageHeader";
 import ResponsiveTable from "@/components/ResponsiveTable";
+import UrgencyTag from "@/components/UrgencyTag";
+import {REQUEST_BLOOD_GROUPS} from "@/data/Others";
+import {ATTENTION_LABELS, closeReasonLabel} from "@/data/RequestEvents";
+import {getRequestStatus, isOpenRequest, REQUEST_STATUS} from "@/data/RequestStatus";
+import type {IAdminRequestRecord} from "@/types/adminRequestTypes";
+import {getErrorMessage} from "@/utils/getErrorMessage";
+import {waitingText} from "@/utils/waitingText";
+
+const shortArea = (locationName: string | null) => (locationName ?? "").split(",").slice(0, 3).join(",").trim() || "-";
+
+const columns: ColumnsType<IAdminRequestRecord> = [
+	{
+		title: "Request",
+		key: "request",
+		render: (_, record) => (
+			<div className="min-w-[150px]">
+				<Link href={`/admin/blood-request-monitoring/${record.id}`} className="!text-brand font-medium">
+					{record.id}
+				</Link>
+				<div className="text-xs text-gray-500">{dayjs(record.createdAt).format("D MMM YYYY, h:mm A")}</div>
+				<div className="flex flex-wrap gap-1 mt-1">
+					{record.attention.map((key) => (
+						<Tag key={key} color="red" className="!m-0">
+							{ATTENTION_LABELS[key]}
+						</Tag>
+					))}
+				</div>
+			</div>
+		),
+	},
+	{
+		title: "Status",
+		key: "status",
+		render: (_, record) => {
+			const status = getRequestStatus(record.status);
+			const open = isOpenRequest(record.status);
+			const minutes = dayjs(open ? undefined : (record.statusAt ?? undefined)).diff(record.createdAt, "minute");
+			return (
+				<div>
+					<Tag color={status.color} className="!m-0">
+						{status.label}
+					</Tag>
+					{record.status === "REQUEST_CANCELLED" && <div className="text-xs text-gray-500 mt-1">{closeReasonLabel(record.closeReason)}</div>}
+					<div className="text-xs text-gray-500 mt-1">{open ? `Waiting ${waitingText(minutes)}` : `After ${waitingText(minutes)}`}</div>
+					{record.assignedTo && <div className="text-xs text-gray-500">With {record.assignedTo}</div>}
+				</div>
+			);
+		},
+	},	{
+		title: "Needs",
+		key: "needs",
+		render: (_, record) => (
+			<div>
+				<div className="font-medium whitespace-nowrap">
+					{record.bloodGroup ?? "-"}, {record.units ?? "-"} unit{record.units === 1 ? "" : "s"}
+				</div>
+				<div className="my-1">
+					<UrgencyTag urgency={record.urgency} />
+				</div>
+				<div className="text-xs text-gray-500">{record.requirementDate ? `by ${dayjs(record.requirementDate).format("D MMM, h:mm A")}` : "-"}</div>
+			</div>
+		),
+	},
+	{
+		title: "Hospital",
+		key: "hospital",
+		render: (_, record) => (
+			<div className="min-w-[140px]">
+				<div>{record.hospital ?? "-"}</div>
+				<div className="text-xs text-gray-500">{shortArea(record.locationName)}</div>
+			</div>
+		),
+	},
+	{
+		title: "Family",
+		key: "family",
+		render: (_, record) => (
+			<div>
+				<div>{record.patientName ?? "-"}</div>
+				<div className="text-xs text-gray-500">Asked by {record.requesterName ?? "-"}</div>
+				<div className="text-xs text-gray-500">{record.contact ?? "-"}</div>
+			</div>
+		),
+	},
 
 
-type BloodRequest = {
-  id: string;
 
-  patientName: string;
+	{
+		title: "Progress",
+		key: "progress",
+		render: (_, record) => (
+			<div>
+				<div>
+					{record.ngosAlerted} NGO{record.ngosAlerted === 1 ? "" : "s"} alerted, {record.ngosViewed} opened it
+				</div>
+				<div className="text-xs text-gray-500">
+					{record.donorsAsked} donor{record.donorsAsked === 1 ? "" : "s"} asked, {record.donorsSaidYes} said yes, {record.donorsConfirmed} confirmed
+				</div>
+				{record.directNgo && <div className="text-xs text-gray-500">Sent only to {record.directNgo}</div>}
+			</div>
+		),
+	},
+	{
+		title: "Action",
+		key: "action",
+		render: (_, record) => (
+			<Link href={`/admin/blood-request-monitoring/${record.id}`}>
+				<Button>View</Button>
+			</Link>
+		),
+	},
+];
 
-  bloodGroup: string;
-
-  urgency: string;
-
-  hospital: string;
-
-  units: number;
-
-  updatedAt: string;
-
-  status: string;
-};
-
+// Every blood request, and the ones our team should look at first
 export default function BloodRequestMonitoringPage() {
-  const [loading, setLoading] = useState(false);
+	const searchParams = useSearchParams();
+	const [loading, setLoading] = useState(false);
+	const [requests, setRequests] = useState<IAdminRequestRecord[]>([]);
+	const [total, setTotal] = useState(0);
+	const [attentionCount, setAttentionCount] = useState(0);
+	const [page, setPage] = useState(1);
+	const [pageSize, setPageSize] = useState(10);
+	const [attentionOnly, setAttentionOnly] = useState(searchParams.get("attention") === "1");
+	const [filters, setFilters] = useState<{search?: string; status?: string; bloodGroup?: string; mine?: string}>({status: searchParams.get("status") || undefined});
 
-  const [bloodRequests, setBloodRequests] = useState<BloodRequest[]>([]);
+	const fetchRequests = useCallback(async () => {
+		try {
+			setLoading(true);
+			const {data} = await axios.get("/api/v1/admin/blood-request-monitoring", {params: {page, pageSize, ...filters, attention: attentionOnly ? "1" : undefined}});
+			setRequests(data?.data ?? []);
+			setTotal(data?.pagination?.total ?? 0);
+			setAttentionCount(data?.attentionCount ?? 0);
+		} catch (error) {
+			message.error(getErrorMessage(error));
+		} finally {
+			setLoading(false);
+		}
+	}, [page, pageSize, filters, attentionOnly]);
 
-  const router = useRouter();
+	useEffect(() => {
+		void fetchRequests();
+	}, [fetchRequests]);
 
-  const searchParams = useSearchParams();
+	const updateFilter = (key: keyof typeof filters, value?: string) => {
+		setPage(1);
+		setFilters((prev) => ({...prev, [key]: value || undefined}));
+	};
 
-  const statusFromUrl = searchParams.get("status") || "";
+	return (
+		<div className="dashboard-page">
+			<PageHeader title="Blood Requests" description="Every request, who was told about it and how far it got." actions={<Button onClick={fetchRequests}>Refresh</Button>} />
 
-  const [statusFilter, setStatusFilter] = useState(statusFromUrl);
+			<div className="mb-4">
+				<Segmented
+					value={attentionOnly ? "attention" : "all"}
+					onChange={(value) => {
+						setPage(1);
+						setAttentionOnly(value === "attention");
+					}}
+					options={[
+						{value: "all", label: "All Requests"},
+						{
+							value: "attention",
+							label: (
+								<span className="inline-flex items-center gap-2">
+									Needs Attention <Badge count={attentionCount} />
+								</span>
+							),
+						},
+					]}
+				/>
+			</div>
 
-  const [searchInput, setSearchInput] = useState("");
+			<div className="flex flex-wrap items-center gap-3 mb-6">
+				<Input.Search placeholder="Request ID, phone, patient or hospital" allowClear onSearch={(value) => updateFilter("search", value.trim())} className="!w-full sm:!w-[320px]" />
+				<Select placeholder="Status" allowClear className="w-[200px]" value={filters.status} onChange={(value) => updateFilter("status", value)} options={Object.entries(REQUEST_STATUS).map(([value, {label}]) => ({value, label}))} />
+				<Select placeholder="Blood group" allowClear className="w-[140px]" onChange={(value) => updateFilter("bloodGroup", value)} options={REQUEST_BLOOD_GROUPS.map((group) => ({value: group, label: group}))} />
+				<Checkbox onChange={(event) => updateFilter("mine", event.target.checked ? "1" : undefined)}>Assigned to me</Checkbox>
+			</div>
 
-  const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    setStatusFilter(statusFromUrl);
-  }, [statusFromUrl]);
-
-  const fetchBloodRequests = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const response = await axios.get(
-        `/api/v1/admin/dashboard/blood-request-stats/list`,
-        {
-          params: {
-            status: statusFilter,
-            search: searchQuery,
-          },
-        },
-      );
-
-      setBloodRequests(response.data.requests);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  }, [statusFilter, searchQuery]);
-
-  useEffect(() => {
-    fetchBloodRequests();
-  }, [fetchBloodRequests]);
-
-  const handleSearch = () => {
-    setSearchQuery(searchInput);
-  };
-
-  const columns = [
-    {
-      title: "Patient Name",
-      dataIndex: "patientName",
-      key: "patientName",
-    },
-
-    {
-      title: "Blood Group",
-      dataIndex: "bloodGroup",
-      key: "bloodGroup",
-
-      render: (value: string) => <Tag color="red">{value || "-"}</Tag>,
-    },
-
-    {
-      title: "How Urgent",
-      dataIndex: "urgency",
-      key: "urgency",
-
-      render: (value: string) => {
-        const urgencyValue = value?.toUpperCase();
-
-        const color =
-          urgencyValue === "HIGH"
-            ? "red"
-            : urgencyValue === "MEDIUM"
-              ? "orange"
-              : "green";
-
-        return <Tag color={color}>{urgencyValue || "-"}</Tag>;
-      },
-    },
-
-    {
-      title: "Hospital",
-      dataIndex: "hospital",
-      key: "hospital",
-
-      render: (value: string) => value || "-",
-    },
-
-    {
-      title: "Units",
-      dataIndex: "units",
-      key: "units",
-
-      render: (value: number) => value || "-",
-    },
-
-    {
-      title: "Updated At",
-      dataIndex: "updatedAt",
-      key: "updatedAt",
-
-      render: (value: string) =>
-        value
-          ? new Date(value).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })
-          : "-",
-    },
-
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-
-      render: (value: string) => {
-        const statusValue = value?.toUpperCase();
-
-        const color =
-          statusValue === "ACTIVE"
-            ? "blue"
-            : statusValue === "ONGOING"
-              ? "orange"
-              : statusValue === "CLOSED"
-                ? "green"
-                : "default";
-
-        return <Tag color={color}>{statusValue || "-"}</Tag>;
-      },
-    },
-
-    {
-      title: "Action",
-      key: "viewMore",
-
-      render: (_: unknown, record: BloodRequest) => (
-        <Space>
-          <Button
-            type="primary"
-            danger
-            onClick={() =>
-              router.push(`/admin/blood-request-monitoring/${record.id}`)
-            }
-          >
-            View
-          </Button>
-        </Space>
-      ),
-    },
-  ];
-
-  return (
-    <div className="dashboard-page">
-      <PageHeader title="Blood Requests" description="Every blood request on the platform and where it stands: waiting for donors, donors assigned, or closed." />
-
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap gap-3">
-          <Input
-            placeholder="Search patient name"
-            className="!w-full sm:!w-72"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            onPressEnter={handleSearch}
-            suffix={
-              <div className="ml-2 border-l border-gray-300 pl-3">
-                <SearchOutlined
-                  onClick={handleSearch}
-                  className="cursor-pointer text-gray-400"
-                />
-              </div>
-            }
-          />
-
-          <Select
-            placeholder="Filter Status"
-            className="w-44"
-            allowClear
-            value={statusFilter || undefined}
-            onChange={(value) => setStatusFilter(value || "")}
-            options={[
-              {
-                label: "Active",
-                value: "ACTIVE",
-              },
-
-              {
-                label: "Ongoing",
-                value: "ONGOING",
-              },
-
-              {
-                label: "Closed",
-                value: "CLOSED",
-              },
-
-              {
-                label: "Expired",
-                value: "EXPIRED",
-              },
-
-              {
-                label: "Closed by requester",
-                value: "CANCELLED",
-              },
-            ]}
-          />
-        </div>
-      </div>
-
-      <ResponsiveTable
-        rowKey="id"
-        scroll={{ x: 900 }}
-        className="rounded-xl border border-gray-200 overflow-hidden"
-        loading={loading}
-        columns={columns}
-        dataSource={bloodRequests}
-        pagination={{
-          pageSize: 10,
-        }}
-      />
-    </div>
-  );
+			<ResponsiveTable
+				rowKey="id"
+				columns={columns}
+				dataSource={requests}
+				loading={loading}
+				locale={{emptyText: attentionOnly ? "Nothing needs your attention right now" : "No requests found"}}
+				pagination={{
+					current: page,
+					pageSize,
+					total,
+					showSizeChanger: true,
+					showTotal: (count) => `Total ${count} request${count === 1 ? "" : "s"}`,
+					onChange: (newPage, newPageSize) => {
+						setPage(newPage);
+						setPageSize(newPageSize);
+					},
+				}}
+			/>
+		</div>
+	);
 }

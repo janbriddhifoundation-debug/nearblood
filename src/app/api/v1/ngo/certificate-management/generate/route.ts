@@ -5,6 +5,7 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 import * as Sentry from "@sentry/nextjs";
 import {notifyDonors} from "@/services/notificationService";
 import {logAudit} from "@/services/auditService";
+import {recordRequestEvent} from "@/services/requestEventService";
 import {runInBackground} from "@/services/messaging/background";
 import {emailCertificateIssued} from "@/services/messaging/emails";
 import {waCertificateIssued} from "@/services/messaging/whatsappMessages";
@@ -203,6 +204,8 @@ export async function POST(req: NextRequest) {
       summary: `Issued ${certificate.certificateNumber} to ${requestDonor.Donor?.name ?? "donor"} for request ${requestDonor.requestId}`,
     });
 
+    if (requestDonor.requestId) await recordRequestEvent({requestId: requestDonor.requestId, type: "CERTIFICATE_ISSUED", actor: {type: "NGO", id: user.id}, organisationId: user.organisationId, donorId: requestDonor.donorId, detail: {certificateNumber: certificate.certificateNumber}});
+
     runInBackground(() => emailCertificateIssued(requestDonor.id));
     runInBackground(() => waCertificateIssued(requestDonor.id));
 
@@ -212,6 +215,7 @@ export async function POST(req: NextRequest) {
         title: "Your donation certificate is ready",
         message: `Certificate ${certificate.certificateNumber} - thank you for donating blood!`,
         link: `/donor/certificates/${requestDonor.id}`,
+        requestId: requestDonor.requestId ?? undefined,
       });
     }
 

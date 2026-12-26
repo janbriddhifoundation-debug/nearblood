@@ -40,7 +40,7 @@ export async function GET() {
 				LEFT JOIN LATERAL (
 					SELECT activity FROM "RequestActivity" WHERE "requestId" = r.id ORDER BY "createdAt" DESC LIMIT 1
 				) ra ON true
-				WHERE (r."organisationId" = ${organisationId} OR (r."organisationId" IS NULL AND EXISTS (
+				WHERE (r."organisationId" = ${organisationId} OR ${organisationId} = ANY(r."sharedNgoIds") OR (r."organisationId" IS NULL AND EXISTS (
 					SELECT 1 FROM "OrganisationRegion" g
 					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${requestRadiusMeters})
 				)))
@@ -54,7 +54,7 @@ export async function GET() {
 				LEFT JOIN LATERAL (
 					SELECT activity FROM "RequestActivity" WHERE "requestId" = r.id ORDER BY "createdAt" DESC LIMIT 1
 				) ra ON true
-				WHERE (r."organisationId" = ${organisationId} OR (r."organisationId" IS NULL AND EXISTS (
+				WHERE (r."organisationId" = ${organisationId} OR ${organisationId} = ANY(r."sharedNgoIds") OR (r."organisationId" IS NULL AND EXISTS (
 					SELECT 1 FROM "OrganisationRegion" g
 					WHERE g."organisationId" = ${organisationId} AND ST_DWithin(r.location, g.location, ${requestRadiusMeters})
 				)))

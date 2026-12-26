@@ -72,6 +72,17 @@ const GeneralSettings = () => {
 						{values.requestsEnabled && <Alert className="!mt-4" type="warning" showIcon message="Anyone who signs in will be able to raise blood requests." />}
 					</Card>
 
+					<Card className="!rounded-xl" title="Request Alerts for Your Team">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							<Field label="Email Alerts To" hint="For every new, closed or expired request. Separate addresses with commas. Leave empty to email all staff who handle requests." error={errors.requestAlertEmails}>
+								<Input name="requestAlertEmails" value={values.requestAlertEmails} onChange={handleChange} placeholder="team@example.com" allowClear />
+							</Field>
+							<Field label="Mark as Not Opened After" hint="A request goes on the attention list when no NGO has opened it by then." error={errors.ngoResponseMinutes}>
+								<InputNumber className="!w-full" min={5} max={1440} value={values.ngoResponseMinutes} onChange={(value) => setFieldValue("ngoResponseMinutes", value ?? 30)} addonAfter="minutes" />
+							</Field>
+						</div>
+					</Card>
+
 					<Card className="!rounded-xl" title="Phone Sign-In (WhatsApp)">
 						<div className="flex items-start gap-4">
 							<Switch checked={!!values.phoneLoginEnabled} onChange={(checked) => setFieldValue("phoneLoginEnabled", checked)} aria-label="Allow Sign-In with a WhatsApp Code" />

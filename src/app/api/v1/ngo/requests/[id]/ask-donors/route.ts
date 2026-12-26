@@ -3,6 +3,7 @@ import {prisma} from "../../../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {createAskToken, getDonorOptions, getNgoRequest} from "@/services/ngoRequestService";
 import {notifyDonors} from "@/services/notificationService";
+import {recordRequestEvents} from "@/services/requestEventService";
 import {runInBackground} from "@/services/messaging/background";
 import {emailDonorAsk} from "@/services/messaging/requestEmails";
 import {waDonorAsk} from "@/services/messaging/whatsappMessages";
@@ -37,8 +38,9 @@ export async function POST(req: NextRequest, {params}: RouteParams) {
 		await prisma.donorAsk.createMany({data: donors.map((donor) => ({requestId: id, donorId: donor.id, organisationId, token: createAskToken()})), skipDuplicates: true});
 		const asks = await prisma.donorAsk.findMany({where: {requestId: id, donorId: {in: donors.map((donor) => donor.id)}}, select: {id: true, donorId: true, token: true}});
 
+		await recordRequestEvents(asks.map((ask) => ({requestId: id, type: "DONOR_ASKED", actor: {type: "NGO", id: user.id}, organisationId, donorId: ask.donorId})));
 		await Promise.all(
-			asks.map((ask) => notifyDonors([ask.donorId], {type: "DONOR_ASK", title: `Can you donate? ${found.request.bloodGroup ?? ""} blood needed`, message: `At ${found.request.hospital ?? "a hospital"}. Please tell your NGO if you can.`, link: `/respond/${ask.token}`})),
+			asks.map((ask) => notifyDonors([ask.donorId], {type: "DONOR_ASK", title: `Can you donate? ${found.request.bloodGroup ?? ""} blood needed`, message: `At ${found.request.hospital ?? "a hospital"}. Please tell your NGO if you can.`, link: `/respond/${ask.token}`, requestId: id})),
 		);
 		runInBackground(async () => {
 			for (const ask of asks) {

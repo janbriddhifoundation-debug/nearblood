@@ -102,7 +102,7 @@ Avoid (exists in old code, don't repeat): leftover `console.log`s, placeholder d
 
 ## Domain notes
 
-- Request lifecycle is a log in `RequestActivity` (latest row = status): `REQUEST_SENT` → `DONORS_ASSIGNED` → `DONATION_PROOF_SUBMITTED` → `REQUEST_CLOSED`. Add rows with `createRequestActivity`.
+- Request lifecycle is a log in `RequestActivity` (latest row = status): `REQUEST_SENT` → `DONORS_ASSIGNED` → `DONATION_PROOF_SUBMITTED` → `REQUEST_CLOSED`. Add rows with `createRequestActivity`. Every step (who, when, which NGO/donor) is also kept in `RequestEvent` via `recordRequestEvent` (`services/requestEventService.ts`, wording in `data/RequestEvents.ts`): the admin request page and reports read it. Pass `requestId` to `notify*`, `sendEmail` and `sendWhatsapp` for anything about a request.
 - NGO onboarding: role `ngo` without organisation → `/ngo/registration`; organisation with `approvedAt = null` → `/ngo/awaiting-approval`; admin approves via `/api/v1/admin/ngo/[id]/approve`.
 - NGOs cover regions (`OrganisationRegion` with geography points) — used for geo matching of requests.
 - Donors belong to an organisation; `RequestDonors` links donors to requests; `DonationCertificate` is issued per `RequestDonors` and publicly verifiable at `/view-certificate/[certificateNumber]`.

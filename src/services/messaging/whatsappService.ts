@@ -21,12 +21,17 @@ type TSendWhatsappInput = {
 	buttonUrlSuffix?: string;
 	relatedType?: string;
 	relatedId?: string;
+	// Blood request it is about, and who it is for (User.id, Organisation.id or Donor.id)
+	requestId?: string;
+	recipientId?: string;
+	// Why this person must not be messaged (e.g. no consent): logged as skipped, nothing is sent
+	skipReason?: string;
 	// Test sends name the template directly
 	templateOverride?: string;
 	languageOverride?: string;
 };
 
-export async function sendWhatsapp({to, event, params, buttonUrlSuffix, relatedType, relatedId, templateOverride, languageOverride}: TSendWhatsappInput, options: {throwOnError?: boolean} = {}): Promise<boolean> {
+export async function sendWhatsapp({to, event, params, buttonUrlSuffix, relatedType, relatedId, requestId, recipientId, skipReason, templateOverride, languageOverride}: TSendWhatsappInput, options: {throwOnError?: boolean} = {}): Promise<boolean> {
 	const {config, secrets} = await getIntegration("whatsapp");
 
 	// Switched off entirely: nothing to send or log
@@ -38,10 +43,14 @@ export async function sendWhatsapp({to, event, params, buttonUrlSuffix, relatedT
 	const template = templateOverride ?? (event === "test" ? "" : config.templates[event]);
 	const number = toWhatsappNumber(to);
 	const log = (status: "SENT" | "FAILED" | "SKIPPED", extra: {providerMessageId?: string; error?: string} = {}) =>
-		prisma.messageLog.create({data: {channel: "WHATSAPP", to: number ?? String(to ?? ""), template: template || event, status, relatedType, relatedId, ...extra}}).catch((error) => console.error("MessageLog write failed:", error));
+		prisma.messageLog.create({data: {channel: "WHATSAPP", to: number ?? String(to ?? ""), template: template || event, status, relatedType, relatedId, requestId, recipientId, ...extra}}).catch((error) => console.error("MessageLog write failed:", error));
 
 	try {
 		if (!template) return false;
+		if (skipReason) {
+			await log("SKIPPED", {error: skipReason});
+			return false;
+		}
 		if (!number) {
 			await log("SKIPPED", {error: "No valid Indian mobile number"});
 			return false;

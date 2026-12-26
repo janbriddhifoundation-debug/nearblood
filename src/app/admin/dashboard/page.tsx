@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import {Alert, Button, Empty, Skeleton, message} from "antd";
 import {
+	AlertOutlined,
 	BankOutlined,
 	CheckCircleOutlined,
 	ClockCircleOutlined,
@@ -33,7 +34,7 @@ type TOverview = {
 	requests: {open: number; ongoing: number; awaitingClose: number; closed: number} | null;
 	people: {donors: number; pendingDonors: number; users: number; certificates: number; waitingListDonors: number; unfinishedDonors: number} | null;
 	money: {totalPaise: number; count: number; monthPaise: number} | null;
-	queue: {bankAccounts: number | null; proofs: number | null; tickets: number | null};
+	queue: {requests: number | null; bankAccounts: number | null; proofs: number | null; tickets: number | null};
 	activity: {id: string; summary: string; actorEmail: string | null; createdAt: string; entityType: string}[] | null;
 };
 
@@ -66,6 +67,7 @@ export default function AdminDashboardPage() {
 	const firstName = user?.name?.split(" ")[0];
 	const queueItems: TQueueItem[] = data
 		? ([
+				data.queue.requests !== null && {key: "requests", icon: <AlertOutlined />, label: "Blood Requests to Look At", count: data.queue.requests, href: "/admin/blood-request-monitoring?attention=1"},
 				data.ngos && {key: "ngos", icon: <TeamOutlined />, label: "NGOs Waiting for Approval", count: data.ngos.pending, href: "/admin/ngo-management?status=pending"},
 				!!data.people?.waitingListDonors && {key: "waitlist", icon: <ClockCircleOutlined />, label: "Donors Waiting for an NGO in Their Area", count: data.people.waitingListDonors, href: "/admin/donor-donation-oversight"},
 				data.queue.bankAccounts !== null && {key: "bank", icon: <BankOutlined />, label: "NGO Bank Accounts to Verify", count: data.queue.bankAccounts, href: "/admin/payments"},

@@ -12,3 +12,12 @@ export async function getNgoIdsNear(latitude: number, longitude: number): Promis
 	`;
 	return rows.map((row) => row.id);
 }
+
+type TRequestPlace = {organisationId: string | null; sharedNgoIds: string[]; latitude: number | null; longitude: number | null};
+
+// Every NGO a request goes to: only the one whose link was used, or else those nearby plus any our team added
+export async function getRequestNgoIds(request: TRequestPlace): Promise<string[]> {
+	if (request.organisationId) return [request.organisationId];
+	const near = request.latitude != null && request.longitude != null ? await getNgoIdsNear(request.latitude, request.longitude) : [];
+	return [...new Set([...near, ...request.sharedNgoIds])];
+}

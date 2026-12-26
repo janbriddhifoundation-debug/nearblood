@@ -77,7 +77,7 @@ export async function emailDonorApproved(donorId: string) {
 export async function emailCertificateIssued(requestDonorId: string) {
 	const record = await prisma.requestDonors.findUnique({
 		where: {id: requestDonorId},
-		select: {Donor: {select: {name: true, email: true, User: {select: {email: true}}}}, Organisation: {select: {name: true}}, DonationCertificate: {select: {certificateNumber: true}}},
+		select: {requestId: true, donorId: true, Donor: {select: {name: true, email: true, User: {select: {email: true}}}}, Organisation: {select: {name: true}}, DonationCertificate: {select: {certificateNumber: true}}},
 	});
 	if (!record?.Donor || !record.DonationCertificate) return;
 	await sendEmail({
@@ -87,6 +87,8 @@ export async function emailCertificateIssued(requestDonorId: string) {
 		heading: "Thank you for donating blood",
 		relatedType: "RequestDonors",
 		relatedId: requestDonorId,
+		requestId: record.requestId ?? undefined,
+		recipientId: record.donorId ?? undefined,
 		bodyHtml: [
 			emailParagraph(`Dear ${escapeHtml(record.Donor.name ?? "donor")}, ${escapeHtml(record.Organisation?.name ?? "your NGO")} has issued your donation certificate <strong>${escapeHtml(record.DonationCertificate.certificateNumber)}</strong>. Your donation helps save lives.`),
 			emailButton(record.Donor.User ? "View and download" : "Verify certificate", record.Donor.User ? appUrl(`/donor/certificates/${requestDonorId}`) : appUrl(`/view-certificate/${encodeURIComponent(record.DonationCertificate.certificateNumber)}`)),
@@ -95,7 +97,7 @@ export async function emailCertificateIssued(requestDonorId: string) {
 }
 
 export async function emailRequestFulfilled(requestId: string) {
-	const request = await prisma.request.findUnique({where: {id: requestId}, select: {id: true, user: {select: {email: true, name: true}}}});
+	const request = await prisma.request.findUnique({where: {id: requestId}, select: {id: true, userId: true, user: {select: {email: true, name: true}}}});
 	if (!request) return;
 	await sendEmail({
 		to: request.user.email,
@@ -104,6 +106,8 @@ export async function emailRequestFulfilled(requestId: string) {
 		heading: "Your blood request is fulfilled",
 		relatedType: "Request",
 		relatedId: requestId,
+		requestId,
+		recipientId: request.userId,
 		bodyHtml: [
 			emailParagraph(`Hello ${escapeHtml(request.user.name ?? "")}, we're glad your request <strong>${escapeHtml(request.id)}</strong> was fulfilled. We hope the patient recovers soon.`),
 			emailParagraph("Volunteers at the NGO found and coordinated the donors for you. If you'd like to, you can thank them with a donation of any amount."),

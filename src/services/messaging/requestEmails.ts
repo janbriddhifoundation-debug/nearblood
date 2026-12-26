@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 import {prisma} from "../../../prisma/prisma";
 import {sendEmail} from "@/services/messaging/emailService";
 import {appUrl, emailButton, emailDetails, emailParagraph, escapeHtml} from "@/services/messaging/emailLayout";
+import {closeReasonLabel} from "@/data/RequestEvents";
 
 // Emails for each step of a blood request. No phone numbers in any of them: people are contacted by the NGO.
 // They never throw (sendEmail logs failures to MessageLog).
@@ -10,6 +11,7 @@ const E_RAKTKOSH = "https://eraktkosh.mohfw.gov.in/";
 
 const requestSelect = {
 	id: true,
+	userId: true,
 	bloodGroup: true,
 	units: true,
 	hospital: true,
@@ -55,6 +57,8 @@ export async function emailRequestReceived(requestId: string, ngoCount: number) 
 		heading: ngoCount ? "Your blood request is sent" : "No NGO is working in your requested area yet",
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: request.userId,
 		bodyHtml: [
 			hello(request.user.name),
 			ngoCount
@@ -77,6 +81,8 @@ export async function emailDonorsConfirmed(requestId: string, organisationId: st
 		heading: count === 1 ? "A donor is confirmed" : `${count} donors are confirmed`,
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: request.userId,
 		bodyHtml: [
 			hello(request.user.name),
 			emailParagraph(`<strong>${escapeHtml(ngo.name)}</strong> has confirmed ${count === 1 ? "a donor" : `${count} donors`} for your request. Open it to see the donor's details.`),
@@ -97,6 +103,8 @@ export async function emailProofReminder(requestId: string) {
 		heading: "Please upload the donation proof",
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: request.userId,
 		bodyHtml: [
 			hello(request.user.name),
 			emailParagraph(`We hope the patient at <strong>${escapeHtml(request.hospital ?? "the hospital")}</strong> is doing well. If the donation happened, please upload a photo of the blood bank slip. It closes your request and the donor gets a certificate.`),
@@ -116,6 +124,8 @@ export async function emailStillNeeded(requestId: string) {
 		heading: "Do you still need blood?",
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: request.userId,
 		bodyHtml: [
 			hello(request.user.name),
 			emailParagraph("The time you needed blood by has passed and no donor has been confirmed yet. We're sorry."),
@@ -136,6 +146,8 @@ export async function emailRequestExpired(requestId: string) {
 		heading: "We couldn't find a donor in time",
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: request.userId,
 		bodyHtml: [
 			hello(request.user.name),
 			emailParagraph(`We're sorry. No donor was found for your request at <strong>${escapeHtml(request.hospital ?? "the hospital")}</strong>, so it is now closed.`),
@@ -145,22 +157,86 @@ export async function emailRequestExpired(requestId: string) {
 	});
 }
 
+// Closed without a donation, by the requester or by our team for them
+export async function emailRequestCancelled(requestId: string, reason: string, byTeam: boolean) {
+	const request = await getRequest(requestId);
+	if (!request) return;
+	await sendEmail({
+		to: request.user.email,
+		template: "request_cancelled",
+		subject: `Your blood request ${request.id} is closed`,
+		heading: "Your request is closed",
+		relatedType: "Request",
+		relatedId: request.id,
+		requestId: request.id,
+		recipientId: request.userId,
+		bodyHtml: [
+			hello(request.user.name),
+			emailParagraph(`${byTeam ? "Our team closed your blood request" : "You closed your blood request"}. Reason: ${escapeHtml(closeReasonLabel(reason).toLowerCase())}. NGOs have stopped looking for a donor.`),
+			requestDetails(request),
+			emailParagraph("<strong>Closed by mistake, or still need blood?</strong> Open the request and choose when you need it. We'll send it out again."),
+			emailButton("Reopen your request", appUrl(`/user/request/${request.id}`)),
+		].join(""),
+	});
+}
+
+// ---- NearBlood team ----
+
+const TEAM_SUBJECTS = {new: "New blood request", reopened: "Request sent again", cancelled: "Request closed", expired: "Request expired"} as const;
+export type TTeamAlert = keyof typeof TEAM_SUBJECTS;
+
+export async function emailTeamOfRequest(requestId: string, kind: TTeamAlert, summary: string, recipients: string[]) {
+	const request = await getRequest(requestId);
+	if (!request) return;
+	for (const to of recipients) {
+		await sendEmail({
+			to,
+			template: `team_request_${kind}`,
+			subject: `${kind === "new" || kind === "reopened" ? urgent(request) : ""}${TEAM_SUBJECTS[kind]}: ${group(request)}, ${request.hospital ?? "hospital not given"} (${request.id})`,
+			heading: TEAM_SUBJECTS[kind],
+			relatedType: "Request",
+			relatedId: request.id,
+			requestId: request.id,
+			recipientId: "team",
+			bodyHtml: [emailParagraph(escapeHtml(summary)), requestDetails(request), emailButton("Open the request", appUrl(`/admin/blood-request-monitoring/${request.id}`))].join(""),
+		});
+	}
+}
+
 // ---- NGO ----
 
-export async function emailNewRequestToNgo(requestId: string, organisationId: string) {
+export async function emailRequestCancelledNgo(requestId: string, organisationId: string, reason: string) {
+	const [request, ngo] = await Promise.all([getRequest(requestId), getNgo(organisationId)]);
+	if (!request || !ngo) return;
+	await sendEmail({
+		to: ngo.user.email,
+		template: "request_cancelled_ngo",
+		subject: `No longer needed: ${group(request)} blood at ${request.hospital ?? "a hospital"} (${request.id})`,
+		heading: "This request is closed",
+		relatedType: "Request",
+		relatedId: request.id,
+		requestId: request.id,
+		recipientId: organisationId,
+		bodyHtml: [hello(ngo.name), emailParagraph(`You can stop looking for a donor for this request. Reason: ${escapeHtml(closeReasonLabel(reason).toLowerCase())}.`), requestDetails(request), emailParagraph("Thank you for being ready to help.")].join(""),
+	});
+}
+
+export async function emailNewRequestToNgo(requestId: string, organisationId: string, {reminder = false}: {reminder?: boolean} = {}) {
 	const [request, ngo] = await Promise.all([getRequest(requestId), getNgo(organisationId)]);
 	if (!request || !ngo) return;
 	const direct = !!request.Organisation;
 	await sendEmail({
 		to: ngo.user.email,
 		template: "new_request_ngo",
-		subject: `${urgent(request)}${group(request)} blood needed at ${request.hospital ?? "a hospital"}`,
-		heading: direct ? "A blood request was sent to you" : "Blood is needed near you",
+		subject: `${reminder ? "Reminder: " : ""}${urgent(request)}${group(request)} blood needed at ${request.hospital ?? "a hospital"}`,
+		heading: reminder ? "This patient is still waiting" : direct ? "A blood request was sent to you" : "Blood is needed near you",
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: organisationId,
 		bodyHtml: [
 			hello(ngo.name),
-			emailParagraph(direct ? "Someone used your NGO's request link. This request came only to you." : "A patient near an area you serve needs blood."),
+			emailParagraph(reminder ? "No donor is confirmed for this request yet. Can you help?" : direct ? "Someone used your NGO's request link. This request came only to you." : "A patient near an area you serve needs blood."),
 			requestDetails(request),
 			emailParagraph("Open the request and choose <strong>Find Donors</strong> to ask your matching donors by email."),
 			emailButton("Find donors", appUrl("/ngo/requests")),
@@ -180,6 +256,8 @@ export async function emailDonorAccepted(askId: string) {
 		heading: "A donor said yes",
 		relatedType: "DonorAsk",
 		relatedId: askId,
+		requestId: request.id,
+		recipientId: ask.organisationId,
 		bodyHtml: [
 			hello(ngo.name),
 			emailParagraph(`<strong>${escapeHtml(ask.Donor.name ?? "A donor")}</strong> (${escapeHtml(ask.Donor.bloodGroup ?? "-")}) can donate for this request:`),
@@ -200,6 +278,8 @@ export async function emailProofUploadedNgo(requestId: string, organisationId: s
 		heading: "The family uploaded the donation proof",
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: organisationId,
 		bodyHtml: [
 			hello(ngo.name),
 			emailParagraph(`The request at <strong>${escapeHtml(request.hospital ?? "the hospital")}</strong> is now closed. Please mark which donors gave blood and issue their certificates.`),
@@ -218,6 +298,8 @@ export async function emailNgoProofReminder(requestId: string, organisationId: s
 		heading: "Please confirm the donation",
 		relatedType: "Request",
 		relatedId: request.id,
+		requestId: request.id,
+		recipientId: organisationId,
 		bodyHtml: [
 			hello(ngo.name),
 			emailParagraph("You confirmed a donor for this request, but there is no donation proof yet:"),
@@ -263,6 +345,8 @@ export async function emailDonorAsk(askId: string) {
 		preheader: `${ngoName} is looking for a donor. Needed by ${when(request.requirementDate)}.`,
 		relatedType: "DonorAsk",
 		relatedId: askId,
+		requestId: request.id,
+		recipientId: ask.donorId,
 		bodyHtml: [
 			hello(donor.name),
 			emailParagraph(`<strong>${escapeHtml(ngoName)}</strong> is looking for a donor for a patient, and your blood group can help.`),
@@ -284,6 +368,8 @@ export async function emailDonorConfirmed(requestId: string, donorId: string) {
 		heading: "You're confirmed to donate",
 		relatedType: "Request",
 		relatedId: `${requestId}:${donorId}`,
+		requestId: request.id,
+		recipientId: donorId,
 		bodyHtml: [
 			hello(donor.name),
 			emailParagraph(`Thank you! <strong>${escapeHtml(donor.Organisation?.name ?? "Your NGO")}</strong> confirmed you as a donor for this request:`),
@@ -303,6 +389,8 @@ export async function emailDonationReminder(requestId: string, donorId: string) 
 		heading: "Your donation is coming up",
 		relatedType: "Request",
 		relatedId: `${requestId}:${donorId}`,
+		requestId: request.id,
+		recipientId: donorId,
 		bodyHtml: [
 			hello(donor.name),
 			emailParagraph("A reminder of the blood donation you're confirmed for:"),
@@ -323,6 +411,8 @@ export async function emailDonorNotNeeded(requestId: string, donorId: string) {
 		heading: "You don't need to come this time",
 		relatedType: "Request",
 		relatedId: `${requestId}:${donorId}`,
+		requestId: request.id,
+		recipientId: donorId,
 		bodyHtml: [hello(donor.name), emailParagraph("You're no longer needed for this donation, so please don't travel for it:"), requestDetails(request), emailParagraph("Thank you for being ready to help. Your NGO will contact you when someone needs your blood group again.")].join(""),
 	});
 }
@@ -332,7 +422,7 @@ export async function emailDonorNotNeeded(requestId: string, donorId: string) {
 export async function emailProofRejected(requestId: string, reason: string, organisationIds: string[]) {
 	const request = await getRequest(requestId);
 	if (!request) return;
-	const send = (to: string | null | undefined, name: string | null | undefined, link: string) =>
+	const send = (recipientId: string, to: string | null | undefined, name: string | null | undefined, link: string) =>
 		sendEmail({
 			to,
 			template: "proof_rejected",
@@ -340,11 +430,13 @@ export async function emailProofRejected(requestId: string, reason: string, orga
 			heading: "The donation proof wasn't accepted",
 			relatedType: "Request",
 			relatedId: request.id,
+			requestId: request.id,
+			recipientId,
 			bodyHtml: [hello(name), emailParagraph(`We couldn't accept the donation proof for request <strong>${escapeHtml(request.id)}</strong>. Reason: ${escapeHtml(reason)}`), emailParagraph("Please upload a clear photo of the blood bank slip."), emailButton("Upload a new proof", appUrl(link))].join(""),
 		});
-	await send(request.user.email, request.user.name, `/user/upload-proof?request=${request.id}`);
+	await send(request.userId, request.user.email, request.user.name, `/user/upload-proof?request=${request.id}`);
 	for (const organisationId of organisationIds) {
 		const ngo = await getNgo(organisationId);
-		await send(ngo?.user.email, ngo?.name, "/ngo/donation-verification");
+		await send(organisationId, ngo?.user.email, ngo?.name, "/ngo/donation-verification");
 	}
 }

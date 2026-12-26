@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 		if (saved.closedNow) {
 			const ngos = await prisma.requestDonors.findMany({where: {requestId}, distinct: ["organisationId"], select: {organisationId: true}});
 			const ngoIds = ngos.map((row) => row.organisationId).filter((id): id is string => !!id);
-			await Promise.all(ngoIds.map((id) => notifyOrganisation(id, {type: "PROOF_UPLOADED", title: `Donation proof uploaded for ${requestId}`, message: "Mark which donors gave blood, then issue their certificates.", link: "/ngo/certificate-management"})));
+			await Promise.all(ngoIds.map((id) => notifyOrganisation(id, {type: "PROOF_UPLOADED", title: `Donation proof uploaded for ${requestId}`, message: "Mark which donors gave blood, then issue their certificates.", link: "/ngo/certificate-management", requestId})));
 			runInBackground(async () => {
 				for (const id of ngoIds) await emailProofUploadedNgo(requestId, id);
 			});

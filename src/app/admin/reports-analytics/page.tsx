@@ -12,6 +12,7 @@ import ChartCard, {CHART_AXIS_PROPS, CHART_COLORS} from "@/components/ChartCard"
 import {REQUEST_BLOOD_GROUPS} from "@/data/Others";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import ResponsiveTable from "@/components/ResponsiveTable";
+import RequestReport from "@/components/Admin/Requests/RequestReport";
 
 const {RangePicker} = DatePicker;
 
@@ -256,6 +257,8 @@ const Page = () => {
 					</Card>
 				</div>
 			</Spin>
+
+			<RequestReport range={range} />
 		</div>
 	);
 };

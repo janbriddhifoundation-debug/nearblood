@@ -5,8 +5,9 @@ import {requestSchema} from "@/validationSchema/requestSchema";
 import dayjs from "dayjs";
 import {getErrorMessage} from "@/utils/getErrorMessage";
 import {createRequestActivity} from "@/services/requestActivityService";
-import {notifyNearbyNgosOfRequest, notifyNoNgoForRequest} from "@/services/messaging/requestMessages";
+import {sendOutRequest} from "@/services/messaging/requestMessages";
 import {getNgoIdsNear} from "@/services/requestCoverageService";
+import {recordRequestEvent} from "@/services/requestEventService";
 import {runInBackground} from "@/services/messaging/background";
 import {emailRequestReceived} from "@/services/messaging/requestEmails";
 
@@ -23,6 +24,8 @@ export async function GET(request: NextRequest) {
 			where: {
 				userId: user.id,
 			},
+			// For our team only
+			omit: {sharedNgoIds: true, assignedToId: true},
 			include: {
 				RequestActivity: {
 					orderBy: {
@@ -126,9 +129,11 @@ export async function POST(req: NextRequest) {
 		const {error: activityError, response: activityResponse} = await createRequestActivity({requestId: newRequest.id, activity: "REQUEST_SENT"});
 		if (activityError) return activityResponse;
 
-		// Alert the chosen NGO, or those covering this area (after the location is saved). Nobody there: our team is told instead.
+		await recordRequestEvent({requestId: newRequest.id, type: "SENT", actor: {type: "REQUESTER", id: user.id}, organisationId});
+
+		// Alert the chosen NGO, or those covering this area (after the location is saved), and our team
 		const ngoCount = organisationId ? 1 : (await getNgoIdsNear(validationResult.data.latitude, validationResult.data.longitude)).length;
-		runInBackground(() => (ngoCount ? notifyNearbyNgosOfRequest(newRequest.id) : notifyNoNgoForRequest(newRequest.id)));
+		runInBackground(() => sendOutRequest(newRequest.id, "new"));
 		runInBackground(() => emailRequestReceived(newRequest.id, ngoCount));
 
 		return NextResponse.json({success: true, request: newRequest, ngoCount}, {status: 201});

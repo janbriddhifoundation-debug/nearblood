@@ -31,7 +31,8 @@ model User {
   phone                 String?                @unique
   phoneVerifiedAt       DateTime?
   Organisation          Organisation[]
-  requests              Request[]
+  requests              Request[]              @relation("RequestedBy")
+  AssignedRequests      Request[]              @relation("RequestAssignee")
   Upload                Upload[]
   Donor                 Donor?
   Notifications         Notification[]
@@ -69,9 +70,17 @@ model Request {
   feedback        String?
   // Set when sent through an NGO's own link: only that NGO gets it. Null = every NGO near the hospital.
   organisationId  String?
+  // Other NGOs our team sent it to (they may be outside the area)
+  sharedNgoIds    String[]                  @default([])
+  // Why it was closed without a donation (see data/RequestEvents.ts). Cleared when it is reopened.
+  closeReason     String?
+  // Staff member following it up
+  assignedToId    String?
   DonationProof   DonationProof[]
   Donations       Donation[]
-  user            User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User                      @relation("RequestedBy", fields: [userId], references: [id], onDelete: Cascade)
+  AssignedTo      User?                     @relation("RequestAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  Events          RequestEvent[]
   RequestActivity RequestActivity[]
   RequestDonors   RequestDonors[]
   DonorAsks       DonorAsk[]
@@ -98,6 +107,28 @@ model RequestActivity {
   Request   Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
 
   @@index([requestId, createdAt(sort: Desc)])
+}
+
+// Every step of a blood request and who did it, for the admin history and reports. The status itself is the latest RequestActivity.
+model RequestEvent {
+  id             String   @id @default(cuid())
+  requestId      String
+  // See data/RequestEvents.ts
+  type           String
+  // SYSTEM | REQUESTER | NGO | DONOR | ADMIN
+  actorType      String   @default("SYSTEM")
+  // User.id; empty for the system and for donors answering by link
+  actorId        String?
+  organisationId String?
+  donorId        String?
+  detail         Json?
+  createdAt      DateTime @default(now())
+
+  Request      Request       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  Organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+  @@index([organisationId, type])
 }
 
 model DonationProof {
@@ -148,6 +179,7 @@ model Organisation {
   OrganisationRegion  OrganisationRegion[]
   RequestDonors       RequestDonors[]
   DirectRequests      Request[]
+  RequestEvents       RequestEvent[]
   DonorAsks           DonorAsk[]
   NgoEvents           NgoEvent[]
   NgoBroadcasts       NgoBroadcast[]
@@ -336,11 +368,14 @@ model Notification {
   title     String
   message   String
   link      String?
+  // Blood request it is about, when there is one
+  requestId String?
   readAt    DateTime?
   createdAt DateTime  @default(now())
   User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt, createdAt(sort: Desc)])
+  @@index([requestId])
 }
 
 // A message an NGO sent to its donors (delivered as notifications)
@@ -586,11 +621,15 @@ model MessageLog {
   error             String?
   relatedType       String?
   relatedId         String?
+  // Blood request it is about, and who it was for: User.id (requester), Organisation.id or Donor.id
+  requestId         String?
+  recipientId       String?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
   @@index([channel, createdAt(sort: Desc)])
   @@index([relatedType, relatedId])
+  @@index([requestId])
 }
 
 // Partner / sponsor logos shown as "Supported by" on certificates and the home page (admin → Site content)

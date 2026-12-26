@@ -1,11 +1,12 @@
 import {prisma} from "../../prisma/prisma";
 import {getLatestActivity} from "@/services/ngoRequestService";
 import {notifyAdmins} from "@/services/notificationService";
+import {recordRequestEvent} from "@/services/requestEventService";
 
 type TSaveProofResult = {error: string; closedNow?: undefined} | {error: null; closedNow: boolean};
 
 // Saves donation proof and closes the request. Needs a confirmed donor; a second proof is only taken when the first was rejected.
-export async function saveDonationProof({requestId, fileNames, feedback, userId}: {requestId: string; fileNames: string[]; feedback?: string | null; userId: string}): Promise<TSaveProofResult> {
+export async function saveDonationProof({requestId, fileNames, feedback, userId, organisationId}: {requestId: string; fileNames: string[]; feedback?: string | null; userId: string; organisationId?: string}): Promise<TSaveProofResult> {
 	const [status, donors, proofs] = await Promise.all([
 		getLatestActivity(requestId),
 		prisma.requestDonors.count({where: {requestId}}),
@@ -27,12 +28,17 @@ export async function saveDonationProof({requestId, fileNames, feedback, userId}
 		...(feedback ? [prisma.request.update({where: {id: requestId}, data: {feedback}})] : []),
 	]);
 
+	// organisationId is only given when the NGO uploads it
+	const actor = {type: organisationId ? ("NGO" as const) : ("REQUESTER" as const), id: userId};
+	await recordRequestEvent({requestId, type: "PROOF_UPLOADED", actor, organisationId, detail: {files: fileNames.length, ...(replacing ? {replaced: true} : {})}});
+
 	if (replacing) {
-		await notifyAdmins({type: "PROOF_REPLACED", title: `New proof for ${requestId}`, message: "The rejected donation proof was replaced. Please check it.", link: "/admin/proof-verification"});
+		await notifyAdmins({type: "PROOF_REPLACED", title: `New proof for ${requestId}`, message: "The rejected donation proof was replaced. Please check it.", link: "/admin/proof-verification", requestId});
 		return {error: null, closedNow: false};
 	}
 
 	await prisma.requestActivity.create({data: {requestId, activity: "DONATION_PROOF_SUBMITTED"}});
 	await prisma.requestActivity.create({data: {requestId, activity: "REQUEST_CLOSED"}});
+	await recordRequestEvent({requestId, type: "FULFILLED"});
 	return {error: null, closedNow: true};
 }

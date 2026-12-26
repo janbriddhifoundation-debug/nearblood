@@ -19,7 +19,7 @@ export async function getLatestActivity(requestId: string) {
 async function findNgoRequest(requestId: string, organisationId: string) {
 	const request = await prisma.request.findUnique({
 		where: {id: requestId},
-		select: {id: true, userId: true, bloodGroup: true, units: true, hospital: true, locationName: true, requirementDate: true, latitude: true, longitude: true, organisationId: true},
+		select: {id: true, userId: true, bloodGroup: true, units: true, hospital: true, locationName: true, requirementDate: true, latitude: true, longitude: true, organisationId: true, sharedNgoIds: true},
 	});
 	if (!request) return null;
 
@@ -27,7 +27,7 @@ async function findNgoRequest(requestId: string, organisationId: string) {
 	if (request.organisationId) return request.organisationId === organisationId ? request : null;
 
 	const alreadyHelping = await prisma.requestDonors.count({where: {requestId, organisationId}});
-	if (alreadyHelping) return request;
+	if (alreadyHelping || request.sharedNgoIds.includes(organisationId)) return request;
 	if (request.latitude == null || request.longitude == null) return null;
 	return (await getNgoIdsNear(request.latitude, request.longitude)).includes(organisationId) ? request : null;
 }

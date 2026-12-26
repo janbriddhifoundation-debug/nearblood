@@ -2,6 +2,9 @@ import {NextResponse} from "next/server";
 import {prisma} from "../../../../../../prisma/prisma";
 import {getActiveUser} from "@/services/userService";
 import {getErrorMessage} from "@/utils/getErrorMessage";
+import {isOpenRequest} from "@/data/RequestStatus";
+import {recordNgoViews} from "@/services/requestEventService";
+import {runInBackground} from "@/services/messaging/background";
 import {getPlatformSettings} from "@/services/settingsService";
 // import * as Sentry from "@sentry/nextjs";
 
@@ -39,7 +42,8 @@ export async function GET(req: Request) {
 		// Requests sent through this NGO's own link are always theirs; open ones show when near a served area.
 		// Ones sent to another NGO never show here.
 		const values: (string | number)[] = [user.organisationId];
-		let ownConditions = `r."organisationId" = $1`;
+		// $1 also covers requests our team sent to this NGO from outside its area
+		let ownConditions = `(r."organisationId" = $1 OR $1 = ANY(r."sharedNgoIds"))`;
 		if (coordinates.length) {
 			values.push((await getPlatformSettings()).requestRadiusKm * 1000); // $2: radius in metres
 			const geoConditions = coordinates
@@ -85,7 +89,7 @@ export async function GET(req: Request) {
 			r.latitude,
 			r.longitude,
 			r.units,
-			r."organisationId" IS NOT NULL AS "sentToYou",
+			(r."organisationId" IS NOT NULL OR $1 = ANY(r."sharedNgoIds")) AS "sentToYou",
 			(SELECT COUNT(*)::int FROM "DonorAsk" a WHERE a."requestId" = r.id AND a."organisationId" = $1) AS "askedCount",
 			(SELECT COUNT(*)::int FROM "DonorAsk" a WHERE a."requestId" = r.id AND a."organisationId" = $1 AND a.status = 'ACCEPTED'
 				AND NOT EXISTS (SELECT 1 FROM "RequestDonors" x WHERE x."requestId" = a."requestId" AND x."donorId" = a."donorId")) AS "saidYesCount",
@@ -112,6 +116,11 @@ export async function GET(req: Request) {
 
 		// Execute the query
 		const requests = await prisma.$queryRawUnsafe(sql, ...values);
+
+		// The team sees which NGOs have looked at a request
+		const {organisationId, id: userId} = user;
+		const openIds = (requests as {id: string; lastActivity: string | null}[]).filter((request) => isOpenRequest(request.lastActivity)).map((request) => request.id);
+		runInBackground(() => recordNgoViews(openIds, organisationId, userId));
 
 		/* eslint-disable @typescript-eslint/no-explicit-any */
 		const transformedData = (requests as any[] | undefined)?.map((request: any) => ({

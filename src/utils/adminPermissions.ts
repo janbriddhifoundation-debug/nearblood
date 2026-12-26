@@ -2,7 +2,7 @@
 
 export type TStaffRole = "super_admin" | "moderator" | "support";
 
-export type TAdminPermission = "ngos" | "requests" | "users" | "donors" | "proofs" | "certificates" | "events" | "reports" | "support" | "logs" | "settings" | "staff" | "payments" | "content";
+export type TAdminPermission = "ngos" | "requests" | "requests_manage" | "users" | "donors" | "proofs" | "certificates" | "events" | "reports" | "support" | "logs" | "settings" | "staff" | "payments" | "content";
 
 export const STAFF_ROLES: {value: TStaffRole; label: string; description: string}[] = [
 	{value: "super_admin", label: "Super admin", description: "Everything, including payments, settings and managing staff"},
@@ -10,9 +10,10 @@ export const STAFF_ROLES: {value: TStaffRole; label: string; description: string
 	{value: "support", label: "Support", description: "Answer support tickets and look up requests and donors"},
 ];
 
+// requests = see them, add notes and take on follow-ups; requests_manage = also message NGOs, close, reopen and change dates
 const ROLE_PERMISSIONS: Record<TStaffRole, TAdminPermission[]> = {
-	super_admin: ["ngos", "requests", "users", "donors", "proofs", "certificates", "events", "reports", "support", "logs", "settings", "staff", "payments", "content"],
-	moderator: ["ngos", "requests", "users", "donors", "proofs", "certificates", "events", "reports", "support", "logs", "content"],
+	super_admin: ["ngos", "requests", "requests_manage", "users", "donors", "proofs", "certificates", "events", "reports", "support", "logs", "settings", "staff", "payments", "content"],
+	moderator: ["ngos", "requests", "requests_manage", "users", "donors", "proofs", "certificates", "events", "reports", "support", "logs", "content"],
 	support: ["requests", "donors", "support"],
 };
 

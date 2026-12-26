@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 		const helping = await prisma.requestDonors.count({where: {requestId, organisationId: user.organisationId}});
 		if (!helping) return NextResponse.json({error: "You do not have permission to upload proof for this request."}, {status: 403});
 
-		const saved = await saveDonationProof({requestId, fileNames, feedback, userId: user.id});
+		const saved = await saveDonationProof({requestId, fileNames, feedback, userId: user.id, organisationId: user.organisationId});
 		if (saved.error !== null) return NextResponse.json({error: saved.error}, {status: 409});
 
 		// Requester's next step: thank the NGO (in-app now; email/WhatsApp when configured)

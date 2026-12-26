@@ -3,6 +3,7 @@ import {prisma} from "../../../../../../../prisma/prisma";
 import {requireAdmin} from "@/services/userService";
 import {logAudit} from "@/services/auditService";
 import {notifyOrganisation, notifyUsers} from "@/services/notificationService";
+import {recordRequestEvent} from "@/services/requestEventService";
 import {runInBackground} from "@/services/messaging/background";
 import {waProofRejected} from "@/services/messaging/whatsappMessages";
 import {emailProofRejected} from "@/services/messaging/requestEmails";
@@ -49,11 +50,14 @@ export async function PATCH(req: NextRequest, {params}: RouteParams) {
 			summary: `Proof for request ${proof.requestId} ${reviewStatus.toLowerCase()}${reviewNote ? `: ${reviewNote}` : ""}`,
 		});
 
+		await recordRequestEvent({requestId: proof.requestId, type: reviewStatus === "VERIFIED" ? "PROOF_VERIFIED" : "PROOF_REJECTED", actor: {type: "ADMIN", id: user.id}, detail: reviewNote ? {note: reviewNote} : undefined});
+
 		if (reviewStatus === "REJECTED") {
 			const notification = {
 				type: "PROOF_REJECTED",
 				title: `Donation proof rejected for request ${proof.requestId}`,
 				message: `${reviewNote ? `${reviewNote}. ` : ""}Please upload a new proof.`,
+				requestId: proof.requestId,
 			};
 			await notifyUsers([proof.Request.userId], {...notification, link: `/user/upload-proof?request=${proof.requestId}`});
 			const organisationIds = [...new Set(proof.Request.RequestDonors.map((rd) => rd.organisationId).filter((value): value is string => !!value))];

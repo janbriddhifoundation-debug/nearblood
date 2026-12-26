@@ -5,6 +5,8 @@ export type TNotificationInput = {
 	title: string;
 	message: string;
 	link?: string;
+	// Blood request it is about, for the admin history
+	requestId?: string;
 };
 
 // Notifications are a side effect: a failure is logged but never breaks the action that triggered it.

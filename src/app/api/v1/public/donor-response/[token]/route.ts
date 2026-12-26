@@ -3,6 +3,7 @@ import {prisma} from "../../../../../../../prisma/prisma";
 import {isOpenRequest} from "@/data/RequestStatus";
 import {getLatestActivity} from "@/services/ngoRequestService";
 import {notifyOrganisation} from "@/services/notificationService";
+import {recordRequestEvent} from "@/services/requestEventService";
 import {runInBackground} from "@/services/messaging/background";
 import {emailDonorAccepted} from "@/services/messaging/requestEmails";
 import {donorAnswerSchema} from "@/validationSchema/donorAskSchema";
@@ -34,11 +35,12 @@ export async function POST(req: NextRequest, {params}: RouteParams) {
 		const {count} = await prisma.donorAsk.updateMany({where: {id: ask.id, status: {not: status}}, data: {status, respondedAt: new Date()}});
 		if (answer === "no" && pauseRequests) await prisma.donor.update({where: {id: ask.donorId}, data: {isAvailable: false}});
 
+		if (count) await recordRequestEvent({requestId: ask.requestId, type: answer === "yes" ? "DONOR_ACCEPTED" : "DONOR_DECLINED", actor: {type: "DONOR"}, organisationId: ask.organisationId, donorId: ask.donorId});
 		if (count && answer === "yes") {
-			await notifyOrganisation(ask.organisationId, {type: "DONOR_ACCEPTED", title: `${ask.Donor.name ?? "A donor"} (${ask.Donor.bloodGroup ?? "-"}) can donate`, message: `For request ${ask.requestId}. Call them, then confirm.`, link: "/ngo/requests"});
+			await notifyOrganisation(ask.organisationId, {type: "DONOR_ACCEPTED", title: `${ask.Donor.name ?? "A donor"} (${ask.Donor.bloodGroup ?? "-"}) can donate`, message: `For request ${ask.requestId}. Call them, then confirm.`, link: "/ngo/requests", requestId: ask.requestId});
 			runInBackground(() => emailDonorAccepted(ask.id));
 		} else if (count && ask.status === "ACCEPTED") {
-			await notifyOrganisation(ask.organisationId, {type: "DONOR_DECLINED", title: `${ask.Donor.name ?? "A donor"} can't donate after all`, message: `For request ${ask.requestId}. Please choose another donor.`, link: "/ngo/requests"});
+			await notifyOrganisation(ask.organisationId, {type: "DONOR_DECLINED", title: `${ask.Donor.name ?? "A donor"} can't donate after all`, message: `For request ${ask.requestId}. Please choose another donor.`, link: "/ngo/requests", requestId: ask.requestId});
 		}
 
 		return NextResponse.json({success: true, status}, {status: 200});

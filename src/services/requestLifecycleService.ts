@@ -4,7 +4,9 @@ import {DEMO_REQUEST_MARKER} from "@/data/Reviewer";
 import {notifyAdmins, notifyDonors, notifyOrganisation, notifyUsers} from "@/services/notificationService";
 import {emailBankDetailsReminder, emailDonationReminder, emailDonorNotNeeded, emailNgoProofReminder, emailProofReminder, emailRequestExpired, emailStillNeeded} from "@/services/messaging/requestEmails";
 import {waProofReminder} from "@/services/messaging/whatsappMessages";
+import {alertTeamOfRequest} from "@/services/messaging/requestMessages";
 import {getLatestActivity} from "@/services/ngoRequestService";
+import {getAlertedNgoIds, getInvolvedNgoIds, recordRequestEvent} from "@/services/requestEventService";
 
 // Hours the requester has to answer "Do you still need blood?" before the request closes
 const EXPIRY_ANSWER_HOURS = 24;
@@ -15,19 +17,9 @@ const BANK_REMINDER_DAYS = [3, 14];
 
 const requesterLink = (requestId: string) => `/user/request/${requestId}`;
 
-// Every NGO working on a request: the one it was sent to, those with donors on it and those who asked donors
-export async function getInvolvedNgoIds(requestId: string) {
-	const [request, assigned, asked] = await Promise.all([
-		prisma.request.findUnique({where: {id: requestId}, select: {organisationId: true}}),
-		prisma.requestDonors.findMany({where: {requestId}, distinct: ["organisationId"], select: {organisationId: true}}),
-		prisma.donorAsk.findMany({where: {requestId}, distinct: ["organisationId"], select: {organisationId: true}}),
-	]);
-	return [...new Set([request?.organisationId, ...assigned.map((row) => row.organisationId), ...asked.map((row) => row.organisationId)].filter((id): id is string => !!id))];
-}
-
 // Tell confirmed donors not to travel
 export async function standDownDonors(requestId: string, donorIds: string[]) {
-	await notifyDonors(donorIds, {type: "DONATION_NOT_NEEDED", title: "You don't need to come this time", message: "You're no longer needed for this donation. Thank you for being ready to help.", link: "/donor/donations"});
+	await notifyDonors(donorIds, {type: "DONATION_NOT_NEEDED", title: "You don't need to come this time", message: "You're no longer needed for this donation. Thank you for being ready to help.", link: "/donor/donations", requestId});
 	for (const donorId of donorIds) await emailDonorNotNeeded(requestId, donorId);
 }
 
@@ -46,7 +38,8 @@ export async function processExpiredRequests() {
 		const asked = await prisma.notification.findFirst({where: {userId: request.userId, type: "REQUEST_STILL_NEEDED", link: requesterLink(request.id), createdAt: {gte: request.requirementDate}}, orderBy: {createdAt: "asc"}, select: {createdAt: true}});
 
 		if (!asked) {
-			await notifyUsers([request.userId], {type: "REQUEST_STILL_NEEDED", title: "Do you still need blood?", message: `The time you needed blood by has passed. Choose a new date, or tell us you found blood. ${request.id} closes in ${EXPIRY_ANSWER_HOURS} hours otherwise.`, link: requesterLink(request.id)});
+			await notifyUsers([request.userId], {type: "REQUEST_STILL_NEEDED", title: "Do you still need blood?", message: `The time you needed blood by has passed. Choose a new date, or tell us you found blood. ${request.id} closes in ${EXPIRY_ANSWER_HOURS} hours otherwise.`, link: requesterLink(request.id), requestId: request.id});
+			await recordRequestEvent({requestId: request.id, type: "STILL_NEEDED_ASKED"});
 			await emailStillNeeded(request.id);
 			result.stillNeededAsked++;
 			continue;
@@ -56,11 +49,13 @@ export async function processExpiredRequests() {
 		if ((await getLatestActivity(request.id)) !== "REQUEST_SENT") continue;
 
 		await prisma.requestActivity.create({data: {requestId: request.id, activity: "REQUEST_EXPIRED"}});
-		await notifyUsers([request.userId], {type: "REQUEST_EXPIRED", title: `Request ${request.id} closed: no donor found`, message: "We're sorry we couldn't find a donor in time. If you still need blood, open it and choose a new date.", link: requesterLink(request.id)});
-		for (const organisationId of await getInvolvedNgoIds(request.id)) {
-			await notifyOrganisation(organisationId, {type: "REQUEST_EXPIRED", title: `Request ${request.id} expired`, message: "The needed time passed and no donor was confirmed.", link: "/ngo/requests"});
+		await recordRequestEvent({requestId: request.id, type: "EXPIRED"});
+		await notifyUsers([request.userId], {type: "REQUEST_EXPIRED", title: `Request ${request.id} closed: no donor found`, message: "We're sorry we couldn't find a donor in time. If you still need blood, open it and choose a new date.", link: requesterLink(request.id), requestId: request.id});
+		for (const organisationId of new Set([...(await getAlertedNgoIds(request.id)), ...(await getInvolvedNgoIds(request.id))])) {
+			await notifyOrganisation(organisationId, {type: "REQUEST_EXPIRED", title: `Request ${request.id} expired`, message: "The needed time passed and no donor was confirmed.", link: "/ngo/requests", requestId: request.id});
 		}
 		await emailRequestExpired(request.id);
+		await alertTeamOfRequest(request.id, "expired", "The needed time passed, no donor was confirmed and the family didn't answer.");
 		result.expired++;
 	}
 	return result;
@@ -105,13 +100,13 @@ export async function remindMissingProof() {
 		]);
 
 		if (!recent && total < MAX_PROOF_REMINDERS) {
-			await notifyUsers([request.userId], {type: "PROOF_REMINDER", title: `Please upload donation proof for ${request.id}`, message: "Once you upload proof, your request is closed and the donors get their certificates.", link});
+			await notifyUsers([request.userId], {type: "PROOF_REMINDER", title: `Please upload donation proof for ${request.id}`, message: "Once you upload proof, your request is closed and the donors get their certificates.", link, requestId: request.id});
 			await waProofReminder(request.id);
 			await emailProofReminder(request.id);
 			const ngos = await prisma.requestDonors.findMany({where: {requestId: request.id}, distinct: ["organisationId"], select: {organisationId: true}});
 			for (const {organisationId} of ngos) {
 				if (!organisationId) continue;
-				await notifyOrganisation(organisationId, {type: "PROOF_REMINDER", title: `Did the donation happen for ${request.id}?`, message: "Upload the proof, or remove the donor if they couldn't come.", link: "/ngo/donation-verification"});
+				await notifyOrganisation(organisationId, {type: "PROOF_REMINDER", title: `Did the donation happen for ${request.id}?`, message: "Upload the proof, or remove the donor if they couldn't come.", link: "/ngo/donation-verification", requestId: request.id});
 				await emailNgoProofReminder(request.id, organisationId);
 			}
 			reminders++;
@@ -120,7 +115,7 @@ export async function remindMissingProof() {
 		if (dayjs().diff(request.requirementDate, "day") >= UNCONFIRMED_AFTER_DAYS) {
 			const adminLink = `/admin/blood-request-monitoring/${request.id}`;
 			const told = await prisma.notification.count({where: {type: "REQUEST_UNCONFIRMED", link: adminLink}});
-			if (!told) await notifyAdmins({type: "REQUEST_UNCONFIRMED", title: `No proof for ${request.id}`, message: `A donor was confirmed, but there is no proof ${UNCONFIRMED_AFTER_DAYS} days after the needed date. Please check with the NGO.`, link: adminLink});
+			if (!told) await notifyAdmins({type: "REQUEST_UNCONFIRMED", title: `No proof for ${request.id}`, message: `A donor was confirmed, but there is no proof ${UNCONFIRMED_AFTER_DAYS} days after the needed date. Please check with the NGO.`, link: adminLink, requestId: request.id});
 		}
 	}
 	return reminders;
