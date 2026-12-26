@@ -8,8 +8,8 @@ import {TWhatsappEvent, WHATSAPP_EVENTS} from "@/validationSchema/integrationSch
 
 // Sample values in the same order the real messages use (see whatsappMessages.ts)
 const SAMPLES: Partial<Record<TWhatsappEvent, {params: string[]; buttonUrlSuffix?: string}>> = {
-	donorsAssignedRequester: {params: ["Test User", "TEST-REQUEST", "Jan Briddhi Foundation", "9365029730"]},
-	donorAssigned: {params: ["Test Donor", "B+", "Test Hospital, Guwahati", "Jan Briddhi Foundation", "9365029730"]},
+	donorsAssignedRequester: {params: ["Test User", "TEST-REQUEST", "Jan Briddhi Foundation", "9876543210"]},
+	donorAssigned: {params: ["Test Donor", "B+", "Test Hospital, Guwahati", "Jan Briddhi Foundation", "9876543210"]},
 	proofReminder: {params: ["Test User", "TEST-REQUEST"], buttonUrlSuffix: "user/upload-proof"},
 	requestFulfilled: {params: ["Test User", "TEST-REQUEST"], buttonUrlSuffix: "user/requests"},
 	donationReceipt: {params: ["Test User", "₹10.00", "Jan Briddhi Foundation", "TEST-RECEIPT"], buttonUrlSuffix: "user/donations"},

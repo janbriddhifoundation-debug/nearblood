@@ -54,6 +54,7 @@ const AssignDonorModal: React.FC<AssignDonorModalProps> = ({requestData, isModal
 	const [showAll, setShowAll] = useState(false);
 	const [loading, setLoading] = useState(false);
 	const [busy, setBusy] = useState<string | null>(null);
+	const [sharePhone, setSharePhone] = useState(false);
 
 	const fetchDonors = useCallback(async () => {
 		if (!requestId) return;
@@ -75,6 +76,7 @@ const AssignDonorModal: React.FC<AssignDonorModalProps> = ({requestData, isModal
 		setDonors([]);
 		setSearch("");
 		setShowAll(false);
+		setSharePhone(false);
 		fetchDonors();
 	}, [isModalOpen, fetchDonors]);
 
@@ -93,7 +95,7 @@ const AssignDonorModal: React.FC<AssignDonorModalProps> = ({requestData, isModal
 	};
 
 	const ask = () => run("ask", () => axios.post(`/api/v1/ngo/requests/${requestId}/ask-donors`, {donorIds: selected}), `Email sent to ${selected.length} donor${selected.length === 1 ? "" : "s"}`);
-	const confirm = (donor: DonorOption) => run(donor.id, () => axios.post("/api/v1/ngo/assign-donors", {requestId, donorIds: [donor.id]}), `${donor.name ?? "Donor"} is confirmed. The family has been told.`);
+	const confirm = (donor: DonorOption) => run(donor.id, () => axios.post("/api/v1/ngo/assign-donors", {requestId, donorIds: [donor.id], sharePhone}), `${donor.name ?? "Donor"} is confirmed. The family has been told.`);
 	const remove = (donor: DonorOption) => run(donor.id, () => axios.delete("/api/v1/ngo/assign-donors", {data: {requestId, donorId: donor.id}}), `${donor.name ?? "Donor"} was removed`);
 
 	const open = isOpenRequest(status);
@@ -131,6 +133,11 @@ const AssignDonorModal: React.FC<AssignDonorModalProps> = ({requestData, isModal
 				</Button>
 			</div>
 
+			<Show IF={open}>
+				<Checkbox className="!mb-4" checked={sharePhone} onChange={(event) => setSharePhone(event.target.checked)}>
+					Share our phone number on WhatsApp with the family and the donors I confirm, so they can call us
+				</Checkbox>
+			</Show>
 			<Show IF={!loading && !!status && !open}>
 				<Alert type="info" showIcon className="!mb-4" message="This request is no longer open." />
 			</Show>

@@ -22,12 +22,14 @@ Event: Donors assigned to their request.
 Hi {{1}}, good news: donors have been arranged for your blood request {{2}}. {{3}} will coordinate with you. You can call them on {{4}} if you have any questions.
 ```
 Variables: requester name, request ID, NGO name, NGO contact phone. No button.
+Sent only when the NGO ticks "Share our phone number" while confirming donors.
 
 ### 2. `nb_donor_called` — You've been called to donate (to donor)
 ```
 Hi {{1}}, {{2}} blood is needed at {{3}}. {{4}} is asking for your help: please call them at {{5}} to confirm if you can donate. Thank you!
 ```
 Variables: donor name, blood group, hospital, NGO name, NGO phone. No button.
+Sent only when the NGO ticks "Share our phone number" while confirming donors.
 
 ### 3. `nb_proof_reminder` — Upload donation proof (to requester)
 ```

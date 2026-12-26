@@ -12,7 +12,12 @@ import {runInBackground} from "@/services/messaging/background";
 import {emailDonorConfirmed, emailDonorsConfirmed} from "@/services/messaging/requestEmails";
 import {waDonorsAssigned} from "@/services/messaging/whatsappMessages";
 
-const confirmSchema = z.object({requestId: z.string().min(1), donorIds: z.array(z.string().min(1)).min(1, "Choose at least one donor").max(50)});
+const confirmSchema = z.object({
+	requestId: z.string().min(1),
+	donorIds: z.array(z.string().min(1)).min(1, "Choose at least one donor").max(50),
+	// The NGO's phone number goes out on WhatsApp only when it says so for this request
+	sharePhone: z.boolean().default(false),
+});
 const removeSchema = z.object({requestId: z.string().min(1), donorId: z.string().min(1)});
 
 // Confirm donors who agreed (by the emailed link, or on the phone). Only now does the requester see them.
@@ -25,7 +30,7 @@ export async function POST(req: NextRequest) {
 
 		const validationResult = confirmSchema.safeParse(await req.json());
 		if (!validationResult.success) return NextResponse.json({error: validationResult.error.issues[0].message}, {status: 400});
-		const {requestId} = validationResult.data;
+		const {requestId, sharePhone} = validationResult.data;
 		const donorIds = [...new Set(validationResult.data.donorIds)];
 
 		const found = await getNgoRequest(requestId, organisationId, {openOnly: true});
@@ -48,7 +53,7 @@ export async function POST(req: NextRequest) {
 			if (activityError) return activityResponse;
 		}
 
-		runInBackground(() => waDonorsAssigned(requestId, newIds, organisationId));
+		if (sharePhone) runInBackground(() => waDonorsAssigned(requestId, newIds, organisationId));
 		runInBackground(async () => {
 			await emailDonorsConfirmed(requestId, organisationId, newIds.length);
 			for (const donorId of newIds) await emailDonorConfirmed(requestId, donorId);

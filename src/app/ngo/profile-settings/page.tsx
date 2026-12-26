@@ -9,6 +9,7 @@ import DocumentPreview from "@/components/DocumentPreview";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import WhatsappOptInSwitch from "@/components/WhatsappOptInSwitch";
 import NgoLogoUpload from "@/components/Ngo/NgoLogoUpload";
+import NgoPhoneEditor from "@/components/Ngo/NgoPhoneEditor";
 
 interface OrganisationContact {
   id: string;
@@ -228,7 +229,7 @@ export default function Page() {
               <Empty description="No contacts available" />
             ) : (
               <div className="space-y-4">
-                {organisation.OrganisationContact.map((contact) => {
+                {organisation.OrganisationContact.map((contact, index) => {
                   const govtIdUrl = contact.govtIdFilename
                     ? `${process.env.NEXT_PUBLIC_APP_URL}/api/s3/ngo-contact-id-proof/${contact.govtIdFilename}`
                     : null;
@@ -244,7 +245,18 @@ export default function Page() {
                       <div className="mt-3 text-sm">
                         <div>Email: {contact.email || "-"}</div>
 
-                        <div>Phone: {contact.phone || "-"}</div>
+                        <div className="flex flex-wrap items-center gap-1">
+                          Phone:
+                          {index === 0 ? (
+                            <NgoPhoneEditor
+                              phone={contact.phone}
+                              endpoint="/api/v1/ngo/profile"
+                              onSaved={(phone) => setOrganisation((prev) => prev && { ...prev, OrganisationContact: prev.OrganisationContact.map((item) => (item.id === contact.id ? { ...item, phone } : item)) })}
+                            />
+                          ) : (
+                            contact.phone || "-"
+                          )}
+                        </div>
                       </div>
 
                       {govtIdUrl && (

@@ -13,6 +13,7 @@ import { useParams } from "next/navigation";
 import ApproveNgoButton from "@/components/ApproveNgoButton";
 import ResendApprovalEmailButton from "@/components/Admin/ResendApprovalEmailButton";
 import DocumentPreview from "@/components/DocumentPreview";
+import NgoPhoneEditor from "@/components/Ngo/NgoPhoneEditor";
 import {formatNgoType} from "@/data/Ngo";
 
 type NGO = {
@@ -199,7 +200,10 @@ export default function NgoDetailsPage() {
 
                 <Info label="Email" value={ngo.contact.email} />
 
-                <Info label="Phone" value={ngo.contact.phone} />
+                <Info
+                  label="Phone"
+                  value={<NgoPhoneEditor phone={ngo.contact.phone} endpoint={`/api/v1/admin/ngo/${ngo.id}`} onSaved={(phone) => setNgo((prev) => prev && { ...prev, contact: { ...prev.contact, phone } })} />}
+                />
 
                 <Info label="Role" value={ngo.contact.designation} />
               </div>
@@ -313,13 +317,13 @@ function Info({
 }: {
   label: string;
 
-  value: string | number | null | undefined;
+  value: React.ReactNode;
 }) {
   return (
     <div className="rounded-xl bg-gray-50 px-4 py-3">
       <p className="mb-1 text-xs text-gray-500">{label}</p>
 
-      <p className="text-sm font-semibold text-gray-800">{value || "N/A"}</p>
+      <div className="text-sm font-semibold text-gray-800">{value || "N/A"}</div>
     </div>
   );
 }

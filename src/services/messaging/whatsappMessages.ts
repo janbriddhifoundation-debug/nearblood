@@ -29,6 +29,7 @@ async function safely(task: () => Promise<unknown>) {
 	}
 }
 
+// Both templates tell people to call the NGO, so they carry its phone number: only call this when the NGO agreed to share it for this request.
 export function waDonorsAssigned(requestId: string, donorIds: string[], organisationId: string) {
 	return safely(async () => {
 		const [request, ngo, donors] = await Promise.all([
@@ -36,15 +37,15 @@ export function waDonorsAssigned(requestId: string, donorIds: string[], organisa
 			getNgoWhatsapp(organisationId),
 			prisma.donor.findMany({where: {id: {in: donorIds}}, select: {id: true, name: true, phone: true, User: {select: {whatsappOptIn: true}}}}),
 		]);
-		if (!request) return;
+		if (!request || !ngo.contactPhone) return;
 
 		if (request.user.whatsappOptIn) {
-			await sendWhatsapp({to: request.contact, event: "donorsAssignedRequester", params: [request.user.name ?? "there", request.id, ngo.name, ngo.contactPhone ?? "-"], relatedType: "Request", relatedId: request.id});
+			await sendWhatsapp({to: request.contact, event: "donorsAssignedRequester", params: [request.user.name ?? "there", request.id, ngo.name, ngo.contactPhone], relatedType: "Request", relatedId: request.id});
 		}
 
 		for (const donor of donors) {
 			if (!donor.User?.whatsappOptIn) continue;
-			await sendWhatsapp({to: donor.phone, event: "donorAssigned", params: [donor.name ?? "donor", request.bloodGroup ?? "-", request.hospital ?? "-", ngo.name, ngo.contactPhone ?? "-"], relatedType: "Donor", relatedId: donor.id});
+			await sendWhatsapp({to: donor.phone, event: "donorAssigned", params: [donor.name ?? "donor", request.bloodGroup ?? "-", request.hospital ?? "-", ngo.name, ngo.contactPhone], relatedType: "Donor", relatedId: donor.id});
 		}
 	});
 }

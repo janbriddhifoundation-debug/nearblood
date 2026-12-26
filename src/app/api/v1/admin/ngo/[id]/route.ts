@@ -3,6 +3,7 @@ import { prisma } from "../../../../../../../prisma/prisma";
 import { getActiveUser } from "@/services/userService";
 import {hasAdminPermission} from "@/utils/adminPermissions";
 import { getErrorMessage } from "@/utils/getErrorMessage";
+import { updateNgoPhone } from "@/services/ngoContactService";
 
 type FormattedNgo = {
   id: string;
@@ -37,6 +38,20 @@ type FormattedNgo = {
   }[];
 };
 
+// Staff change an NGO's contact phone number
+export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  try {
+    const { error, response, user } = await getActiveUser();
+    if (error) return response;
+    if (!hasAdminPermission(user, "ngos")) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+
+    const { id } = await context.params;
+    return await updateNgoPhone(req, id, user);
+  } catch (error) {
+    return NextResponse.json({ error: getErrorMessage(error) }, { status: 500 });
+  }
+}
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
@@ -64,7 +79,7 @@ export async function GET(
             email: true,
           },
         },
-        OrganisationContact: true,
+        OrganisationContact: { orderBy: { createdAt: "asc" } },
         OrganisationRegion: true,
       },
     });
